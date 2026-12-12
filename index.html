@@ -122,8 +122,8 @@ label{font-size:13px;font-weight:600;color:var(--sub);display:block;margin:0 0 5
 .ex{display:flex;gap:11px;align-items:center;background:var(--soft);border:1px solid transparent;
   border-radius:18px;padding:10px 12px;margin:8px 0}
 .ex.done{background:var(--accent-soft)}
-.tick{flex:0 0 auto;width:45px;height:45px;border-radius:50%;padding:0;font-size:20px;color:var(--sub);
-  border:2px solid var(--line);background:var(--card)}
+.tick{flex:0 0 auto;width:45px;height:45px;border-radius:50%;padding:0;font-size:20px;line-height:1;color:var(--sub);
+  border:2.5px solid #9ccb3b;background:var(--card)}
 .tick.on{background:var(--volt);border-color:var(--volt);color:var(--volt-ink);font-weight:900;
   box-shadow:0 6px 16px rgba(150,195,45,.40);animation:pop .25s ease}
 @keyframes pop{0%{transform:scale(.8)}55%{transform:scale(1.14)}100%{transform:scale(1)}}
@@ -132,7 +132,8 @@ label{font-size:13px;font-weight:600;color:var(--sub);display:block;margin:0 0 5
 .ex-main{flex:1;min-width:0;text-align:left;border:none;background:none;padding:4px 0;min-height:44px;border-radius:10px}
 .ex-main:hover{border-color:transparent}
 .ex-main b{font-size:16.5px;font-weight:750}
-.ex.done .ex-main b{color:var(--sub)}
+.ex.done .ex-main b{color:var(--sub);text-decoration:line-through;text-decoration-thickness:2px;
+  text-decoration-color:rgba(120,160,60,.55)}
 .ex-meta{color:var(--sub);font-size:13px;margin-top:1px}
 .teach{flex:none;font-size:12.5px;font-weight:700;color:var(--accent);background:var(--card);
   border:1px solid var(--line);border-radius:99px;padding:4px 10px;white-space:nowrap}
@@ -262,11 +263,26 @@ function defaultState(){
     settings:{weightKg:"",proteinPerKg:1.8,proteinTarget:"",kcalTarget:2200},noticeSeen:false};
 }
 var state;
+/* 旧记录兼容：只补缺失字段，不改已有数据结构（checks 仍是 {日期:[动作序号]}） */
+function normalizeState(){
+  if(!state||typeof state!=="object")state=defaultState();
+  if(!Array.isArray(state.plan)||state.plan.length!==7)state.plan=defaultPlan();
+  var dp=null;
+  state.plan.forEach(function(day,i){
+    if(!day||typeof day!=="object"){dp=dp||defaultPlan();state.plan[i]=dp[i];}
+    else if(!Array.isArray(day.exercises))day.exercises=[];
+  });
+  if(!state.checks||typeof state.checks!=="object"||Array.isArray(state.checks))state.checks={};
+  if(!Array.isArray(state.workouts))state.workouts=[];
+  if(!Array.isArray(state.entries))state.entries=[];
+  state.settings=Object.assign({weightKg:"",proteinPerKg:1.8,proteinTarget:"",kcalTarget:2200},state.settings||{});
+  state.noticeSeen=!!state.noticeSeen;
+}
 try{
   var raw=localStorage.getItem(LS_KEY);
   state=raw?JSON.parse(raw):defaultState();
-  if(!state.plan||state.plan.length!==7)state=defaultState();
 }catch(e){state=defaultState();}
+normalizeState();
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -322,6 +338,15 @@ function planBurnText(day){
   if(main>0)parts.push(esc(day.type)+" "+main+" 分钟约 "+burnKcal(day.type,main,"适中")+" 千卡");
   if(st>0)parts.push("爬楼机 "+st+" 分钟约 "+burnKcal("爬楼机",st,"适中")+" 千卡");
   return (parts.length?parts.join(" + ")+"，":"")+"合计估算消耗约 "+planBurn(day)+" 千卡。";
+}
+/* 某天已完成的动作序号：过滤掉计划改动后失效的序号和重复项，保证计数准确 */
+function validChecks(k,day){
+  var raw=Array.isArray(state.checks[k])?state.checks[k]:[],out=[];
+  raw.forEach(function(i){
+    var n=(typeof i==="number"||typeof i==="string"&&i!=="")?Number(i):NaN;
+    if(Number.isInteger(n)&&n>=0&&n<day.exercises.length&&out.indexOf(n)<0)out.push(n);
+  });
+  return out;
 }
 function dayEntries(k){return state.entries.filter(function(e){return e.date===k;});}
 function dayProtein(k){return Math.round(dayEntries(k).reduce(function(s,e){return s+(e.protein||0);},0)*10)/10;}
@@ -384,6 +409,7 @@ function viewToday(){
   var weekCount=WEEK.filter(function(_,i){return doneDays[addDays(ws,i)];}).length;
   var prot=dayProtein(k), pt=proteinTarget(), kin=dayKcalIn(k), burn=dayBurn(k);
   var kt=parseInt(state.settings.kcalTarget,10)||null;
+  var checks=validChecks(k,day);
   var d=new Date();
   var h='<section class="hero"><div class="hero-top"><div>'
     +'<span class="hero-date">'+(d.getMonth()+1)+"月"+d.getDate()+"日 · 周"+WEEK[wi]+"</span>"
@@ -399,24 +425,24 @@ function viewToday(){
     +"<div><b>"+(kin-burn)+"</b><span>净热量（摄入−消耗 "+burn+"）</span></div>"
     +"</div>"
     +'<div class="hero-progress"><div class="hp-label"><span>今日动作进度</span><b>'
-    +(state.checks[k]||[]).length+" / "+day.exercises.length+"</b></div>"
+    +checks.length+" / "+day.exercises.length+"</b></div>"
     +'<div class="hp-track"><div class="hp-fill" style="width:'
-    +(day.exercises.length?Math.round((state.checks[k]||[]).length/day.exercises.length*100):0)
+    +(day.exercises.length?Math.round(checks.length/day.exercises.length*100):0)
     +'%"></div></div></div></section>';
   if(!state.noticeSeen){
     h+='<div class="notice"><button class="btn-sm btn-ghost" onclick="dismissNotice()">知道了</button>'
       +"这是公开版：你的计划、打卡和饮食数据只保存在<b>你自己这台设备的浏览器里</b>，每个人数据分开、互不可见。"
       +"换手机或清浏览器数据前，记得在「记录」页导出备份。浏览器菜单里「添加到主屏幕」，打开更方便。</div>";
   }
-  var checks=state.checks[k]||[];
   var planWorkout=state.workouts.filter(function(w){return w.date===k&&w.source==="plan";})[0];
   h+='<section class="card"><div class="day-head"><h2>今日动作</h2>'
-    +'<span class="sub small">已完成 '+checks.length+" / "+day.exercises.length+"</span></div>";
+    +'<span class="sub small">已完成 '+checks.length+" / "+day.exercises.length+"</span></div>"
+    +(day.exercises.length?'<p class="sub small" style="margin:2px 0 4px">点左侧圆圈完成这一项，再点一次撤销这一项。</p>':"");
   if(!day.exercises.length)h+='<div class="empty">今天没有安排动作，去「计划」页添加。</div>';
   day.exercises.forEach(function(e,i){
     var on=checks.indexOf(i)>=0;
     h+='<div class="ex'+(on?" done":"")+'">'
-      +'<button class="tick'+(on?" on":"")+'" aria-label="完成 '+esc(e.name)+'" onclick="toggleCheck('+i+')">'+(on?"✓":"")+"</button>"
+      +'<button class="tick'+(on?" on":"")+'" aria-pressed="'+on+'" aria-label="'+(on?"撤销 ":"完成 ")+esc(e.name)+'" onclick="toggleCheck('+i+')">'+(on?"✓":"")+"</button>"
       +'<button class="ex-main" onclick="openGuideByIndex('+wi+","+i+')"><b>'+esc(e.name)+'</b>'
       +'<div class="ex-meta">'+esc(exMeta(e))+(e.note?" · "+esc(e.note):"")+"</div></button>"
       +'<span class="teach">教学 ›</span></div>';
@@ -440,17 +466,41 @@ function viewToday(){
   return h;
 }
 function dismissNotice(){state.noticeSeen=true;save();render();}
+/* 单独完成 / 单独撤销一项：立即保存，只动这一项，其余已完成项保留 */
 function toggleCheck(i){
-  var k=todayKey();
-  state.checks[k]=state.checks[k]||[];
-  var pos=state.checks[k].indexOf(i);
-  if(pos>=0)state.checks[k].splice(pos,1);else state.checks[k].push(i);
-  save();render();
+  var k=todayKey(),day=state.plan[weekdayIdx(k)];
+  if(i<0||i>=day.exercises.length)return;
+  var checks=validChecks(k,day),pos=checks.indexOf(i),msg="";
+  function hasPlanWorkout(){
+    return state.workouts.some(function(w){return w.date===k&&w.source==="plan";});
+  }
+  if(pos>=0){
+    checks.splice(pos,1);
+    /* 撤销一项后今日不再是全部完成：取消整日打卡记录，其他项的完成状态不动 */
+    if(hasPlanWorkout()){
+      state.workouts=state.workouts.filter(function(w){return !(w.date===k&&w.source==="plan");});
+      msg="已撤销这一项，今日打卡已取消";
+    }
+  }else{
+    checks.push(i);
+    /* 逐项点到全部完成时，自动记上今日打卡 */
+    if(day.exercises.length&&checks.length===day.exercises.length&&!hasPlanWorkout()){
+      state.workouts.push({id:uid(),date:k,type:day.title+"（"+day.type+"）",
+        durationMin:day.durationMin||0,intensity:"适中",burn:planBurn(day),source:"plan",note:""});
+      msg="全部完成，打卡成功，消耗约 "+planBurn(day)+" 千卡";
+    }
+  }
+  state.checks[k]=checks;
+  save();
+  var y=window.scrollY;render();window.scrollTo(0,y);
+  if(msg)toast(msg);
 }
 function completeToday(){
   var k=todayKey(),day=state.plan[weekdayIdx(k)];
-  state.workouts.push({id:uid(),date:k,type:day.title+"（"+day.type+"）",
-    durationMin:day.durationMin||0,intensity:"适中",burn:planBurn(day),source:"plan",note:""});
+  if(!state.workouts.some(function(w){return w.date===k&&w.source==="plan";})){
+    state.workouts.push({id:uid(),date:k,type:day.title+"（"+day.type+"）",
+      durationMin:day.durationMin||0,intensity:"适中",burn:planBurn(day),source:"plan",note:""});
+  }
   state.checks[k]=day.exercises.map(function(_,i){return i;});
   save();render();toast("打卡成功，消耗约 "+planBurn(day)+" 千卡");
 }
@@ -758,6 +808,7 @@ function importData(input){
       var data=JSON.parse(reader.result);
       if(!data.plan||data.plan.length!==7)throw new Error("bad");
       state=Object.assign(defaultState(),data);
+      normalizeState();
       save();render();toast("导入成功");
     }catch(e){toast("这个文件不是有效的备份");}
   };
