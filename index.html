@@ -294,6 +294,16 @@ footer{color:var(--sub);font-size:12.5px;text-align:center;padding:16px 22px 6px
 .streak{padding:9px 14px 8px;border-radius:16px}
 .streak b{font-size:26px}
 main{padding-top:14px}
+.wgt-big{font-size:34px;font-weight:850;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.wgt-big small{font-size:15px;color:var(--sub);font-weight:650}
+.wgt-delta{font-size:13.5px;font-weight:750}
+.wgt-delta.down{color:var(--accent)}
+.wgt-delta.up{color:var(--warn)}
+.wgt-chart{background:var(--soft);border-radius:18px;padding:12px 10px 6px;margin-top:10px}
+.wgt-chart svg{display:block;width:100%;height:auto}
+.wgt-range{display:flex;gap:7px;margin-top:14px}
+.wgt-range .chip{flex:1;background:var(--soft);border:1.5px solid transparent;border-radius:14px;min-height:42px}
+.wgt-range .chip.on{background:var(--volt);color:var(--volt-ink);font-weight:850}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -337,7 +347,7 @@ function defaultPlan(){
   ];
 }
 function defaultState(){
-  return {plan:defaultPlan(),checks:{},workouts:[],entries:[],
+  return {plan:defaultPlan(),checks:{},workouts:[],entries:[],weights:[],
     settings:{weightKg:"",proteinPerKg:1.8,proteinTarget:"",kcalTarget:2200},noticeSeen:false};
 }
 var state;
@@ -353,8 +363,19 @@ function normalizeState(){
   if(!state.checks||typeof state.checks!=="object"||Array.isArray(state.checks))state.checks={};
   if(!Array.isArray(state.workouts))state.workouts=[];
   if(!Array.isArray(state.entries))state.entries=[];
+  if(!Array.isArray(state.weights))state.weights=[];
+  /* 体重：按日期去重（同日保留最后一条）、丢弃无效值、按日期排序；旧数据没有 weights 时补空数组 */
+  var wmap={};
+  state.weights.forEach(function(w){
+    if(w&&typeof w.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(w.date)){
+      var kg=parseFloat(w.kg);
+      if(kg>0)wmap[w.date]=Math.round(kg*10)/10;
+    }
+  });
+  state.weights=Object.keys(wmap).sort().map(function(d){return {date:d,kg:wmap[d]};});
   state.settings=Object.assign({weightKg:"",proteinPerKg:1.8,proteinTarget:"",kcalTarget:2200},state.settings||{});
   state.noticeSeen=!!state.noticeSeen;
+  if(state.weights.length)state.settings.weightKg=state.weights[state.weights.length-1].kg;
 }
 try{
   var raw=localStorage.getItem(LS_KEY);
@@ -377,7 +398,25 @@ function fmtDay(k){
   var d=parseKey(k);return (d.getMonth()+1)+"月"+d.getDate()+"日 周"+WEEK[weekdayIdx(k)];
 }
 function fmtNum(n){return Number.isInteger(n)?String(n):n.toFixed(1);}
-function weightKg(){var w=parseFloat(state.settings.weightKg);return w>0?w:null;}
+function sortedWeights(){return (state.weights||[]).slice().sort(function(a,b){return a.date<b.date?-1:1;});}
+function latestWeight(){var ws=sortedWeights();return ws.length?ws[ws.length-1]:null;}
+function weightOn(k){var ws=sortedWeights();for(var i=0;i<ws.length;i++)if(ws[i].date===k)return ws[i];return null;}
+function fmtKg(kg){return (Math.round(kg*10)/10).toFixed(1).replace(/\.0$/,"");}
+function weightDeltaText(d){
+  if(d==null)return "";
+  var r=Math.round(d*10)/10;
+  if(r===0)return "与上次持平";
+  return "较上次 "+(r>0?"+":"")+fmtKg(r)+" kg";
+}
+function syncWeightSetting(){
+  var lw=latestWeight();
+  state.settings.weightKg=lw?lw.kg:"";
+}
+function weightKg(){
+  var lw=latestWeight();
+  if(lw)return lw.kg;
+  var w=parseFloat(state.settings.weightKg);return w>0?w:null;
+}
 function metFor(type){
   if(type.indexOf("爬楼")>=0)return 9;
   if(type.indexOf("跑")>=0)return 9.8;
@@ -562,6 +601,27 @@ function viewToday(){
       +'<div class="kv"><span>运动消耗</span><b>'+burn+" 千卡</b></div>"
       +'<div class="kv"><span>净热量（摄入 − 消耗）</span><b>'+(kin-burn)+" 千卡</b></div>"
       +'<button class="btn btn-big" onclick="dietOpen=\'add\';go(\'diet\')">记一餐</button></div>';
+  }
+  h+="</section>";
+  var wToday=weightOn(k), wLatest=latestWeight();
+  var wPrev=null;
+  if(wLatest){var _ws=sortedWeights();if(_ws.length>1)wPrev=_ws[_ws.length-2];}
+  var wSummary=wToday?("今日 "+fmtKg(wToday.kg)+" kg"+(wPrev&&wLatest.date===k?" · "+weightDeltaText(wToday.kg-wPrev.kg):""))
+    :(wLatest?("今日还没记 · 最近 "+fmtDay(wLatest.date)+" "+fmtKg(wLatest.kg)+" kg"):"还没记录，点开记今日体重");
+  var wOpen=todayOpen==="weight";
+  h+='<section class="acc'+(wOpen?" open":"")+'"><div class="acc-head-wrap">'
+    +accHead("today","weight","今日体重",wSummary,wOpen)
+    +"</div>";
+  if(wOpen){
+    h+='<div class="acc-body">'
+      +(wLatest?'<div class="wgt-big" style="margin-top:12px">'+fmtKg((wToday||wLatest).kg)+' <small>kg'+(wToday?" · 今天":" · "+fmtDay(wLatest.date))+"</small></div>"
+        +(wPrev?'<div class="wgt-delta '+(wLatest.kg<wPrev.kg?"down":wLatest.kg>wPrev.kg?"up":"")+'">'+weightDeltaText(wLatest.kg-wPrev.kg)+"</div>":"")
+        :'<p class="sub" style="margin-top:12px">记下今天的体重，运动消耗和蛋白质目标会自动按最新体重算。</p>')
+      +'<div style="margin-top:12px"><label for="twKg">今日体重（kg）</label>'
+      +'<input id="twKg" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="如 70.5" value="'+(wToday?fmtKg(wToday.kg):"")+'"></div>'
+      +'<button class="btn btn-big" onclick="saveWeightFrom(\'tw\')">'+(wToday?"更新今日体重":"保存今日体重")+"</button>"
+      +'<button class="btn-big" onclick="recordOpen=\'weight\';go(\'record\')">看体重趋势和历史</button>'
+      +"</div>";
   }
   h+="</section>";
   return h;
@@ -774,7 +834,7 @@ function viewDiet(){
   h+='<section class="card"><div class="kv"><span>蛋白质</span><b>'+fmtNum(prot)+" g"+(pt?" / 目标 "+pt+" g":"")+"</b></div>"
     +(pt?'<div class="bar"><i style="width:'+Math.min(100,prot/pt*100)+'%"></i></div>'
         +'<p class="sub small">'+(prot>=pt?"已达标 ✓":"还差 "+fmtNum(Math.round((pt-prot)*10)/10)+" g")+"</p>"
-       :'<p class="sub small">在下方「趋势与目标」里填体重后自动算蛋白质目标。</p>')
+       :'<p class="sub small">在「今日」或「记录」页记体重后自动算蛋白质目标。</p>')
     +'<div class="kv"><span>热量摄入</span><b>'+kin+" 千卡"+(kt?" / 目标 "+kt:"")+"</b></div>"
     +(kt?'<div class="bar"><i style="width:'+Math.min(100,kin/kt*100)+'%"></i></div>':"")
     +'<div class="kv"><span>运动消耗 / 净热量</span><b>'+burn+" / "+(kin-burn)+" 千卡</b></div></section>";
@@ -869,7 +929,7 @@ function viewDiet(){
       +'<div><label for="sProteinTarget">蛋白质目标直接填（g，可留空）</label><input id="sProteinTarget" type="number" inputmode="numeric" min="0" value="'+esc(state.settings.proteinTarget)+'" placeholder="留空按体重算"></div>'
       +'<div><label for="sKcalTarget">每日热量目标（千卡）</label><input id="sKcalTarget" type="number" inputmode="numeric" min="0" value="'+esc(state.settings.kcalTarget)+'"></div>'
       +'</div><button class="btn btn-big" onclick="saveSettings()">保存目标</button>'
-      +'<p class="sub small">体重也用于估算运动消耗；没填时按 70kg 估算。食物数值是常见参考值，包装食品以标签为准。</p></div>';
+      +'<p class="sub small">这里改体重会记为今日体重；最新体重用于估算运动消耗和蛋白质目标，没记时按 70kg 估算消耗。历史体重在「记录」页的「每日体重」里看。食物数值是常见参考值，包装食品以标签为准。</p></div>';
   }
   h+="</section>";
   return h;
@@ -987,7 +1047,9 @@ function delEntry(id){
   save();render();toast("已删除");
 }
 function saveSettings(){
-  state.settings.weightKg=document.getElementById("sWeight").value;
+  var sw=parseFloat(document.getElementById("sWeight").value);
+  if(sw>0)upsertWeight(todayKey(),sw);
+  else if(!latestWeight())state.settings.weightKg="";
   state.settings.proteinPerKg=document.getElementById("sPerKg").value;
   state.settings.proteinTarget=document.getElementById("sProteinTarget").value;
   state.settings.kcalTarget=document.getElementById("sKcalTarget").value;
@@ -1018,6 +1080,7 @@ function viewRecord(){
     h+="</div></div>";
   }
   h+="</section>";
+  h+=weightSectionHtml();
   var addOpen=recordOpen==="add";
   h+='<section class="acc'+(addOpen?" open":"")+'"><div class="acc-head-wrap">'
     +accHead("record","add","补记一次训练","漏记了，补一次打卡",addOpen)
@@ -1055,7 +1118,7 @@ function viewRecord(){
     +accHead("record","backup","备份与说明","导出 / 导入 · 数据存哪里",bakOpen)
     +"</div>";
   if(bakOpen){
-    h+='<div class="acc-body"><p class="sub" style="margin-top:12px">你的计划、打卡和饮食数据只保存在<b>你自己这台设备的浏览器里</b>，每个人数据分开、互不可见。换手机或清浏览器数据前，先导出备份文件，之后可导入恢复。</p>'
+    h+='<div class="acc-body"><p class="sub" style="margin-top:12px">你的计划、打卡、饮食和体重数据只保存在<b>你自己这台设备的浏览器里</b>，每个人数据分开、互不可见。换手机或清浏览器数据前，先导出备份文件，之后可导入恢复。</p>'
       +'<div class="row"><button onclick="exportData()">导出备份</button>'
       +'<button onclick="document.getElementById(\'importFile\').click()">导入备份</button></div>'
       +'<input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(this)">'
@@ -1066,6 +1129,139 @@ function viewRecord(){
       +"</div>";
   }
   h+="</section>";
+  return h;
+}
+var weightRange=7, weightFormDate=null;
+function upsertWeight(date,kg){
+  kg=Math.round(kg*10)/10;
+  var found=false;
+  state.weights=sortedWeights().map(function(w){
+    if(w.date===date){found=true;return {date:date,kg:kg};}
+    return w;
+  });
+  if(!found)state.weights.push({date:date,kg:kg});
+  state.weights=sortedWeights();
+  syncWeightSetting();
+}
+function saveWeightFrom(prefix){
+  var dateEl=document.getElementById(prefix+"Date");
+  var date=dateEl?dateEl.value:todayKey();
+  var kg=parseFloat(document.getElementById(prefix+"Kg").value);
+  if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date)){toast("先选日期");return;}
+  if(date>todayKey()){toast("不能记未来的体重");return;}
+  if(!(kg>=20&&kg<=300)){toast("体重填 20–300 kg 之间，如 70.5");return;}
+  var existed=!!weightOn(date);
+  upsertWeight(date,kg);
+  weightFormDate=date;
+  save();render();
+  toast((existed?"已更新 ":"已记录 ")+fmtDay(date)+"体重 "+fmtKg(kg)+" kg");
+}
+function weightDateChange(v){
+  weightFormDate=v;
+  var w=weightOn(v);
+  var inp=document.getElementById("rwKg");
+  if(inp)inp.value=w?fmtKg(w.kg):"";
+  var btn=document.getElementById("rwSave");
+  if(btn)btn.textContent=w?"更新该日体重":"保存体重";
+}
+function editWeight(date){
+  weightFormDate=date;recordOpen="weight";render();
+  var inp=document.getElementById("rwKg");
+  if(inp){inp.scrollIntoView({block:"center"});inp.focus();}
+}
+function delWeight(date){
+  state.weights=sortedWeights().filter(function(w){return w.date!==date;});
+  syncWeightSetting();
+  if(weightFormDate===date)weightFormDate=null;
+  save();render();toast("已删除 "+fmtDay(date)+"的体重");
+}
+function setWeightRange(n){weightRange=n;var y=window.scrollY;render();window.scrollTo(0,y);}
+function weightChangeIn(days){
+  var ws=sortedWeights();
+  if(ws.length<2)return null;
+  var latest=ws[ws.length-1], cutoff=addDays(latest.date,-days), base=null;
+  ws.forEach(function(w){if(w.date<=cutoff)base=w;});
+  if(!base)base=ws[0];
+  if(base.date===latest.date)return null;
+  return {diff:Math.round((latest.kg-base.kg)*10)/10,from:base.date};
+}
+function weightChartHtml(){
+  var start=addDays(todayKey(),-(weightRange-1));
+  var pts=sortedWeights().filter(function(w){return w.date>=start&&w.date<=todayKey();});
+  if(!pts.length)return '<div class="empty">最近 '+weightRange+' 天还没有体重记录'+(weightRange===7?"，记一次或切到 30 天看看。":"。")+"</div>";
+  if(pts.length===1)return '<div class="empty">最近 '+weightRange+' 天记了 1 次（'+fmtDay(pts[0].date)+" "+fmtKg(pts[0].kg)+' kg），再记几次就能看到趋势线。</div>';
+  var W=320,H=132,padL=34,padR=10,padT=14,padB=22;
+  var kgs=pts.map(function(w){return w.kg;});
+  var mn=Math.min.apply(null,kgs),mx=Math.max.apply(null,kgs);
+  var pad=Math.max(0.5,(mx-mn)*0.25);mn-=pad;mx+=pad;
+  function X(date){var off=Math.round((parseKey(date)-parseKey(start))/86400000);
+    return padL+off/(weightRange-1)*(W-padL-padR);}
+  function Y(kg){return padT+(mx-kg)/(mx-mn)*(H-padT-padB);}
+  var line=pts.map(function(w){return X(w.date).toFixed(1)+","+Y(w.kg).toFixed(1);}).join(" ");
+  var area=padL+","+(H-padB)+" "+line+" "+X(pts[pts.length-1].date).toFixed(1)+","+(H-padB);
+  var h='<div class="wgt-chart"><svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="最近 '+weightRange+' 天体重趋势">';
+  [0,0.5,1].forEach(function(f){
+    var y=padT+f*(H-padT-padB), val=mx-f*(mx-mn);
+    h+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="currentColor" opacity="0.12"/>'
+      +'<text x="'+(padL-5)+'" y="'+(y+3.5)+'" text-anchor="end" font-size="9.5" fill="currentColor" opacity="0.55">'+fmtKg(val)+"</text>";
+  });
+  h+='<polygon points="'+area+'" fill="#9ccb3b" opacity="0.18"/>'
+    +'<polyline points="'+line+'" fill="none" stroke="#65b32e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  pts.forEach(function(w){
+    h+='<circle cx="'+X(w.date).toFixed(1)+'" cy="'+Y(w.kg).toFixed(1)+'" r="3.6" fill="#c8f04b" stroke="#65b32e" stroke-width="1.6"><title>'
+      +w.date+" "+fmtKg(w.kg)+" kg</title></circle>";
+  });
+  var last=pts[pts.length-1];
+  h+='<text x="'+Math.min(X(last.date),W-34)+'" y="'+Math.max(10,Y(last.kg)-9)+'" font-size="11" font-weight="700" fill="currentColor">'+fmtKg(last.kg)+" kg</text>"
+    +'<text x="'+padL+'" y="'+(H-6)+'" font-size="9.5" fill="currentColor" opacity="0.55">'+fmtDay(start)+"</text>"
+    +'<text x="'+(W-padR)+'" y="'+(H-6)+'" text-anchor="end" font-size="9.5" fill="currentColor" opacity="0.55">今天</text>'
+    +"</svg></div>";
+  return h;
+}
+function weightSectionHtml(){
+  var ws=sortedWeights(), lw=latestWeight(), tw=weightOn(todayKey());
+  var prev=ws.length>1?ws[ws.length-2]:null;
+  var summary=tw?("今日 "+fmtKg(tw.kg)+" kg"+(prev&&lw.date===todayKey()?" · "+weightDeltaText(tw.kg-prev.kg):""))
+    :(lw?("今日还没记 · 最近 "+fmtDay(lw.date)+" "+fmtKg(lw.kg)+" kg"):"还没记录，点开记今日体重");
+  var open=recordOpen==="weight";
+  var h='<section class="acc'+(open?" open":"")+'"><div class="acc-head-wrap">'
+    +accHead("record","weight","每日体重",summary,open)+"</div>";
+  if(!open)return h+"</section>";
+  var formDate=weightFormDate||todayKey();
+  var formW=weightOn(formDate);
+  var c7=weightChangeIn(7), c30=weightChangeIn(30);
+  h+='<div class="acc-body">';
+  if(lw){
+    h+='<div class="wgt-big" style="margin-top:12px">'+fmtKg((tw||lw).kg)+' <small>kg'+(tw?" · 今天":" · 最近 "+fmtDay(lw.date))+"</small></div>"
+      +(prev?'<div class="wgt-delta '+(lw.kg<prev.kg?"down":lw.kg>prev.kg?"up":"")+'">'+weightDeltaText(lw.kg-prev.kg)+"（"+fmtDay(prev.date)+" "+fmtKg(prev.kg)+" kg）</div>":"")
+      +'<div class="grid2" style="margin-top:12px">'
+      +'<div class="kv"><span>近 7 天变化</span><b>'+(c7?((c7.diff>0?"+":"")+fmtKg(c7.diff)+" kg"):"—")+"</b></div>"
+      +'<div class="kv"><span>近 30 天变化</span><b>'+(c30?((c30.diff>0?"+":"")+fmtKg(c30.diff)+" kg"):"—")+"</b></div>"
+      +"</div>";
+  }else{
+    h+='<p class="sub" style="margin-top:12px">每天记一次体重，看变化趋势。最新体重会自动用于运动消耗估算和蛋白质目标计算。</p>';
+  }
+  h+='<div class="grid2" style="margin-top:12px">'
+    +'<div><label for="rwDate">日期</label><input id="rwDate" type="date" aria-label="体重日期" max="'+todayKey()+'" value="'+formDate+'" onchange="weightDateChange(this.value)"></div>'
+    +'<div><label for="rwKg">体重（kg）</label><input id="rwKg" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="如 70.5" value="'+(formW?fmtKg(formW.kg):"")+'"></div>'
+    +'</div><button class="btn btn-big" id="rwSave" onclick="saveWeightFrom(\'rw\')">'+(formW?"更新该日体重":"保存体重")+"</button>"
+    +'<p class="sub small">同一天重复保存会更新那一天的体重，不会多出一条。建议固定在早上起床后称。</p>'
+    +'<div class="wgt-range" role="group" aria-label="趋势范围">'
+    +'<button type="button" class="chip'+(weightRange===7?" on":"")+'" aria-pressed="'+(weightRange===7)+'" onclick="setWeightRange(7)">7 天趋势</button>'
+    +'<button type="button" class="chip'+(weightRange===30?" on":"")+'" aria-pressed="'+(weightRange===30)+'" onclick="setWeightRange(30)">30 天趋势</button>'
+    +"</div>"+weightChartHtml();
+  if(ws.length){
+    h+="<h3>历史记录</h3>";
+    ws.slice().reverse().slice(0,60).forEach(function(w){
+      var idx=ws.indexOf(w), p=idx>0?ws[idx-1]:null;
+      h+='<div class="entry"><div class="grow"><b>'+fmtKg(w.kg)+' kg</b> <span class="sub small">'+fmtDay(w.date)+"（"+w.date+"）</span>"
+        +(p?'<div class="ex-meta">'+weightDeltaText(w.kg-p.kg)+"</div>":"")
+        +'</div><button class="btn-sm" onclick="editWeight(\''+w.date+'\')">编辑</button>'
+        +'<button class="btn-sm btn-danger" onclick="delWeight(\''+w.date+'\')">删除</button></div>';
+    });
+    if(ws.length>60)h+='<p class="sub small">只显示最近 60 条，共 '+ws.length+" 条。</p>";
+  }
+  h+="</div></section>";
   return h;
 }
 function addWorkout(){
