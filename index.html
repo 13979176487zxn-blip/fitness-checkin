@@ -317,6 +317,58 @@ main{padding-top:14px}
 .wgt-range{display:flex;gap:7px;margin-top:14px}
 .wgt-range .chip{flex:1;background:var(--soft);border:1.5px solid transparent;border-radius:14px;min-height:42px}
 .wgt-range .chip.on{background:var(--volt);color:var(--volt-ink);font-weight:850}
+
+/* —— 统计页：周/月/季/年、本期评价、趋势、肌群、动作表现 —— */
+.st-seg{display:flex;gap:4px;background:var(--chip);border-radius:17px;padding:4px;margin:12px 0 4px}
+.st-seg button{flex:1;border:none;background:transparent;border-radius:13px;min-height:44px;font-size:15.5px;color:var(--sub);padding:6px 2px}
+.st-seg button:hover{border-color:transparent}
+.st-seg button.on{background:var(--volt);color:var(--volt-ink);font-weight:850;box-shadow:0 6px 16px rgba(150,195,45,.35)}
+.st-seg.sm{margin:0;padding:3px;border-radius:13px}
+.st-seg.sm button{flex:none;min-height:36px;padding:4px 13px;font-size:13.5px;border-radius:10px}
+.st-nav{display:flex;align-items:center;gap:8px;margin:8px 0 2px}
+.st-nav>button{flex:none;width:46px;min-height:46px;border-radius:15px;background:var(--card);font-size:20px;padding:0}
+.st-nav>button:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.st-nav .st-period{flex:1;text-align:center;min-width:0}
+.st-nav .st-period b{display:block;font-size:17px;font-weight:850;line-height:1.3}
+.st-nav .st-period span{display:block;font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.st-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.st-card-head h2{margin:0}
+.st-eval-label{color:var(--accent);font-size:13px;font-weight:800;margin:0 0 4px}
+.st-eval-title{font-size:21px;font-weight:850;letter-spacing:-.01em;line-height:1.35;margin:0 0 6px}
+.st-cmp{margin-top:14px}
+.st-cmp-row{display:grid;grid-template-columns:52px 1fr 104px;gap:9px;align-items:center;padding:4px 0;font-size:13px}
+.st-cmp-row .bar{margin:0;height:10px}
+.st-cmp-row .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--sub);white-space:nowrap}
+.st-cmp-row.prev .bar i{background:var(--sub);opacity:.45}
+.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.st-stat{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 15px 14px;box-shadow:var(--shadow)}
+.st-stat .lb{font-size:13px;color:var(--sub);font-weight:650}
+.st-stat .vl{font-size:29px;font-weight:850;letter-spacing:-.02em;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st-stat .vl small{font-size:13.5px;color:var(--sub);font-weight:650}
+.st-stat .dl{font-size:12.5px;color:var(--sub);line-height:1.45}
+.st-chart{background:var(--soft);border-radius:18px;padding:12px 8px 4px;margin-top:10px;color:var(--ink)}
+.st-chart svg{display:block;width:100%;height:auto}
+.st-muscle-row{display:grid;grid-template-columns:46px 1fr 92px;gap:9px;align-items:center;padding:5px 0;font-size:14px}
+.st-muscle-row .bar{margin:0;height:13px}
+.st-muscle-row .bar i{background:#65b32e}
+.st-muscle-row .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--sub);font-size:13px;white-space:nowrap}
+.st-muscle-row.none{color:var(--sub)}
+.st-perf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.st-perf-card{background:var(--soft);border-radius:18px;padding:14px 14px 12px;min-width:0}
+.st-perf-card b.nm{display:block;font-size:15px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-perf-card .vl{font-size:24px;font-weight:850;font-variant-numeric:tabular-nums;line-height:1.3}
+.st-perf-card .vl small{font-size:12.5px;color:var(--sub);font-weight:650}
+.st-perf-card .sub2{font-size:12.5px;color:var(--sub);line-height:1.45}
+@media(max-width:420px){.st-stat .vl{font-size:25px}.st-cmp-row{grid-template-columns:44px 1fr 96px}.st-muscle-row{grid-template-columns:42px 1fr 84px}}
+/* 今日动作的负重输入行 */
+.ex.today-ex{display:block}
+.ex-top{display:flex;gap:9px;align-items:center}
+.ex-load{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:8px;padding-left:53px}
+.ex-load label{margin:0;font-size:13.5px}
+.ex-load input{width:104px;min-height:42px;padding:7px 11px;border-radius:12px;font-variant-numeric:tabular-nums}
+.ex-load span{color:var(--sub);font-size:13.5px}
+.ex-load .ex-load-vol{color:var(--accent);font-weight:700;font-size:13px}
+@media(max-width:400px){.ex-load{padding-left:0}.ex-load input{width:96px}}
 /* —— 进入动画：每次打开/从后台切回都播放，点任意处跳过 —— */
 #splash.sp-reset,#splash.sp-reset *,#splash.sp-reset *::before,#splash.sp-reset *::after{animation:none!important}
 #splash{position:fixed;inset:0;z-index:200;overflow:hidden;cursor:pointer;
@@ -546,7 +598,7 @@ function defaultPlan(){
   ];
 }
 function defaultState(){
-  return {plan:defaultPlan(),checks:{},workouts:[],entries:[],weights:[],
+  return {plan:defaultPlan(),checks:{},loads:{},workouts:[],entries:[],weights:[],
     settings:{weightKg:"",proteinPerKg:1.8,proteinTarget:"",kcalTarget:"",kcalMode:"auto",kcalGoal:"maintain"},noticeSeen:false};
 }
 var state;
@@ -560,6 +612,18 @@ function normalizeState(){
     else if(!Array.isArray(day.exercises))day.exercises=[];
   });
   if(!state.checks||typeof state.checks!=="object"||Array.isArray(state.checks))state.checks={};
+  /* 负重记录 loads：{日期:{动作序号:kg}}，旧数据没有时补空对象，只保留有效值 */
+  if(!state.loads||typeof state.loads!=="object"||Array.isArray(state.loads))state.loads={};
+  Object.keys(state.loads).forEach(function(d){
+    var dayLoads=state.loads[d],clean={};
+    if(dayLoads&&typeof dayLoads==="object"&&!Array.isArray(dayLoads)){
+      Object.keys(dayLoads).forEach(function(i){
+        var kg=parseFloat(dayLoads[i]);
+        if(/^\d+$/.test(i)&&kg>0)clean[i]=Math.round(kg*10)/10;
+      });
+    }
+    if(Object.keys(clean).length)state.loads[d]=clean;else delete state.loads[d];
+  });
   if(!Array.isArray(state.workouts))state.workouts=[];
   if(!Array.isArray(state.entries))state.entries=[];
   if(!Array.isArray(state.weights))state.weights=[];
@@ -747,7 +811,7 @@ function toast(msg){
 
 var tab="today", dietDate=todayKey(), libCat="胸", libQuery="";
 /* 手风琴：每页同时只展开一个分类，默认展开最常用的那个 */
-var todayOpen="ex", planOpen="__today", dietOpen="add", recordOpen="overview";
+var todayOpen="ex", planOpen="__today", dietOpen="add", recordOpen=null;
 function toggleAcc(page,key){
   if(page==="today")todayOpen=todayOpen===key?null:key;
   else if(page==="diet")dietOpen=dietOpen===key?null:key;
@@ -765,7 +829,7 @@ function accHead(page,key,title,summary,open){
     +'<span class="acc-t"><b>'+title+'</b><span>'+summary+'</span></span>'
     +'<span class="acc-chev" aria-hidden="true">⌄</span></button>';
 }
-var TABS=[["today","今日",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>'],["plan","计划",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>'],["diet","饮食",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 9.5c0-2 2-2.2 2-4.2M13.5 9.5c0-2 2-2.2 2-4.2"/></svg>'],["record","记录",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 20v-9M12 20V5M18.5 20v-6.5"/></svg>']];
+var TABS=[["today","今日",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>'],["plan","计划",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>'],["diet","饮食",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 9.5c0-2 2-2.2 2-4.2M13.5 9.5c0-2 2-2.2 2-4.2"/></svg>'],["record","统计",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 20v-9M12 20V5M18.5 20v-6.5"/></svg>']];
 function renderNav(){
   document.getElementById("nav").innerHTML=TABS.map(function(t){
     return '<button class="'+(tab===t[0]?"on":"")+'" onclick="go(\''+t[0]+'\')"><span class="ic">'+t[2]+"</span>"+t[1]+"</button>";
@@ -807,7 +871,7 @@ function viewToday(){
     +(day.exercises.length?Math.round(checks.length/day.exercises.length*100):0)
     +'%"></div></div></div></section>';
   if(!state.noticeSeen){
-    h+='<div class="notice-slim"><span>数据只存在你这台设备的浏览器里，备份在「记录」页。</span>'
+    h+='<div class="notice-slim"><span>数据只存在你这台设备的浏览器里，备份在「统计」页。</span>'
       +'<button class="btn-sm btn-ghost narrow" onclick="dismissNotice()">知道了</button></div>';
   }
   var planWorkout=state.workouts.filter(function(w){return w.date===k&&w.source==="plan";})[0];
@@ -818,10 +882,12 @@ function viewToday(){
   if(exOpen){
     h+='<div class="acc-body">';
     if(!day.exercises.length)h+='<div class="empty">今天没有安排动作，去「计划」页添加。</div>';
-    else h+='<p class="sub small">点左侧圆圈完成这一项；撤销点右侧小按钮，只撤销这一项。</p>';
+    else h+='<p class="sub small">点左侧圆圈完成这一项，撤销点右侧小按钮。负重可选填（总重量，哑铃填两只合计），填了会在「统计」页算训练容量。</p>';
     day.exercises.forEach(function(e,i){
       var on=checks.indexOf(i)>=0;
-      h+='<div class="ex'+(on?" done":"")+'">'
+      var showLoad=catOfExercise(e.name,day.title)!=="有氧";
+      var loadVal=loadFor(k,i,e);
+      h+='<div class="ex today-ex'+(on?" done":"")+'"><div class="ex-top">'
         +'<button class="tick'+(on?" on":"")+'" '+(on?"disabled":"")+' aria-pressed="'+on+'"'
         +' aria-label="'+(on?"已完成 ":"点圆圈完成 ")+esc(e.name)+'" title="'+(on?"已完成":"点圆圈完成这一项")+'"'
         +' onclick="completeCheck('+i+')">'+(on?"✓":"")+"</button>"
@@ -831,6 +897,14 @@ function viewToday(){
         +'<button class="teach" onclick="openGuideByIndex('+wi+","+i+')" aria-label="查看 '+esc(e.name)+' 教学">教学 ›</button>'
         +'<button class="ex-undo" '+(on?"":"disabled")+' aria-label="撤销 '+esc(e.name)+'" onclick="undoCheck('+i+')">撤销</button>'
         +"</div></div>";
+      if(showLoad){
+        h+='<div class="ex-load"><label for="load-'+i+'">负重</label>'
+          +'<input id="load-'+i+'" type="number" inputmode="decimal" min="0" step="2.5" placeholder="可选"'
+          +' value="'+(loadVal?fmtKg(loadVal):"")+'" aria-label="'+esc(e.name)+' 负重（kg）"'
+          +' onchange="setLoad('+i+',this.value)"><span>kg</span>'
+          +'<span class="ex-load-vol" id="loadVol-'+i+'">'+loadVolText(e,loadVal)+"</span></div>";
+      }
+      h+="</div>";
     });
     if(planWorkout){
       h+='<button class="btn btn-big" onclick="undoPlanWorkout()">✓ 今天已打卡（消耗约 '+planWorkout.burn+' 千卡）· 点此撤销</button>';
@@ -885,6 +959,7 @@ function hasPlanWorkout(k){
   return state.workouts.some(function(w){return w.date===k&&w.source==="plan";});
 }
 function completeCheck(i){
+  captureLoads();
   var k=todayKey(),day=state.plan[weekdayIdx(k)];
   if(i<0||i>=day.exercises.length)return;
   var checks=validChecks(k,day);
@@ -920,6 +995,7 @@ function undoCheck(i){
   toast(msg);
 }
 function completeToday(){
+  captureLoads();
   var k=todayKey(),day=state.plan[weekdayIdx(k)];
   if(!state.workouts.some(function(w){return w.date===k&&w.source==="plan";})){
     state.workouts.push({id:uid(),date:k,type:day.title+"（"+day.type+"）",
@@ -1087,7 +1163,7 @@ function viewDiet(){
   h+='<section class="card"><div class="kv"><span>蛋白质</span><b>'+fmtNum(prot)+" g"+(pt?" / 目标 "+pt+" g":"")+"</b></div>"
     +(pt?'<div class="bar"><i style="width:'+Math.min(100,prot/pt*100)+'%"></i></div>'
         +'<p class="sub small">'+(prot>=pt?"已达标 ✓":"还差 "+fmtNum(Math.round((pt-prot)*10)/10)+" g")+"</p>"
-       :'<p class="sub small">在「今日」或「记录」页记体重后，蛋白质和热量目标都按体重自动算。</p>')
+       :'<p class="sub small">在「今日」或「统计」页记体重后，蛋白质和热量目标都按体重自动算。</p>')
     +'<div class="kv"><span>热量摄入</span><b>'+kin+" 千卡"+(kt?" / 目标 "+kt:"")+"</b></div>"
     +(kt?'<div class="bar"><i style="width:'+Math.min(100,kin/kt*100)+'%"></i></div>':"")
     +'<p class="sub small">'+kcalTargetNote(kin)+"</p>"
@@ -1200,7 +1276,7 @@ function viewDiet(){
       +'<div><label for="sProteinTarget">蛋白质目标直接填（g，可留空）</label><input id="sProteinTarget" type="number" inputmode="numeric" min="0" value="'+esc(state.settings.proteinTarget)+'" placeholder="留空按体重算"></div>'
       +'<div><label for="sKcalTarget">热量手动填（千卡，可留空）</label><input id="sKcalTarget" type="number" inputmode="numeric" min="0" value="'+(kcalManual?esc(state.settings.kcalTarget):"")+'" placeholder="留空按体重算" oninput="kcalPreview()"></div>'
       +'</div><button class="btn btn-big" onclick="saveSettings()">保存目标</button>'
-      +'<p class="sub small">热量和蛋白质目标都按最新体重自动算，体重变了目标自动更新；手动填了数值就以手动为准，清空保存恢复自动。这里改体重会记为今日体重，没记体重时运动消耗按 70kg 估算。历史体重在「记录」页的「每日体重」里看。食物数值是常见参考值，包装食品以标签为准。</p></div>';
+      +'<p class="sub small">热量和蛋白质目标都按最新体重自动算，体重变了目标自动更新；手动填了数值就以手动为准，清空保存恢复自动。这里改体重会记为今日体重，没记体重时运动消耗按 70kg 估算。历史体重在「统计」页的「每日体重」里看。食物数值是常见参考值，包装食品以标签为准。</p></div>';
   }
   h+="</section>";
   return h;
@@ -1358,16 +1434,405 @@ function saveSettings(){
   else{state.settings.kcalMode="auto";state.settings.kcalTarget="";}
   save();render();toast("目标已保存");
 }
+/* —— 统计：按周/月/季/年汇总已有打卡与完成记录 ——
+   容量 = 组数 × 次数 × 负重(kg)，次数区间取中间值，「每侧」按两侧合计；
+   负重来自今日动作的输入（loads），没填时用计划里预设的重量兜底。 */
+var statPeriod="week", statOffset=0, statMetric="volume", statPerf="1rm";
+function setStatPeriod(p){statPeriod=p;statOffset=0;render();}
+function shiftStat(n){statOffset=Math.min(0,statOffset+n);render();}
+function setStatMetric(m){statMetric=m;var y=window.scrollY;render();window.scrollTo(0,y);}
+function setStatPerf(m){statPerf=m;var y=window.scrollY;render();window.scrollTo(0,y);}
+var CAT_MAP={"胸":"胸","背":"背","肩":"肩","二头":"手臂","三头":"手臂","腿":"腿","臀":"臀","腹":"核心","有氧":"有氧"};
+function catOfExercise(name,dayTitle){
+  for(var i=0;i<LIB.length;i++)
+    for(var j=0;j<LIB[i].exercises.length;j++)
+      if(LIB[i].exercises[j].name===name)return CAT_MAP[LIB[i].label]||LIB[i].label;
+  var t=String(name||"")+" "+String(dayTitle||"");
+  if(/爬楼|跑步|骑行|单车|游泳|跳绳|划船机|椭圆机|有氧/.test(t))return "有氧";
+  if(/弯举|下压|臂屈伸|二头|三头|手臂/.test(t))return "手臂";
+  if(/臀/.test(t))return "臀";
+  if(/深蹲|腿|提踵/.test(t))return "腿";
+  if(/卷腹|腹|平板|核心|死虫|转体|举腿/.test(t))return "核心";
+  if(/卧推|飞鸟|夹胸|俯卧撑|双杠|胸/.test(t))return "胸";
+  if(/划船|下拉|引体|硬拉|背/.test(t))return "背";
+  if(/推举|平举|面拉|肩/.test(t))return "肩";
+  return "其他";
+}
+function parseLoadKg(v){
+  if(v==null||v==="")return null;
+  var m=typeof v==="number"?null:String(v).match(/\d+(\.\d+)?/);
+  var n=typeof v==="number"?v:(m?parseFloat(m[0]):NaN);
+  return n>0?Math.round(n*10)/10:null;
+}
+function loadFor(date,idx,e){
+  var rec=state.loads[date]&&state.loads[date][idx];
+  var kg=parseLoadKg(rec);
+  if(kg)return kg;
+  return e?parseLoadKg(e.weight):null;
+}
+function repsBase(reps){
+  var s=String(reps||"");
+  if(/分钟|秒|力竭/.test(s))return null;
+  var nums=s.match(/\d+(\.\d+)?/g);
+  if(!nums||!nums.length)return null;
+  var a=parseFloat(nums[0]);
+  return nums.length>1?(a+parseFloat(nums[1]))/2:a;
+}
+function exerciseVolume(e,kg){
+  var r=repsBase(e.reps);
+  if(!kg||!r)return 0;
+  var totalReps=/每侧/.test(String(e.reps||""))?r*2:r;
+  return (parseInt(e.sets,10)||0)*totalReps*kg;
+}
+function loadVolText(e,kg){
+  var v=exerciseVolume(e,kg);
+  return v>0?"容量约 "+fmtVol(v)+" kg":"";
+}
+function setLoad(i,val){
+  var k=todayKey(),day=state.plan[weekdayIdx(k)];
+  var kg=parseLoadKg(val);
+  if(!state.loads[k])state.loads[k]={};
+  if(kg)state.loads[k][i]=kg;else delete state.loads[k][i];
+  if(!Object.keys(state.loads[k]).length)delete state.loads[k];
+  save();
+  var el=document.getElementById("loadVol-"+i);
+  if(el&&day.exercises[i])el.textContent=loadVolText(day.exercises[i],kg);
+}
+/* 点完成/打卡前，把输入框里还没失焦保存的负重一并收进来 */
+function captureLoads(){
+  var k=todayKey(),day=state.plan[weekdayIdx(k)];
+  day.exercises.forEach(function(e,i){
+    var inp=document.getElementById("load-"+i);
+    if(!inp)return;
+    var kg=parseLoadKg(inp.value);
+    if(!state.loads[k])state.loads[k]={};
+    if(kg)state.loads[k][i]=kg;else delete state.loads[k][i];
+  });
+  if(state.loads[k]&&!Object.keys(state.loads[k]).length)delete state.loads[k];
+}
+function fmtVol(v){
+  v=Math.round(v||0);
+  return v>=10000?(Math.round(v/100)/100).toString().replace(/\.?0+$/,"")+"万":String(v);
+}
+function statRange(period,offset){
+  var now=new Date(),y=now.getFullYear(),m=now.getMonth(),start,end,label,prevWord;
+  if(period==="month"){
+    start=toKey(new Date(y,m+offset,1));
+    end=toKey(new Date(y,m+offset+1,0));
+    var d=parseKey(start);
+    label=offset===0?"本月":offset===-1?"上月":d.getFullYear()+"年"+(d.getMonth()+1)+"月";
+    prevWord="上月";
+  }else if(period==="quarter"){
+    var qm=Math.floor(m/3)*3;
+    start=toKey(new Date(y,qm+offset*3,1));
+    end=toKey(new Date(y,qm+offset*3+3,0));
+    var qd=parseKey(start);
+    label=offset===0?"本季":qd.getFullYear()+"年第"+(Math.floor(qd.getMonth()/3)+1)+"季度";
+    prevWord="上季";
+  }else if(period==="year"){
+    start=toKey(new Date(y+offset,0,1));
+    end=toKey(new Date(y+offset,11,31));
+    label=offset===0?"今年":(y+offset)+"年";
+    prevWord="去年";
+  }else{
+    start=addDays(weekStart(todayKey()),offset*7);
+    end=addDays(start,6);
+    label=offset===0?"本周":offset===-1?"上周":fmtDay(start)+"那周";
+    prevWord="上周";
+  }
+  return {start:start,end:end,label:label,compareLabel:offset===0?prevWord:"上一期"};
+}
+function completedInRange(start,end){
+  var out=[];
+  Object.keys(state.checks).sort().forEach(function(date){
+    if(date<start||date>end)return;
+    var day=state.plan[weekdayIdx(date)];
+    validChecks(date,day).forEach(function(idx){
+      var e=day.exercises[idx],kg=loadFor(date,idx,e);
+      out.push({date:date,idx:idx,name:e.name,cat:catOfExercise(e.name,day.title),
+        sets:parseInt(e.sets,10)||0,reps:repsBase(e.reps),load:kg,
+        volume:exerciseVolume(e,kg)});
+    });
+  });
+  return out;
+}
+function periodStats(range){
+  var entries=completedInRange(range.start,range.end);
+  var workouts=state.workouts.filter(function(w){
+    return w&&typeof w.date==="string"&&w.date>=range.start&&w.date<=range.end;
+  });
+  var checkDates={},workoutDates={},dateDuration={};
+  entries.forEach(function(e){checkDates[e.date]=(checkDates[e.date]||0)+1;});
+  workouts.forEach(function(w){
+    workoutDates[w.date]=1;
+    dateDuration[w.date]=(dateDuration[w.date]||0)+(w.durationMin||0);
+  });
+  /* 只勾了部分动作、还没整日打卡的日子：也算练了 1 次，时长按完成比例估算 */
+  var partialSessions=0,duration=workouts.reduce(function(s,w){return s+(w.durationMin||0);},0);
+  Object.keys(checkDates).forEach(function(date){
+    if(workoutDates[date])return;
+    partialSessions++;
+    var day=state.plan[weekdayIdx(date)];
+    var est=day.exercises.length?Math.round((day.durationMin||0)*checkDates[date]/day.exercises.length):0;
+    duration+=est;dateDuration[date]=(dateDuration[date]||0)+est;
+  });
+  var daysSet={};
+  Object.keys(checkDates).forEach(function(d){daysSet[d]=1;});
+  Object.keys(workoutDates).forEach(function(d){daysSet[d]=1;});
+  var elapsedEnd=range.end<todayKey()?range.end:todayKey();
+  var elapsedDays=Math.max(1,Math.round((parseKey(elapsedEnd)-parseKey(range.start))/86400000)+1);
+  return {
+    entries:entries,workouts:workouts,
+    days:Object.keys(daysSet).length,
+    sessions:workouts.length+partialSessions,
+    duration:duration,
+    sets:entries.reduce(function(s,e){return s+(e.cat==="有氧"?0:e.sets);},0),
+    cardioCount:entries.filter(function(e){return e.cat==="有氧";}).length,
+    volume:entries.reduce(function(s,e){return s+e.volume;},0),
+    burn:workouts.reduce(function(s,w){return s+(w.burn||0);},0),
+    dateDuration:dateDuration,elapsedDays:elapsedDays
+  };
+}
+function deltaText(cur,prev,unit,compareLabel,fmt){
+  fmt=fmt||function(v){return fmtNum(Math.round(v*10)/10);};
+  if(!prev&&!cur)return compareLabel+"也没有数据";
+  if(!prev)return compareLabel+"为 0，这一期开始有记录";
+  var diff=cur-prev;
+  if(Math.round(diff*10)===0)return "和"+compareLabel+"持平";
+  var pct=Math.round(Math.abs(diff)/prev*100);
+  return "较"+compareLabel+" "+(diff>0?"+":"−")+fmt(Math.abs(diff))+" "+unit+"（"+(diff>0?"+":"−")+pct+"%）";
+}
+function trendBuckets(range,stats){
+  var buckets=[];
+  if(statPeriod==="year"){
+    var y=parseKey(range.start).getFullYear();
+    for(var m=0;m<12;m++)buckets.push({start:toKey(new Date(y,m,1)),end:toKey(new Date(y,m+1,0)),label:(m+1)+"月"});
+  }else if(statPeriod==="quarter"){
+    for(var d=range.start;d<=range.end;d=addDays(d,7)){
+      var e=addDays(d,6);if(e>range.end)e=range.end;
+      var pd=parseKey(d);
+      buckets.push({start:d,end:e,label:(pd.getMonth()+1)+"/"+pd.getDate()});
+    }
+  }else{
+    for(var day=range.start;day<=range.end;day=addDays(day,1)){
+      var dd=parseKey(day);
+      buckets.push({start:day,end:day,label:(dd.getMonth()+1)+"/"+dd.getDate()});
+    }
+  }
+  buckets.forEach(function(b){
+    b.value=0;
+    if(statMetric==="volume"){
+      stats.entries.forEach(function(e){if(e.date>=b.start&&e.date<=b.end)b.value+=e.volume;});
+    }else{
+      Object.keys(stats.dateDuration).forEach(function(date){
+        if(date>=b.start&&date<=b.end)b.value+=stats.dateDuration[date];
+      });
+    }
+  });
+  return buckets;
+}
+function trendChartHtml(range,stats,prevStats){
+  var buckets=trendBuckets(range,stats);
+  var unit=statMetric==="volume"?"kg":"分钟";
+  var total=statMetric==="volume"?stats.volume:stats.duration;
+  var prevTotal=statMetric==="volume"?prevStats.volume:prevStats.duration;
+  var prevAvg=buckets.length?prevTotal/buckets.length:0;
+  var maxV=Math.max.apply(null,buckets.map(function(b){return b.value;}).concat([prevAvg,0]));
+  var W=340,H=176,padL=40,padR=8,padT=18,padB=24,plotW=W-padL-padR,plotH=H-padT-padB;
+  var h='<div class="st-chart"><svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+range.label+(statMetric==="volume"?"训练容量":"训练时长")+'趋势">';
+  [0,0.5,1].forEach(function(f){
+    var yy=padT+f*plotH,val=maxV*(1-f);
+    h+='<line x1="'+padL+'" y1="'+yy+'" x2="'+(W-padR)+'" y2="'+yy+'" stroke="currentColor" opacity="0.12"/>'
+      +'<text x="'+(padL-5)+'" y="'+(yy+3.5)+'" text-anchor="end" font-size="9.5" fill="currentColor" opacity="0.55">'
+      +(statMetric==="volume"?fmtVol(val):Math.round(val))+"</text>";
+  });
+  var slot=plotW/buckets.length,barW=Math.max(3,Math.min(26,slot*0.62));
+  buckets.forEach(function(b,i){
+    var bh=maxV>0?b.value/maxV*plotH:0;
+    var x=padL+slot*i+(slot-barW)/2,y=padT+plotH-bh;
+    var isNow=statOffset===0&&todayKey()>=b.start&&todayKey()<=b.end;
+    if(bh>0)h+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+bh.toFixed(1)
+      +'" rx="'+Math.min(4,barW/2)+'" fill="'+(isNow?"#c8f04b":"#65b32e")+'"'
+      +(isNow?' stroke="#65b32e" stroke-width="1.4"':"")+"><title>"+b.label+" "
+      +(statMetric==="volume"?fmtVol(b.value):Math.round(b.value))+" "+unit+"</title></rect>";
+    var showLabel=buckets.length<=13||i%7===0||i===buckets.length-1;
+    if(showLabel)h+='<text x="'+(padL+slot*i+slot/2).toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.55">'+b.label+"</text>";
+  });
+  if(prevAvg>0&&maxV>0){
+    var ay=padT+plotH-prevAvg/maxV*plotH;
+    h+='<line x1="'+padL+'" y1="'+ay.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+ay.toFixed(1)
+      +'" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.45"/>'
+      +'<text x="'+(W-padR)+'" y="'+Math.max(10,ay-5).toFixed(1)+'" text-anchor="end" font-size="9.5" fill="currentColor" opacity="0.6">'
+      +range.compareLabel+"平均</text>";
+  }
+  if(maxV<=0)h+='<text x="'+(W/2)+'" y="'+(padT+plotH/2)+'" text-anchor="middle" font-size="12.5" fill="currentColor" opacity="0.55">'
+    +(statMetric==="volume"?"还没有容量数据，填了负重就会出现":"这一期还没有训练时长")+"</text>";
+  h+="</svg></div>";
+  h+='<p class="sub small">'+range.label+"合计 "+(statMetric==="volume"?fmtVol(total)+" kg":Math.round(total)+" 分钟")
+    +(prevAvg>0?" · 虚线是"+range.compareLabel+"每"+(statPeriod==="year"?"月":statPeriod==="quarter"?"周":"天")+"平均":"")
+    +(statOffset===0?" · 荧光色是当前"+(statPeriod==="year"?"月":statPeriod==="quarter"?"周":"天"):"")+"</p>";
+  return h;
+}
+function muscleHtml(stats){
+  var order=["胸","背","腿","臀","肩","手臂","核心","其他"];
+  var byCat={};
+  stats.entries.forEach(function(e){
+    if(e.cat==="有氧")return;
+    byCat[e.cat]=(byCat[e.cat]||0)+e.sets;
+  });
+  var total=Object.keys(byCat).reduce(function(s,k){return s+byCat[k];},0);
+  var maxV=Math.max.apply(null,order.map(function(c){return byCat[c]||0;}).concat([0]));
+  var h="";
+  order.forEach(function(c){
+    var v=byCat[c]||0;
+    if(c==="其他"&&!v)return;
+    var pct=total?Math.round(v/total*100):0;
+    var alpha=maxV?0.35+0.65*(v/maxV):0;
+    h+='<div class="st-muscle-row'+(v?"":" none")+'"><span>'+c+'</span>'
+      +'<span class="bar"><i style="width:'+(maxV?Math.round(v/maxV*100):0)
+      +'%;background:rgba(101,179,46,'+alpha.toFixed(2)+')"></i></span>'
+      +'<span class="val">'+(v?v+" 组 · "+pct+"%":"未训练")+"</span></div>";
+  });
+  if(!total)h+='<p class="sub small">完成动作后，这里会按肌群显示练了多少组。</p>';
+  else{
+    var untrained=order.filter(function(c){return c!=="其他"&&!byCat[c];});
+    h+='<p class="sub small">按完成组数统计'+(stats.cardioCount?"，有氧完成了 "+stats.cardioCount+" 次不计入组数":"")
+      +(untrained.length?"。还没练到："+untrained.join("、")+"。":"。各肌群都练到了。")+"</p>";
+  }
+  return h;
+}
+function perfHtml(stats){
+  var byName={};
+  stats.entries.forEach(function(e){
+    if(!e.load)return;
+    var r=byName[e.name]||(byName[e.name]={name:e.name,cat:e.cat,maxLoad:0,maxDate:"",maxReps:null,
+      best1rm:0,bestLoad:0,bestReps:null,bestDate:""});
+    if(e.load>r.maxLoad){r.maxLoad=e.load;r.maxDate=e.date;r.maxReps=e.reps;}
+    if(e.reps){
+      var est=e.load*(1+e.reps/30);
+      if(est>r.best1rm){r.best1rm=est;r.bestLoad=e.load;r.bestReps=e.reps;r.bestDate=e.date;}
+    }
+  });
+  var list=Object.keys(byName).map(function(k){return byName[k];});
+  list.sort(function(a,b){
+    return statPerf==="1rm"?b.best1rm-a.best1rm:b.maxLoad-a.maxLoad;
+  });
+  if(!list.length){
+    var h='<div class="st-perf">'
+      +["卧推","深蹲","硬拉","引体向上"].map(function(n){
+          return '<div class="st-perf-card"><b class="nm">'+n+'</b><div class="vl">— <small>kg</small></div>'
+            +'<div class="sub2">暂无负重记录</div></div>';
+        }).join("")+"</div>"
+      +'<p class="sub small">在「今日」页的动作下面填上负重（kg）再点完成，这里就会出现最大重量和 1RM 预估。</p>'
+      +'<button class="btn btn-big" onclick="go(\'today\')">去今日填负重</button>';
+    return h;
+  }
+  var h='<div class="st-perf">'+list.slice(0,6).map(function(r){
+    if(statPerf==="1rm"){
+      return '<div class="st-perf-card"><b class="nm">'+esc(r.name)+'</b>'
+        +(r.best1rm?'<div class="vl">'+fmtKg(r.best1rm)+' <small>kg</small></div>'
+          +'<div class="sub2">由 '+fmtKg(r.bestLoad)+" kg × "+fmtNum(r.bestReps)+" 次预估 · "+fmtDay(r.bestDate)+"</div>"
+          :'<div class="vl">— <small>kg</small></div><div class="sub2">次数不是数字，没法预估</div>')
+        +"</div>";
+    }
+    return '<div class="st-perf-card"><b class="nm">'+esc(r.name)+'</b>'
+      +'<div class="vl">'+fmtKg(r.maxLoad)+' <small>kg</small></div>'
+      +'<div class="sub2">'+(r.maxReps?"× "+fmtNum(r.maxReps)+" 次 · ":"")+fmtDay(r.maxDate)+"</div></div>";
+  }).join("")+"</div>";
+  if(list.length>6)h+='<p class="sub small">只显示前 6 个，共 '+list.length+" 个动作有负重记录。</p>";
+  return h;
+}
+function statsHtml(){
+  var range=statRange(statPeriod,statOffset);
+  var prevRange=statRange(statPeriod,statOffset-1);
+  var cur=periodStats(range),prev=periodStats(prevRange);
+  var periods=[["week","周"],["month","月"],["quarter","季"],["year","年"]];
+  var h="<h1>统计</h1>"
+    +'<div class="st-seg" role="group" aria-label="统计周期">'
+    +periods.map(function(p){
+        return '<button type="button" class="'+(statPeriod===p[0]?"on":"")+'" aria-pressed="'+(statPeriod===p[0])
+          +'" onclick="setStatPeriod(\''+p[0]+'\')">'+p[1]+"</button>";
+      }).join("")+"</div>"
+    +'<div class="st-nav"><button type="button" onclick="shiftStat(-1)" aria-label="上一期">‹</button>'
+    +'<div class="st-period"><b>'+range.label+"</b><span>"+range.start+" — "+range.end+"</span></div>"
+    +'<button type="button" onclick="shiftStat(1)" aria-label="下一期"'+(statOffset>=0?" disabled":"")+">›</button></div>";
+  /* 本期评价 + 与上一期对比 */
+  var useVolume=cur.volume>0||prev.volume>0;
+  var curPerDay=(useVolume?cur.volume:cur.duration)/cur.elapsedDays;
+  var prevPerDay=(useVolume?prev.volume:prev.duration)/prev.elapsedDays;
+  var cmpMax=Math.max(curPerDay,prevPerDay,0.0001);
+  var cmpUnit=useVolume?"kg/天":"分钟/天";
+  var evalTitle,evalText;
+  if(!cur.days){
+    evalTitle="这一期还没有训练记录";
+    evalText="练完在「今日」页点圆圈完成动作，这里就会自动统计次数、组数和容量。";
+  }else{
+    evalTitle=range.label+"练了 "+cur.days+" 天，完成 "+cur.sets+" 组";
+    var byCat={};
+    cur.entries.forEach(function(e){if(e.cat!=="有氧")byCat[e.cat]=(byCat[e.cat]||0)+e.sets;});
+    var topCat=Object.keys(byCat).sort(function(a,b){return byCat[b]-byCat[a];})[0];
+    evalText=(topCat?"练得最多的是"+topCat+"（"+byCat[topCat]+" 组）。":"")
+      +(useVolume?"训练容量 "+fmtVol(cur.volume)+" kg，"+deltaText(cur.volume,prev.volume,"kg",range.compareLabel,fmtVol)+"。"
+                  :"还没有负重记录，容量暂时算不出来；在今日动作填上负重 kg 后会自动统计。");
+  }
+  h+='<section class="card"><p class="st-eval-label">本期评价</p>'
+    +'<p class="st-eval-title">'+esc(evalTitle)+"</p>"
+    +'<p class="sub" style="margin:0">'+esc(evalText)+"</p>"
+    +'<div class="st-cmp">'
+    +'<div class="st-cmp-row"><span>'+range.label+'</span><span class="bar"><i style="width:'
+    +Math.round(curPerDay/cmpMax*100)+'%"></i></span><span class="val">'
+    +(useVolume?fmtVol(curPerDay):Math.round(curPerDay))+" "+cmpUnit+"</span></div>"
+    +'<div class="st-cmp-row prev"><span>'+range.compareLabel+'</span><span class="bar"><i style="width:'
+    +Math.round(prevPerDay/cmpMax*100)+'%"></i></span><span class="val">'
+    +(useVolume?fmtVol(prevPerDay):Math.round(prevPerDay))+" "+cmpUnit+"</span></div>"
+    +"</div>"
+    +(!cur.days?'<button class="btn btn-big" onclick="go(\'today\')">去训练</button>':"")
+    +"</section>";
+  /* 四个关键数字 */
+  h+='<div class="st-grid">'
+    +'<div class="st-stat"><div class="lb">训练容量</div><div class="vl">'+fmtVol(cur.volume)+' <small>kg</small></div>'
+    +'<div class="dl">'+(cur.volume||prev.volume?deltaText(cur.volume,prev.volume,"kg",range.compareLabel,fmtVol)
+        :"记录负重后统计")+"</div></div>"
+    +'<div class="st-stat"><div class="lb">训练次数 / 天数</div><div class="vl">'+cur.sessions+' <small>次 · '+cur.days+" 天</small></div>"
+    +'<div class="dl">'+deltaText(cur.sessions,prev.sessions,"次",range.compareLabel)+"</div></div>"
+    +'<div class="st-stat"><div class="lb">训练时长</div><div class="vl">'+Math.round(cur.duration)+' <small>分钟</small></div>'
+    +'<div class="dl">'+deltaText(cur.duration,prev.duration,"分钟",range.compareLabel)+"</div></div>"
+    +'<div class="st-stat"><div class="lb">完成组数</div><div class="vl">'+cur.sets+' <small>组</small></div>'
+    +'<div class="dl">'+deltaText(cur.sets,prev.sets,"组",range.compareLabel)+"</div></div>"
+    +"</div>";
+  /* 趋势 */
+  h+='<section class="card"><div class="st-card-head"><h2>'
+    +(statMetric==="volume"?"容量趋势":"时长趋势")+"</h2>"
+    +'<div class="st-seg sm" role="group" aria-label="趋势指标">'
+    +'<button type="button" class="'+(statMetric==="volume"?"on":"")+'" aria-pressed="'+(statMetric==="volume")
+    +'" onclick="setStatMetric(\'volume\')">容量</button>'
+    +'<button type="button" class="'+(statMetric==="duration"?"on":"")+'" aria-pressed="'+(statMetric==="duration")
+    +'" onclick="setStatMetric(\'duration\')">时长</button></div></div>'
+    +trendChartHtml(range,cur,prev)+"</section>";
+  /* 肌群分布 */
+  h+='<section class="card"><h2>肌群训练分布</h2>'+muscleHtml(cur)+"</section>";
+  /* 动作表现 */
+  h+='<section class="card"><div class="st-card-head"><h2>动作表现</h2>'
+    +'<div class="st-seg sm" role="group" aria-label="动作表现指标">'
+    +'<button type="button" class="'+(statPerf==="1rm"?"on":"")+'" aria-pressed="'+(statPerf==="1rm")
+    +'" onclick="setStatPerf(\'1rm\')">1RM 预估</button>'
+    +'<button type="button" class="'+(statPerf==="max"?"on":"")+'" aria-pressed="'+(statPerf==="max")
+    +'" onclick="setStatPerf(\'max\')">最大重量</button></div></div>'
+    +perfHtml(cur)
+    +'<p class="sub small" style="margin-top:12px">容量 = 组数 × 次数 × 负重，次数区间取中间值，「每侧」按两侧合计；'
+    +"1RM 按 Epley 公式预估，仅供参考。只勾了部分动作时，时长按完成比例估算；有氧不计组数。</p></section>";
+  return h;
+}
 function viewRecord(){
   var st=streaks();
   var totalMin=state.workouts.reduce(function(s,w){return s+(w.durationMin||0);},0);
   var ws=weekStart(todayKey()), doneDays={};
   state.workouts.forEach(function(w){doneDays[w.date]=1;});
   var weekCount=WEEK.filter(function(_,i){return doneDays[addDays(ws,i)];}).length;
-  var h="<h1>记录</h1><p class=\"sub\">点开分类看细节。</p>";
+  var h=statsHtml();
   var ovOpen=recordOpen==="overview";
   h+='<section class="acc'+(ovOpen?" open":"")+'"><div class="acc-head-wrap">'
-    +accHead("record","overview","数据概览","连续 "+st.cur+" 天 · 本周 "+weekCount+" / 7 · 累计 "+st.totalDays+" 天",ovOpen)
+    +accHead("record","overview","打卡日历","连续 "+st.cur+" 天 · 本周 "+weekCount+" / 7 · 累计 "+st.totalDays+" 天",ovOpen)
     +"</div>";
   if(ovOpen){
     h+='<div class="acc-body"><div class="grid2" style="margin-top:12px">'
