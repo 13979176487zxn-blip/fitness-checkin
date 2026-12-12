@@ -317,12 +317,158 @@ main{padding-top:14px}
 .wgt-range{display:flex;gap:7px;margin-top:14px}
 .wgt-range .chip{flex:1;background:var(--soft);border:1.5px solid transparent;border-radius:14px;min-height:42px}
 .wgt-range .chip.on{background:var(--volt);color:var(--volt-ink);font-weight:850}
+/* —— 进入动画：只在打开页面时播放一次，点任意处跳过 —— */
+#splash{position:fixed;inset:0;z-index:200;overflow:hidden;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 24px calc(32px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  text-align:center;color:#f2fbe9;-webkit-tap-highlight-color:transparent;
+  background:
+    radial-gradient(560px 380px at 85% -8%,rgba(200,240,75,.30),transparent 65%),
+    radial-gradient(480px 360px at -12% 108%,rgba(74,222,128,.22),transparent 65%),
+    linear-gradient(160deg,#1a4a2c 0%,#0c1f14 55%,#050d08 100%);
+  animation:splashFailsafe .45s ease 3s forwards}
+#splash.leaving{pointer-events:none;animation:splashOut .38s ease forwards}
+@keyframes splashFailsafe{to{opacity:0;visibility:hidden}}
+@keyframes splashOut{to{opacity:0;visibility:hidden;transform:scale(1.06)}}
+#splash .sp-grid{position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:
+    repeating-linear-gradient(0deg,rgba(200,240,75,.05) 0 1px,transparent 1px 56px),
+    repeating-linear-gradient(90deg,rgba(200,240,75,.05) 0 1px,transparent 1px 56px);
+  -webkit-mask-image:radial-gradient(75% 60% at 50% 45%,#000 30%,transparent 100%);
+  mask-image:radial-gradient(75% 60% at 50% 45%,#000 30%,transparent 100%)}
+#splash .sp-beam{position:absolute;top:-30%;height:160%;width:120px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(200,240,75,.13),transparent);
+  transform:rotate(18deg);filter:blur(6px);animation:spBeam 1.9s ease-in-out both}
+#splash .sp-beam.b1{left:8%}
+#splash .sp-beam.b2{right:6%;width:70px;animation-delay:.25s}
+@keyframes spBeam{from{transform:rotate(18deg) translateX(-140px);opacity:0}
+  35%{opacity:1}to{transform:rotate(18deg) translateX(140px);opacity:0}}
+#splash .sp-dot{position:absolute;bottom:-12px;border-radius:50%;background:var(--volt);pointer-events:none;
+  box-shadow:0 0 12px 2px rgba(200,240,75,.75);opacity:0;animation:spRise 1.9s ease-in both}
+@keyframes spRise{0%{transform:translateY(0) scale(.6);opacity:0}
+  18%{opacity:.95}100%{transform:translateY(-72dvh) scale(1.15);opacity:0}}
+.sp-stage{position:relative;display:flex;flex-direction:column;align-items:center;max-width:520px;width:100%}
+.sp-rings{position:absolute;top:-46px;left:50%;width:190px;height:190px;margin-left:-95px;pointer-events:none}
+.sp-rings i{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(200,240,75,.55);
+  animation:spRing 1.7s ease-out both}
+.sp-rings i:nth-child(2){animation-delay:.35s}
+.sp-rings i:nth-child(3){animation-delay:.7s}
+@keyframes spRing{from{transform:scale(.42);opacity:.95}to{transform:scale(1.35);opacity:0}}
+.sp-dumbbell{position:relative;width:132px;height:auto;margin-bottom:6px;
+  filter:drop-shadow(0 0 16px rgba(200,240,75,.65));
+  animation:spPop .65s cubic-bezier(.2,1.5,.35,1) both,spFloat 1.5s ease-in-out .7s infinite alternate}
+@keyframes spPop{from{transform:scale(.3) rotate(-16deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes spFloat{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+.sp-title{margin:10px 0 0;font-size:52px;font-weight:900;letter-spacing:.14em;line-height:1.15;color:#fff;
+  text-shadow:0 0 26px rgba(200,240,75,.55),0 4px 22px rgba(0,0,0,.45)}
+.sp-title span{display:inline-block;animation:spLetter .55s cubic-bezier(.2,1.4,.35,1) both}
+.sp-title span:nth-child(1){animation-delay:.18s}
+.sp-title span:nth-child(2){animation-delay:.28s}
+.sp-title span:nth-child(3){animation-delay:.38s}
+.sp-title span:nth-child(4){animation-delay:.48s}
+@keyframes spLetter{from{transform:translateY(34px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+.sp-line{width:168px;height:4px;border-radius:99px;margin:16px auto 0;
+  background:linear-gradient(90deg,transparent,var(--volt),transparent);
+  box-shadow:0 0 16px rgba(200,240,75,.8);transform-origin:center;
+  animation:spLine .6s ease .55s both}
+@keyframes spLine{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+.sp-ecg{width:min(330px,82vw);height:auto;margin-top:14px;overflow:visible}
+.sp-ecg polyline{fill:none;stroke:var(--volt);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:430;stroke-dashoffset:430;
+  filter:drop-shadow(0 0 7px rgba(200,240,75,.9));
+  animation:spEcg 1.25s ease .35s both}
+@keyframes spEcg{to{stroke-dashoffset:0}}
+.sp-slogan{margin:16px 0 0;min-height:34px;font-size:21px;font-weight:750;letter-spacing:.06em;color:#eaffdf;
+  text-shadow:0 0 18px rgba(200,240,75,.45)}
+.sp-slogan span{display:inline-block;animation:spChar .42s ease both}
+@keyframes spChar{from{transform:translateY(12px);opacity:0;filter:blur(3px)}to{transform:none;opacity:1;filter:none}}
+.sp-progress{width:min(240px,64vw);height:6px;border-radius:99px;margin-top:30px;overflow:hidden;
+  background:rgba(255,255,255,.16)}
+.sp-progress i{display:block;height:100%;width:100%;border-radius:99px;transform-origin:left;
+  background:linear-gradient(90deg,#8fd14f,var(--volt));box-shadow:0 0 14px rgba(200,240,75,.9);
+  animation:spProgress 1.62s cubic-bezier(.3,.7,.4,1) both}
+@keyframes spProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.sp-skip{margin-top:16px;font-size:13px;color:rgba(220,245,205,.72);letter-spacing:.12em;
+  animation:spChar .5s ease .9s both}
+@media(max-width:400px){.sp-title{font-size:44px}.sp-slogan{font-size:19px}.sp-dumbbell{width:112px}}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
 </head>
 <body>
+<div id="splash" role="button" aria-label="健身打卡，点击任意处跳过进入动画" title="点击任意处跳过">
+  <div class="sp-grid" aria-hidden="true"></div>
+  <div class="sp-beam b1" aria-hidden="true"></div>
+  <div class="sp-beam b2" aria-hidden="true"></div>
+  <span class="sp-dot" style="left:12%;width:6px;height:6px;animation-delay:.15s" aria-hidden="true"></span>
+  <span class="sp-dot" style="left:24%;width:4px;height:4px;animation-delay:.55s" aria-hidden="true"></span>
+  <span class="sp-dot" style="left:38%;width:7px;height:7px;animation-delay:.3s" aria-hidden="true"></span>
+  <span class="sp-dot" style="left:55%;width:4px;height:4px;animation-delay:.75s" aria-hidden="true"></span>
+  <span class="sp-dot" style="left:67%;width:6px;height:6px;animation-delay:.2s" aria-hidden="true"></span>
+  <span class="sp-dot" style="left:79%;width:4px;height:4px;animation-delay:.6s" aria-hidden="true"></span>
+  <span class="sp-dot" style="left:89%;width:7px;height:7px;animation-delay:.4s" aria-hidden="true"></span>
+  <div class="sp-stage">
+    <div class="sp-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+    <svg class="sp-dumbbell" viewBox="0 0 140 64" aria-hidden="true">
+      <rect x="16" y="29" width="108" height="6" rx="3" fill="#eaffdf"/>
+      <rect x="12" y="18" width="11" height="28" rx="4" fill="#8fd14f"/>
+      <rect x="27" y="9" width="12" height="46" rx="5" fill="#c8f04b"/>
+      <rect x="101" y="9" width="12" height="46" rx="5" fill="#c8f04b"/>
+      <rect x="117" y="18" width="11" height="28" rx="4" fill="#8fd14f"/>
+    </svg>
+    <div class="sp-title" aria-hidden="true"><span>健</span><span>身</span><span>打</span><span>卡</span></div>
+    <div class="sp-line" aria-hidden="true"></div>
+    <svg class="sp-ecg" viewBox="0 0 330 40" aria-hidden="true">
+      <polyline points="0,20 70,20 88,20 98,6 110,34 120,20 150,20 168,20 178,2 192,38 202,20 330,20"/>
+    </svg>
+    <p class="sp-slogan" id="spSlogan">今天的汗水，是明天的底气</p>
+    <div class="sp-progress" aria-hidden="true"><i></i></div>
+    <div class="sp-skip">点击任意处跳过</div>
+  </div>
+</div>
+<noscript><style>#splash{display:none!important}</style></noscript>
+<script>
+(function(){
+  var slogans=[
+    "今天的汗水，是明天的底气",
+    "不怕慢，只怕停",
+    "练一次，强一次",
+    "自律给我自由",
+    "没有白练的每一天",
+    "坚持，是最酷的事",
+    "把借口留在昨天",
+    "身体不会辜负努力",
+    "越努力，越幸运",
+    "今天也要超越昨天"
+  ];
+  var splash=document.getElementById("splash");
+  var sloganEl=document.getElementById("spSlogan");
+  var text=slogans[Math.floor(Math.random()*slogans.length)];
+  sloganEl.textContent="";
+  text.split("").forEach(function(ch,i){
+    var s=document.createElement("span");
+    s.textContent=ch;
+    s.style.animationDelay=(0.62+i*0.045)+"s";
+    sloganEl.appendChild(s);
+  });
+  var done=false;
+  function dismiss(){
+    if(done)return;
+    done=true;
+    splash.classList.add("leaving");
+    setTimeout(function(){
+      if(splash.parentNode)splash.parentNode.removeChild(splash);
+    },420);
+  }
+  splash.addEventListener("click",dismiss);
+  document.addEventListener("keydown",function(e){
+    if(!done){e.preventDefault();dismiss();}
+  });
+  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(dismiss,reduced?350:1850);
+})();
+</script>
 <main id="app"></main>
 <nav id="nav" aria-label="主导航"></nav>
 <div id="modal"></div>
