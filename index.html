@@ -578,6 +578,39 @@ body.auth-locked #authGate{display:block}
 .wiz-foot .row .btn{flex:1.4}
 @media(max-width:420px){.wiz-day b{font-size:13.5px}.wiz-day span{font-size:10.5px}}
 
+/* —— 简化归类：页头、分组标签、我的页 —— */
+nav button{font-size:12px;min-height:55px}
+nav button .ic svg{width:22px;height:22px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:10px 4px 4px}
+.page-head h1{margin:0;font-size:28px}
+.page-head .sub{margin:3px 0 0}
+.page-head .btn-sm{flex:none;margin-bottom:2px}
+.group-label{font-size:13px;font-weight:800;color:var(--sub);letter-spacing:.06em;margin:20px 6px 2px}
+.food-cats{flex-wrap:wrap;overflow:visible;margin:10px 0;padding:0}
+.food-cats .chip{min-height:37px;padding:6px 12px;font-size:13.5px}
+.diet-summary{padding:15px 17px}
+.profile{display:flex;align-items:center;gap:14px;background:linear-gradient(150deg,var(--hero2),var(--hero) 70%);
+  color:#f2fbe9;border-radius:26px;padding:20px 18px;margin:12px 0 4px;box-shadow:var(--shadow-lg)}
+.profile .acct-ava{width:58px;height:58px;font-size:25px}
+.profile-main{flex:1;min-width:0}
+.profile-main b{display:block;font-size:22px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-main span{display:block;font-size:13px;color:#b9d6c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.profile-main .syncStatusText{color:#dff3d8;font-size:12.5px}
+.menu-btn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);
+  border:1px solid var(--line);border-radius:24px;padding:17px;margin:12px 0;box-shadow:var(--shadow)}
+.menu-btn .grow{flex:1;min-width:0}
+.menu-btn b{display:block;font-size:17.5px}
+.menu-btn .sub{display:block;font-size:13px;margin-top:1px}
+.menu-btn .chev{flex:none;color:var(--sub);font-size:22px;line-height:1}
+.me-logout{color:var(--danger);background:var(--card);border:1px solid var(--line);margin-top:18px}
+.plan-sum-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:14.5px;border-bottom:1px solid var(--line)}
+.plan-sum-row:last-of-type{border-bottom:none}
+.plan-sum-row span{color:var(--sub)}
+.board-me{display:flex;align-items:center;gap:12px;background:var(--accent-soft);border:1px solid rgba(140,190,60,.45);
+  border-radius:20px;padding:14px 16px;margin:12px 0}
+.board-me b{font-size:20px}
+.board-me .sub{margin:0}
+
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -983,10 +1016,11 @@ function toast(msg){
 
 var tab="today", dietDate=todayKey(), libCat="胸", libQuery="";
 /* 手风琴：每页同时只展开一个分类，默认展开最常用的那个 */
-var todayOpen="ex", planOpen="__today", dietOpen="add", recordOpen=null;
+var todayOpen="ex", planOpen="__today", dietOpen="add", recordOpen=null, meOpen="info";
 function toggleAcc(page,key){
   if(page==="today")todayOpen=todayOpen===key?null:key;
   else if(page==="diet")dietOpen=dietOpen===key?null:key;
+  else if(page==="me")meOpen=meOpen===key?null:key;
   else recordOpen=recordOpen===key?null:key;
   var y=window.scrollY;render();window.scrollTo(0,y);
 }
@@ -1001,13 +1035,12 @@ function accHead(page,key,title,summary,open){
     +'<span class="acc-t"><b>'+title+'</b><span>'+summary+'</span></span>'
     +'<span class="acc-chev" aria-hidden="true">⌄</span></button>';
 }
-var TABS=[["today","今日",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>'],["plan","计划",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>'],["diet","饮食",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 9.5c0-2 2-2.2 2-4.2M13.5 9.5c0-2 2-2.2 2-4.2"/></svg>'],["record","统计",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 20v-9M12 20V5M18.5 20v-6.5"/></svg>']];
-var ADMIN_TAB=["admin","管理",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l7 2.6v5.2c0 4.6-3 7.7-7 9.2-4-1.5-7-4.6-7-9.2V6.1z"/><path d="M9.2 11.8l2 2 3.6-3.8"/></svg>'];
+var TABS=[["today","今日",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>'],["plan","计划",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>'],["diet","饮食",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 9.5c0-2 2-2.2 2-4.2M13.5 9.5c0-2 2-2.2 2-4.2"/></svg>'],["record","统计",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 20v-9M12 20V5M18.5 20v-6.5"/></svg>'],["board","排行榜",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5a2.5 2.5 0 0 0 2.6 4M17 5.5h2.5a2.5 2.5 0 0 1-2.6 4"/><path d="M12 14v3M8.5 20.5h7M12 17c-1.6 0-2.6 1.4-2.8 3.5h5.6C14.6 18.4 13.6 17 12 17z"/></svg>'],["me","我的",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 3.9-5 7-5s5.6 1.6 7 5"/></svg>']];
 function renderNav(){
-  /* 管理入口只给管理者账号，普通用户底部导航里没有这一项 */
-  var tabs=isAdmin()?TABS.concat([ADMIN_TAB]):TABS;
-  document.getElementById("nav").innerHTML=tabs.map(function(t){
-    return '<button class="'+(tab===t[0]?"on":"")+'" onclick="go(\''+t[0]+'\')"><span class="ic">'+t[2]+"</span>"+t[1]+"</button>";
+  /* 底部固定六个入口；管理页从「我的」进入，进管理页时高亮「我的」 */
+  document.getElementById("nav").innerHTML=TABS.map(function(t){
+    var on=tab===t[0]||(tab==="admin"&&t[0]==="me");
+    return '<button class="'+(on?"on":"")+'" aria-current="'+(on?"page":"false")+'" onclick="go(\''+t[0]+'\')"><span class="ic">'+t[2]+"</span>"+t[1]+"</button>";
   }).join("");
 }
 function go(t){tab=t;render();window.scrollTo(0,0);}
@@ -1020,11 +1053,13 @@ function render(){
   if(tab==="today")body=viewToday();
   else if(tab==="plan")body=viewPlan();
   else if(tab==="diet")body=viewDiet();
+  else if(tab==="board")body=viewBoard();
+  else if(tab==="me")body=viewMe();
   else if(tab==="admin")body=viewAdmin();
   else body=viewRecord();
-  app.innerHTML=accountBarHtml()+body;
+  app.innerHTML=body;
   checkAdmin(); /* 每次渲染都确保问过管理者身份（内部有节流，不会重复请求） */
-  if(tab==="record")maybeLoadBoard();
+  if(tab==="board")maybeLoadBoard();
   if(tab==="admin")maybeLoadAdmin();
   if(tab==="diet"&&document.getElementById("fPresetBox"))foodSelChange();
   if(document.getElementById("muscleCanvas"))initMuscleModel();
@@ -1055,7 +1090,7 @@ function viewToday(){
     +(day.exercises.length?Math.round(checks.length/day.exercises.length*100):0)
     +'%"></div></div></div></section>';
   if(!state.noticeSeen){
-    h+='<div class="notice-slim"><span>数据已同步到你的账号，换手机登录同一账号就能看到；朋友排行榜在「统计」页。</span>'
+    h+='<div class="notice-slim"><span>数据已同步到你的账号，换手机登录同一账号就能看到；朋友排行榜在底部「排行榜」。</span>'
       +'<button class="btn-sm btn-ghost narrow" onclick="dismissNotice()">知道了</button></div>';
   }
   var planWorkout=state.workouts.filter(function(w){return w.date===k&&w.source==="plan";})[0];
@@ -1196,10 +1231,10 @@ function undoPlanWorkout(){
 function viewPlan(){
   var wi=weekdayIdx(todayKey());
   var openKey=planOpen==="__today"?String(wi):planOpen;
-  var h="<h1>计划</h1><p class=\"sub\">点开一天看动作，点「编辑」改成你自己的。</p>"
-    +'<section class="card"><div class="row"><div><b>重新定制计划</b>'
-    +'<div class="sub small">周一到周日每天自由选部位和动作，会按你现在的计划预填，改完保存即可，之前的打卡记录不受影响。</div></div>'
-    +'<button type="button" class="btn narrow" onclick="openPlanWizard(false)">开始定制</button></div></section>';
+  var totalEx=state.plan.reduce(function(n,d){return n+d.exercises.length;},0);
+  var h='<div class="page-head"><div><h1>计划</h1>'
+    +'<p class="sub">一周共 '+totalEx+' 个动作，点开一天看详情。</p></div>'
+    +'<button type="button" class="btn-sm" onclick="openPlanWizard(false)">重新定制</button></div>';
   state.plan.forEach(function(day,i){
     var open=openKey===String(i);
     h+='<section class="acc'+(open?" open":"")+'"><div class="acc-head-wrap">'
@@ -1344,13 +1379,13 @@ function pickCustomFood(){
 function viewDiet(){
   var k=dietDate, prot=dayProtein(k), pt=proteinTarget(), kin=dayKcalIn(k), burn=dayBurn(k);
   var kt=kcalTarget();
-  var h="<h1>饮食</h1>"
+  var h='<div class="page-head"><div><h1>饮食</h1><p class="sub">记一餐，自动算蛋白质和热量。</p></div></div>' 
     +'<div class="datebar"><button onclick="shiftDiet(-1)" aria-label="前一天">‹</button><b>'+fmtDay(k)+"（"+k+'）</b>'
     +'<button onclick="shiftDiet(1)" aria-label="后一天">›</button></div>';
-  h+='<section class="card"><div class="kv"><span>蛋白质</span><b>'+fmtNum(prot)+" g"+(pt?" / 目标 "+pt+" g":"")+"</b></div>"
+  h+='<section class="card diet-summary"><div class="kv"><span>蛋白质</span><b>'+fmtNum(prot)+" g"+(pt?" / 目标 "+pt+" g":"")+"</b></div>"
     +(pt?'<div class="bar"><i style="width:'+Math.min(100,prot/pt*100)+'%"></i></div>'
         +'<p class="sub small">'+(prot>=pt?"已达标 ✓":"还差 "+fmtNum(Math.round((pt-prot)*10)/10)+" g")+"</p>"
-       :'<p class="sub small">在「今日」或「统计」页记体重后，蛋白质和热量目标都按体重自动算。</p>')
+       :'<p class="sub small">在「我的」页记体重、设目标后，蛋白质和热量目标按体重自动算。</p>')
     +'<div class="kv"><span>热量摄入</span><b>'+kin+" 千卡"+(kt?" / 目标 "+kt:"")+"</b></div>"
     +(kt?'<div class="bar"><i style="width:'+Math.min(100,kin/kt*100)+'%"></i></div>':"")
     +'<p class="sub small">'+kcalTargetNote(kin)+"</p>"
@@ -1435,35 +1470,12 @@ function viewDiet(){
   h+="</section>";
   var moreOpen=dietOpen==="more";
   h+='<section class="acc'+(moreOpen?" open":"")+'"><div class="acc-head-wrap">'
-    +accHead("diet","more","趋势与目标","最近 7 天 · 体重与每日目标",moreOpen)
+    +accHead("diet","more","最近 7 天趋势","蛋白质完成度 · 每日摄入",moreOpen)
     +"</div>";
   if(moreOpen){
-    var kcalManual=state.settings.kcalMode==="manual";
-    h+='<div class="acc-body"><h3>最近 7 天</h3>'+trendHtml()
-      +"<h3>目标设置</h3>"
-      +'<div class="grid2">'
-      +'<div><label for="sWeight">体重（kg）</label><input id="sWeight" type="number" inputmode="decimal" min="0" value="'+esc(state.settings.weightKg)+'" placeholder="如 70" oninput="kcalPreview()"></div>'
-      +'<div><label for="sPerKg">蛋白质（g / kg 体重）</label><input id="sPerKg" type="number" inputmode="decimal" step="0.1" min="0" value="'+esc(state.settings.proteinPerKg)+'"></div>'
-      +'</div>'
-      +'<div style="margin-top:12px"><label>每日热量目标（按体重自动算，点选目标）</label>'
-      +'<div class="kcal-goals" role="group" aria-label="热量目标类型">'
-      +KCAL_GOALS.map(function(g){
-          var on=!kcalManual&&state.settings.kcalGoal===g.key;
-          var amt=autoKcalTarget(null,g.key);
-          return '<button type="button" class="kcal-goal'+(on?" on":"")+'" data-goal="'+g.key+'" aria-pressed="'+on+'" onclick="pickKcalGoal(\''+g.key+'\')">'
-            +"<b>"+g.label+"</b><span>"+g.perKg+" 千卡 / kg</span>"
-            +'<span class="kcal-goal-amt">'+(amt?amt+" 千卡/天":"填体重后算")+"</span></button>";
-        }).join("")
-      +'</div><div class="kcal-formula" id="kcalFormula">'
-      +(kcalManual
-          ? "当前是<b>手动目标 "+kcalTarget()+" 千卡/天</b>。点上方减脂 / 维持 / 增肌，或清空下面的手动值保存，就改回按体重自动算。"
-          : kcalFormulaHtml())
-      +"</div></div>"
-      +'<div class="grid2" style="margin-top:12px">'
-      +'<div><label for="sProteinTarget">蛋白质目标直接填（g，可留空）</label><input id="sProteinTarget" type="number" inputmode="numeric" min="0" value="'+esc(state.settings.proteinTarget)+'" placeholder="留空按体重算"></div>'
-      +'<div><label for="sKcalTarget">热量手动填（千卡，可留空）</label><input id="sKcalTarget" type="number" inputmode="numeric" min="0" value="'+(kcalManual?esc(state.settings.kcalTarget):"")+'" placeholder="留空按体重算" oninput="kcalPreview()"></div>'
-      +'</div><button class="btn btn-big" onclick="saveSettings()">保存目标</button>'
-      +'<p class="sub small">热量和蛋白质目标都按最新体重自动算，体重变了目标自动更新；手动填了数值就以手动为准，清空保存恢复自动。这里改体重会记为今日体重，没记体重时运动消耗按 70kg 估算。历史体重在「统计」页的「每日体重」里看。食物数值是常见参考值，包装食品以标签为准。</p></div>';
+    h+='<div class="acc-body"><div style="margin-top:10px">'+trendHtml()+"</div>"
+      +'<button class="btn-big" onclick="meOpen=\'goals\';go(\'me\')">查看 / 修改每日目标</button>'
+      +'<p class="sub small">体重、蛋白质和热量目标在「我的」页的「身体与目标」里设置。食物数值是常见参考值，包装食品以标签为准。</p></div>';
   }
   h+="</section>";
   return h;
@@ -2759,7 +2771,7 @@ function statsHtml(){
   var prevRange=statRange(statPeriod,statOffset-1);
   var cur=periodStats(range),prev=periodStats(prevRange);
   var periods=[["week","周"],["month","月"],["quarter","季"],["year","年"]];
-  var h="<h1>统计</h1>"
+  var h='<div class="page-head"><div><h1>统计</h1><p class="sub">先看本期概况，详细分析点开看。</p></div></div>' 
     +'<div class="st-seg" role="group" aria-label="统计周期">'
     +periods.map(function(p){
         return '<button type="button" class="'+(statPeriod===p[0]?"on":"")+'" aria-pressed="'+(statPeriod===p[0])
@@ -2812,27 +2824,51 @@ function statsHtml(){
     +'<div class="st-stat"><div class="lb">完成组数</div><div class="vl">'+cur.sets+' <small>组</small></div>'
     +'<div class="dl">'+deltaText(cur.sets,prev.sets,"组",range.compareLabel)+"</div></div>"
     +"</div>";
-  /* 趋势 */
-  h+='<section class="card"><div class="st-card-head"><h2>'
-    +(statMetric==="volume"?"容量趋势":"时长趋势")+"</h2>"
-    +'<div class="st-seg sm" role="group" aria-label="趋势指标">'
-    +'<button type="button" class="'+(statMetric==="volume"?"on":"")+'" aria-pressed="'+(statMetric==="volume")
-    +'" onclick="setStatMetric(\'volume\')">容量</button>'
-    +'<button type="button" class="'+(statMetric==="duration"?"on":"")+'" aria-pressed="'+(statMetric==="duration")
-    +'" onclick="setStatMetric(\'duration\')">时长</button></div></div>'
-    +trendChartHtml(range,cur,prev)+"</section>";
-  /* 肌群分布 */
-  h+='<section class="card"><h2>肌群训练分布</h2>'+muscleHtml(cur)+"</section>";
-  /* 动作表现 */
-  h+='<section class="card"><div class="st-card-head"><h2>动作表现</h2>'
-    +'<div class="st-seg sm" role="group" aria-label="动作表现指标">'
-    +'<button type="button" class="'+(statPerf==="1rm"?"on":"")+'" aria-pressed="'+(statPerf==="1rm")
-    +'" onclick="setStatPerf(\'1rm\')">1RM 预估</button>'
-    +'<button type="button" class="'+(statPerf==="max"?"on":"")+'" aria-pressed="'+(statPerf==="max")
-    +'" onclick="setStatPerf(\'max\')">最大重量</button></div></div>'
-    +perfHtml(cur)
-    +'<p class="sub small" style="margin-top:12px">容量 = 组数 × 次数 × 负重，次数区间取中间值，「每侧」按两侧合计；'
-    +"1RM 按 Epley 公式预估，仅供参考。只勾了部分动作时，时长按完成比例估算；有氧不计组数。</p></section>";
+  /* 详细分析默认折叠，点开才看，统计页一屏只留本期评价和关键数字 */
+  h+='<p class="group-label">详细分析 · 点开看</p>';
+  var trendOpen=recordOpen==="trend";
+  h+='<section class="acc'+(trendOpen?" open":"")+'"><div class="acc-head-wrap">'
+    +accHead("record","trend","趋势图",(statMetric==="volume"?"训练容量":"训练时长")+" · 与"+range.compareLabel+"对比",trendOpen)
+    +"</div>";
+  if(trendOpen){
+    h+='<div class="acc-body"><div class="st-card-head" style="margin-top:12px"><h2>'
+      +(statMetric==="volume"?"容量趋势":"时长趋势")+"</h2>"
+      +'<div class="st-seg sm" role="group" aria-label="趋势指标">'
+      +'<button type="button" class="'+(statMetric==="volume"?"on":"")+'" aria-pressed="'+(statMetric==="volume")
+      +'" onclick="setStatMetric(\'volume\')">容量</button>'
+      +'<button type="button" class="'+(statMetric==="duration"?"on":"")+'" aria-pressed="'+(statMetric==="duration")
+      +'" onclick="setStatMetric(\'duration\')">时长</button></div></div>'
+      +trendChartHtml(range,cur,prev)+"</div>";
+  }
+  h+="</section>";
+  var byCatSets={};
+  cur.entries.forEach(function(e){if(e.cat!=="有氧")byCatSets[e.cat]=(byCatSets[e.cat]||0)+e.sets;});
+  var topMuscle=Object.keys(byCatSets).sort(function(a,b){return byCatSets[b]-byCatSets[a];})[0];
+  var muscleOpen=recordOpen==="muscle";
+  h+='<section class="acc'+(muscleOpen?" open":"")+'"><div class="acc-head-wrap">'
+    +accHead("record","muscle","肌群训练分布",topMuscle?("练得最多："+topMuscle+" "+byCatSets[topMuscle]+" 组 · 含 3D 模型"):"本期还没有训练记录",muscleOpen)
+    +"</div>";
+  if(muscleOpen)h+='<div class="acc-body"><div style="margin-top:8px">'+muscleHtml(cur)+"</div></div>";
+  h+="</section>";
+  var perfNames={};
+  cur.entries.forEach(function(e){if(e.load)perfNames[e.name]=1;});
+  var perfCount=Object.keys(perfNames).length;
+  var perfOpen=recordOpen==="perf";
+  h+='<section class="acc'+(perfOpen?" open":"")+'"><div class="acc-head-wrap">'
+    +accHead("record","perf","动作表现",perfCount?(perfCount+" 个动作有负重记录 · 1RM 预估 / 最大重量"):"填负重后这里显示最大重量和 1RM",perfOpen)
+    +"</div>";
+  if(perfOpen){
+    h+='<div class="acc-body"><div class="st-card-head" style="margin-top:12px"><h2>动作表现</h2>'
+      +'<div class="st-seg sm" role="group" aria-label="动作表现指标">'
+      +'<button type="button" class="'+(statPerf==="1rm"?"on":"")+'" aria-pressed="'+(statPerf==="1rm")
+      +'" onclick="setStatPerf(\'1rm\')">1RM 预估</button>'
+      +'<button type="button" class="'+(statPerf==="max"?"on":"")+'" aria-pressed="'+(statPerf==="max")
+      +'" onclick="setStatPerf(\'max\')">最大重量</button></div></div>'
+      +perfHtml(cur)
+      +'<p class="sub small" style="margin-top:12px">容量 = 组数 × 次数 × 负重，次数区间取中间值，「每侧」按两侧合计；'
+      +"1RM 按 Epley 公式预估，仅供参考。只勾了部分动作时，时长按完成比例估算；有氧不计组数。</p></div>";
+  }
+  h+="</section>";
   return h;
 }
 function viewRecord(){
@@ -2842,6 +2878,7 @@ function viewRecord(){
   state.workouts.forEach(function(w){doneDays[w.date]=1;});
   var weekCount=WEEK.filter(function(_,i){return doneDays[addDays(ws,i)];}).length;
   var h=statsHtml();
+  h+='<p class="group-label">记录 · 点开看</p>';
   var ovOpen=recordOpen==="overview";
   h+='<section class="acc'+(ovOpen?" open":"")+'"><div class="acc-head-wrap">'
     +accHead("record","overview","打卡日历","连续 "+st.cur+" 天 · 本周 "+weekCount+" / 7 · 累计 "+st.totalDays+" 天",ovOpen)
@@ -2860,7 +2897,6 @@ function viewRecord(){
     h+="</div></div>";
   }
   h+="</section>";
-  h+=boardSectionHtml();
   h+=weightSectionHtml();
   var addOpen=recordOpen==="add";
   h+='<section class="acc'+(addOpen?" open":"")+'"><div class="acc-head-wrap">'
@@ -2892,22 +2928,6 @@ function viewRecord(){
         +'<button class="btn-sm btn-danger" onclick="delWorkout(\''+w.id+'\')">删除</button></div>';
     });
     h+="</div>";
-  }
-  h+="</section>";
-  var bakOpen=recordOpen==="backup";
-  h+='<section class="acc'+(bakOpen?" open":"")+'"><div class="acc-head-wrap">'
-    +accHead("record","backup","备份与说明","导出 / 导入 · 数据存哪里",bakOpen)
-    +"</div>";
-  if(bakOpen){
-    h+='<div class="acc-body"><p class="sub" style="margin-top:12px">你的计划、打卡、饮食和体重数据保存在<b>你的账号云端</b>，换手机登录同一账号自动同步。朋友在排行榜里只能看到你的昵称、今天练没练、连续天数和今日蛋白质，改不了你的数据。也可以导出备份文件留底，之后可导入恢复。</p>'
-      +'<div class="row"><button onclick="exportData()">导出备份</button>'
-      +'<button onclick="document.getElementById(\'importFile\').click()">导入备份</button></div>'
-      +'<input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(this)">'
-      +'<button class="btn-big btn-danger" id="resetBtn" onclick="resetData(this)">清空全部数据</button>'
-      +"<h3>使用说明</h3>"
-      +'<p class="sub">添加到主屏幕：iPhone Safari 点分享 →「添加到主屏幕」；安卓 Chrome 点菜单 →「添加到主屏幕 / 安装应用」，打开更方便。</p>'
-      +'<p class="sub">呼吸总原则：发力时呼气，还原时吸气，不要憋气；大重量深蹲、硬拉、卧推先吸气收紧核心，过最难点后再呼气。</p>'
-      +"</div>";
   }
   h+="</section>";
   return h;
@@ -3614,8 +3634,7 @@ function loadStoredSession(){
 }
 function setSyncStatus(t){
   syncStatusText=t;
-  var el=document.getElementById("syncStatus");
-  if(el)el.textContent=t;
+  document.querySelectorAll(".syncStatusText").forEach(function(el){el.textContent=t;});
 }
 function sbHeaders(token,extra){
   var h={"apikey":SB_KEY,"Content-Type":"application/json"};
@@ -3920,22 +3939,154 @@ function logout(btn){
     else finish();
   });
 }
-function accountBarHtml(){
+/* —— 我的：用户信息、身体与目标、计划、数据与同步、管理者入口、退出 —— */
+function viewMe(){
   var nick=myNickname();
   var email=authSession&&authSession.user?authSession.user.email:"";
-  return '<div class="acct"><div class="acct-ava" aria-hidden="true">'+esc(nick.slice(0,1))+"</div>"
-    +'<div class="acct-main"><b>'+esc(nick)
+  var w=weightKg(), pt=proteinTarget(), kt=kcalTarget();
+  var h='<div class="page-head"><div><h1>我的</h1><p class="sub">用户信息和设置都在这里。</p></div></div>'
+    +'<section class="profile"><div class="acct-ava" aria-hidden="true">'+esc(nick.slice(0,1))+"</div>"
+    +'<div class="profile-main"><b>'+esc(nick)
     +(isAdmin()?'<span class="board-tag admin">管理者</span>':"")
-    +'</b><span>'+esc(email)+'</span><span id="syncStatus">'+esc(syncStatusText)+"</span></div>"
-    +'<button type="button" class="btn-sm" onclick="logout(this)">退出登录</button></div>';
+    +"</b><span>"+esc(email)+'</span><span class="syncStatusText">'+esc(syncStatusText)+"</span></div></section>";
+  if(isAdmin()){
+    h+='<button type="button" class="menu-btn" onclick="go(\'admin\')"><span class="grow"><b>管理者入口</b>'
+      +'<span class="sub">查看全部注册用户、删除某个人的数据</span></span><span class="chev" aria-hidden="true">›</span></button>';
+  }
+  /* 用户信息 */
+  var infoOpen=meOpen==="info";
+  h+='<section class="acc'+(infoOpen?" open":"")+'"><div class="acc-head-wrap">'
+    +accHead("me","info","用户信息",esc(nick)+" · "+esc(email),infoOpen)+"</div>";
+  if(infoOpen){
+    h+='<div class="acc-body">'
+      +'<div style="margin-top:12px"><label for="meNickname">昵称（朋友排行榜上显示这个名字）</label>'
+      +'<div class="row"><input id="meNickname" type="text" maxlength="16" autocomplete="nickname" value="'+esc(nick)+'" placeholder="如：小明">'
+      +'<button type="button" class="btn narrow" onclick="saveNickname()">保存昵称</button></div></div>'
+      +'<div class="kv" style="margin-top:8px"><span>登录邮箱</span><b>'+esc(email)+"</b></div>"
+      +'<div class="kv"><span>账号身份</span><b>'+(isAdmin()?"管理者":"普通用户")+"</b></div>"
+      +'<p class="sub small">邮箱是登录账号，不能在这里改；昵称改完会同步到云端，排行榜上立刻换新名字。</p></div>';
+  }
+  h+="</section>";
+  /* 身体与目标 */
+  var goalsOpen=meOpen==="goals";
+  var goalSummary=(w?("体重 "+fmtKg(w)+" kg"):"还没记体重")
+    +" · 蛋白质 "+(pt?pt+" g/天":"待定")+" · 热量 "+(kt?kt+" 千卡/天":"待定");
+  h+='<section class="acc'+(goalsOpen?" open":"")+'"><div class="acc-head-wrap">'
+    +accHead("me","goals","身体与目标",goalSummary,goalsOpen)+"</div>";
+  if(goalsOpen){
+    var kcalManual=state.settings.kcalMode==="manual";
+    h+='<div class="acc-body">'
+      +'<div class="grid2" style="margin-top:12px">'
+      +'<div><label for="sWeight">今日体重（kg）</label><input id="sWeight" type="number" inputmode="decimal" min="0" value="'+esc(state.settings.weightKg)+'" placeholder="如 70" oninput="kcalPreview()"></div>'
+      +'<div><label for="sPerKg">蛋白质（g / kg 体重）</label><input id="sPerKg" type="number" inputmode="decimal" step="0.1" min="0" value="'+esc(state.settings.proteinPerKg)+'"></div>'
+      +"</div>"
+      +'<div style="margin-top:12px"><label>每日热量目标（按体重自动算，点选目标）</label>'
+      +'<div class="kcal-goals" role="group" aria-label="热量目标类型">'
+      +KCAL_GOALS.map(function(g){
+          var on=!kcalManual&&state.settings.kcalGoal===g.key;
+          var amt=autoKcalTarget(null,g.key);
+          return '<button type="button" class="kcal-goal'+(on?" on":"")+'" data-goal="'+g.key+'" aria-pressed="'+on+'" onclick="pickKcalGoal(\''+g.key+'\')">'
+            +"<b>"+g.label+"</b><span>"+g.perKg+" 千卡 / kg</span>"
+            +'<span class="kcal-goal-amt">'+(amt?amt+" 千卡/天":"填体重后算")+"</span></button>";
+        }).join("")
+      +'</div><div class="kcal-formula" id="kcalFormula">'
+      +(kcalManual
+          ? "当前是<b>手动目标 "+kcalTarget()+" 千卡/天</b>。点上方减脂 / 维持 / 增肌，或清空下面的手动值保存，就改回按体重自动算。"
+          : kcalFormulaHtml())
+      +"</div></div>"
+      +'<div class="grid2" style="margin-top:12px">'
+      +'<div><label for="sProteinTarget">蛋白质目标直接填（g，可留空）</label><input id="sProteinTarget" type="number" inputmode="numeric" min="0" value="'+esc(state.settings.proteinTarget)+'" placeholder="留空按体重算"></div>'
+      +'<div><label for="sKcalTarget">热量手动填（千卡，可留空）</label><input id="sKcalTarget" type="number" inputmode="numeric" min="0" value="'+(kcalManual?esc(state.settings.kcalTarget):"")+'" placeholder="留空按体重算" oninput="kcalPreview()"></div>'
+      +'</div><button class="btn btn-big" onclick="saveSettings()">保存目标</button>'
+      +'<button class="btn-big" onclick="recordOpen=\'weight\';go(\'record\')">看体重趋势和历史</button>'
+      +'<p class="sub small">热量和蛋白质目标都按最新体重自动算，体重变了目标自动更新；手动填了数值就以手动为准，清空保存恢复自动。这里改体重会记为今日体重，没记体重时运动消耗按 70kg 估算。</p></div>';
+  }
+  h+="</section>";
+  /* 计划设置 */
+  var planOpenMe=meOpen==="plan";
+  h+='<section class="acc'+(planOpenMe?" open":"")+'"><div class="acc-head-wrap">'
+    +accHead("me","plan","计划设置","当前一周安排 · 重新定制",planOpenMe)+"</div>";
+  if(planOpenMe){
+    h+='<div class="acc-body"><div style="margin-top:8px">'
+      +state.plan.map(function(day,i){
+          return '<div class="plan-sum-row"><span>周'+WEEK[i]+'</span><b>'+esc(day.title)+'</b><span>'+day.exercises.length+" 个动作</span></div>";
+        }).join("")
+      +"</div>"
+      +'<button class="btn btn-big" onclick="openPlanWizard(false)">重新定制计划</button>'
+      +'<p class="sub small">周一到周日每天自由选部位和动作，会按你现在的计划预填，改完保存即可，之前的打卡记录不受影响。单改某一天去「计划」页点那天的「编辑」。</p></div>';
+  }
+  h+="</section>";
+  /* 数据与同步 */
+  var dataOpen=meOpen==="data";
+  h+='<section class="acc'+(dataOpen?" open":"")+'"><div class="acc-head-wrap">'
+    +accHead("me","data","数据与同步",esc(syncStatusText)+" · 备份导出 / 导入",dataOpen)+"</div>";
+  if(dataOpen){
+    h+='<div class="acc-body">'
+      +'<div class="kv" style="margin-top:10px"><span>同步状态</span><b class="syncStatusText">'+esc(syncStatusText)+"</b></div>"
+      +'<button class="btn btn-big" id="syncNowBtn" onclick="syncNow(this)">立即同步到云端</button>'
+      +'<p class="sub" style="margin-top:12px">你的计划、打卡、饮食和体重数据保存在<b>你的账号云端</b>，换手机登录同一账号自动同步。朋友在排行榜里只能看到你的昵称、今天练没练、连续天数和今日蛋白质，改不了你的数据。也可以导出备份文件留底，之后可导入恢复。</p>'
+      +'<div class="row"><button onclick="exportData()">导出备份</button>'
+      +'<button onclick="document.getElementById(\'importFile\').click()">导入备份</button></div>'
+      +'<input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(this)">'
+      +'<button class="btn-big btn-danger" id="resetBtn" onclick="resetData(this)">清空全部数据</button>'
+      +"</div>";
+  }
+  h+="</section>";
+  /* 使用说明 */
+  var helpOpen=meOpen==="help";
+  h+='<section class="acc'+(helpOpen?" open":"")+'"><div class="acc-head-wrap">'
+    +accHead("me","help","使用说明","添加到主屏幕 · 呼吸原则",helpOpen)+"</div>";
+  if(helpOpen){
+    h+='<div class="acc-body">'
+      +'<p class="sub" style="margin-top:12px">添加到主屏幕：iPhone Safari 点分享 →「添加到主屏幕」；安卓 Chrome 点菜单 →「添加到主屏幕 / 安装应用」，打开更方便。</p>'
+      +'<p class="sub">呼吸总原则：发力时呼气，还原时吸气，不要憋气；大重量深蹲、硬拉、卧推先吸气收紧核心，过最难点后再呼气。</p>'
+      +"</div>";
+  }
+  h+="</section>";
+  h+='<button type="button" class="btn-big me-logout" onclick="logout(this)">退出登录</button>';
+  return h;
+}
+function saveNickname(){
+  var inp=document.getElementById("meNickname");
+  var nick=inp?inp.value.trim():"";
+  if(!nick){toast("昵称不能为空");if(inp)inp.focus();return;}
+  if(nick.length>16)nick=nick.slice(0,16);
+  if(!authSession)return;
+  authSession.nickname=nick;
+  storeSession();
+  boardRows=null;boardFetchedAt=0; /* 排行榜下次打开按新昵称刷新 */
+  adminRows=null;adminFetchedAt=0;
+  save(); /* 触发云同步，user_data 的 nickname 跟着更新 */
+  /* 账号资料里的昵称也更新，换设备登录时一致；失败不影响上面的同步 */
+  authedFetch("/auth/v1/user",{method:"PUT",body:{data:{nickname:nick}}}).catch(function(){});
+  render();toast("昵称已保存："+nick);
+}
+function syncNow(btn){
+  if(btn){btn.disabled=true;btn.textContent="同步中…";}
+  cloudPush().then(function(ok){
+    render();
+    toast(ok?"已同步到云端":"同步没完成，看上面的同步状态，稍后会自动重试");
+  });
 }
 
-/* —— 朋友排行榜（只读） —— */
-function boardSectionHtml(){
-  return '<section class="card"><div class="st-card-head"><h2>朋友排行榜</h2>'
-    +'<button type="button" class="btn-sm" onclick="loadBoard(true)">刷新</button></div>'
-    +'<div id="boardBox">'+boardInnerHtml()+"</div>"
-    +'<p class="sub small" style="margin-top:10px">按今日训练、连续天数、今日蛋白质排。只能看，不能改别人的记录。</p></section>';
+/* —— 朋友排行榜（独立页面，只读） —— */
+function viewBoard(){
+  var h='<div class="page-head"><div><h1>排行榜</h1>'
+    +'<p class="sub">和朋友比一比：今日训练、连续天数、今日蛋白质。</p></div>'
+    +'<button type="button" class="btn-sm" onclick="loadBoard(true)">刷新</button></div>';
+  if(boardRows&&boardRows.length){
+    var myIdx=-1;
+    boardRows.forEach(function(r,i){if(r.me)myIdx=i;});
+    if(myIdx>=0){
+      var me=boardRows[myIdx];
+      h+='<div class="board-me"><b>第 '+(myIdx+1)+" 名</b>"
+        +'<p class="sub">'+esc(me.nickname)+" · 连续 "+me.streak+" 天 · 累计训练 "+me.totalDays
+        +" 天 · 今日蛋白质 "+fmtNum(me.protein)+"g</p></div>";
+    }
+  }
+  h+='<section class="card"><div id="boardBox">'+boardInnerHtml()+"</div>"
+    +'<p class="sub small" style="margin-top:10px">按今日训练、连续天数、今日蛋白质排。只能看，不能改别人的记录；改昵称去「我的」页。</p></section>';
+  return h;
 }
 function boardInnerHtml(){
   if(boardLoading&&!boardRows)return '<div class="empty">正在读取朋友们的打卡…</div>';
@@ -4010,8 +4161,9 @@ function loadBoard(manual){
 
 /* —— 管理页（仅管理者账号）：看全部用户、删某人的云端数据行 —— */
 function viewAdmin(){
-  return "<h1>管理</h1>"
-    +'<p class="sub">全部注册用户的打卡概况，只有你这个管理者账号能看到。</p>'
+  return '<div class="page-head"><div><h1>管理</h1>'
+    +'<p class="sub">全部注册用户的打卡概况，只有你这个管理者账号能看到。</p></div>'
+    +'<button type="button" class="btn-sm" onclick="go(\'me\')">‹ 我的</button></div>'
     +'<section class="card"><div class="st-card-head"><h2>全部用户</h2>'
     +'<button type="button" class="btn-sm" onclick="loadAdmin(true)">刷新</button></div>'
     +'<div id="adminBox">'+adminInnerHtml()+"</div>"
