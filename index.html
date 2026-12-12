@@ -1196,7 +1196,10 @@ function undoPlanWorkout(){
 function viewPlan(){
   var wi=weekdayIdx(todayKey());
   var openKey=planOpen==="__today"?String(wi):planOpen;
-  var h="<h1>计划</h1><p class=\"sub\">点开一天看动作，点「编辑」改成你自己的。</p>";
+  var h="<h1>计划</h1><p class=\"sub\">点开一天看动作，点「编辑」改成你自己的。</p>"
+    +'<section class="card"><div class="row"><div><b>重新定制计划</b>'
+    +'<div class="sub small">周一到周日每天自由选部位和动作，会按你现在的计划预填，改完保存即可，之前的打卡记录不受影响。</div></div>'
+    +'<button type="button" class="btn narrow" onclick="openPlanWizard(false)">开始定制</button></div></section>';
   state.plan.forEach(function(day,i){
     var open=openKey===String(i);
     h+='<section class="acc'+(open?" open":"")+'"><div class="acc-head-wrap">'
@@ -3095,10 +3098,14 @@ function openModal(html,locked){
   document.body.style.overflow="hidden";
 }
 function closeModal(){
-  if(wizOpen)return; /* 新人定制向导只能保存或选默认计划后关闭 */
+  if(wizOpen&&wiz&&wiz.required)return; /* 新人定制向导只能保存或选默认计划后关闭；老用户重新定制可以取消 */
+  var wasWiz=wizOpen;
+  wizOpen=false;wiz=null;wizSaveArmed=false;
   document.getElementById("modal").innerHTML="";
   document.body.style.overflow="";
   editDraft=null;
+  /* 向导打开期间暂停的待同步改动，关掉后继续推 */
+  if(wasWiz&&authSession&&lsGet(PENDING_KEY))cloudPush();
 }
 function sheetHead(title){
   return '<div class="sheet-head"><h2>'+esc(title)+'</h2>'
@@ -3259,11 +3266,14 @@ function confirmPick(){
 }
 
 /* ============================================================
-   新人定制每日计划向导
-   只在新账号首次进入时弹（云端和本机都没有这个账号的计划数据，
-   判断在 pullCloud）。周一到周日每天自由选部位（可多选）和动作
+   定制每日计划向导
+   新账号首次进入时必弹（required）：只要云端 user_data 为空就弹，
+   不管本机有没有旧数据，本机旧数据也不自动迁移给新账号
+   （判断在 pullCloud）。周一到周日每天自由选部位（可多选）和动作
    （动作库勾选、可搜索），保存为自己的计划并同步云端；
-   也可以点「使用默认计划」跳过。老用户已有计划不弹。
+   也可以点「使用默认计划」跳过。保存/选默认前关不掉，进不了主页。
+   老用户在「计划」页点「重新定制计划」也能打开（非 required）：
+   按现有计划预填，可以取消关闭，不改动原计划。
    ============================================================ */
 var WIZ_MUSCLES=["胸","背","肩","二头","三头","腿","腹","臀","有氧"];
 var wiz=null, wizOpen=false, wizSaveArmed=false;
@@ -3282,8 +3292,22 @@ function wizDaySummary(d){
   if(!d.muscles.length&&!d.ex.length)return "未选";
   return wizSortedMuscles(d).join("+")||d.ex.length+"个动作";
 }
-function openPlanWizard(){
-  wiz={day:0,query:"",days:WEEK.map(function(){return {muscles:[],rest:false,ex:[]};})};
+/* 老用户重新定制时按现有计划预填：动作原样带入，部位按动作所属肌群推导，
+   没动作的天算休息日。保存时按动作库默认组数/次数重排这一周。 */
+function wizDaysFromPlan(){
+  return state.plan.map(function(day){
+    var ex=(day.exercises||[]).map(function(e){return e.name;});
+    var muscles=[];
+    ex.forEach(function(n){
+      var c=wizCatOf(n);
+      if(c&&muscles.indexOf(c)<0)muscles.push(c);
+    });
+    return {muscles:muscles,rest:!ex.length,ex:ex};
+  });
+}
+function openPlanWizard(required){
+  wiz={day:0,query:"",required:!!required,
+    days:required?WEEK.map(function(){return {muscles:[],rest:false,ex:[]};}):wizDaysFromPlan()};
   wizOpen=true;wizSaveArmed=false;
   renderWizard();
 }
@@ -3350,8 +3374,12 @@ function wizFootSumHtml(){
     +(arranged<7?" · 没选的天按休息保存":"");
 }
 function renderWizard(){
-  var h='<div class="sheet-head"><h2>定制你的每日计划</h2></div>'
-    +'<p class="sub">欢迎，'+esc(myNickname())+'！周一到周日每天练什么由你定：先点一天，选部位（可以多选），再从动作库勾选动作。以后在「计划」页随时能改。</p>'
+  var h='<div class="sheet-head"><h2>'+(wiz.required?"定制你的每日计划":"重新定制计划")+"</h2>"
+    +(wiz.required?"":'<button type="button" class="btn-sm" onclick="closeModal()" aria-label="取消重新定制">✕ 取消</button>')
+    +"</div>"
+    +(wiz.required
+      ?'<p class="sub">欢迎，'+esc(myNickname())+'！周一到周日每天练什么由你定：先点一天，选部位（可以多选），再从动作库勾选动作。选好保存（或用默认计划）后进入主页，以后在「计划」页随时能改。</p>'
+      :'<p class="sub">已按你现在的计划预填。周一到周日每天练什么由你定：先点一天，选部位（可以多选），再从动作库勾选动作。保存后按动作库默认组数和次数重排这一周，之前的打卡记录不受影响；不想改点「取消」。</p>')
     +'<div class="wiz-days" id="wizDays">'+wizDaysHtml()+"</div>"
     +"<h3>周"+WEEK[wiz.day]+"练什么？</h3>"
     +'<div class="chips wiz-muscles" id="wizMuscles">'+wizMusclesHtml()+"</div>"
@@ -3368,7 +3396,7 @@ function renderWizard(){
     +'<div class="row" style="margin-top:9px">'
     +'<button type="button" class="btn-ghost" onclick="wizUseDefault()">使用默认计划</button>'
     +'<button type="button" class="btn" onclick="wizSave()">保存我的计划</button></div></div>';
-  openModal(h,true);
+  openModal(h,wiz.required); /* 新人向导锁定（点外面关不掉），重新定制可以点外面取消 */
 }
 function wizRefreshList(){
   var el=document.getElementById("wizList");
@@ -3467,6 +3495,7 @@ function wizDayPlan(d){
   };
 }
 function wizFinish(plan,msg){
+  var required=!!(wiz&&wiz.required);
   state.plan=plan;
   state.planSetupDone=true;
   lsSet(OWNER_KEY,authSession.user.id);
@@ -3474,7 +3503,8 @@ function wizFinish(plan,msg){
   closeModal();
   save();          /* 存本机并排队同步 */
   cloudPush();     /* 立刻同步到云端 */
-  tab="today";render();
+  tab=required?"today":"plan"; /* 新人选完进主页；老用户重新定制完回到计划页 */
+  render();
   toast(msg);
 }
 function wizSave(){
@@ -3681,6 +3711,10 @@ function boardSummary(){
 function cloudPush(opts){
   opts=opts||{};
   if(!authSession||wizOpen)return Promise.resolve(false);
+  /* 本机数据归属不是当前账号时绝不上传：同一手机换人注册/登录，
+     不能把上一个人的计划和记录推到新账号云端（串号）。
+     归属在拉到云端数据或向导选完时才记为当前账号。 */
+  if(lsGet(OWNER_KEY)!==authSession.user.id)return Promise.resolve(false);
   if(syncInFlight&&!opts.keepalive){syncQueued=true;return Promise.resolve(false);}
   syncInFlight=true;
   setSyncStatus("同步中…");
@@ -3718,8 +3752,19 @@ function cloudPush(opts){
     return false;
   });
 }
-/* 登录后拉云端：云端有数据用云端；云端为空把本地旧数据上传迁移。
-   若本机数据属于另一个账号（换人登录），不迁移别人的数据，恢复默认计划。 */
+/* 本机数据归属不是当前账号时，先把内存状态重置为全新账号再渲染，
+   避免新账号在拉云端前看到（或误存）同一手机上别人的计划和记录。
+   只动内存，不动 localStorage 里的旧数据。 */
+function prepareStateForUser(uid){
+  if(lsGet(OWNER_KEY)!==uid){state=defaultState();normalizeState();}
+}
+/* 登录后拉云端，判定只看云端：
+   云端 user_data 有这个账号的数据 → 用云端，不弹向导；
+   云端为空（新注册账号，或还没完成首次定制）→ 必须先弹定制向导，
+   不管本机有没有旧数据，本机旧数据也不自动迁移给新账号
+   （同一手机上朋友注册不能继承别人的计划和记录）。
+   向导保存/用默认计划后才记归属、存本机并同步云端；
+   中途退出下次进来云端仍为空，还会再弹，不会被默认计划占位。 */
 function pullCloud(nicknameHint){
   return authedFetch("/rest/v1/user_data?id=eq."+encodeURIComponent(authSession.user.id)
       +"&select=nickname,data,updated_at").then(function(r){
@@ -3741,27 +3786,16 @@ function pullCloud(nicknameHint){
       render();
       return true;
     }
-    var owner=lsGet(OWNER_KEY);
-    var hasLocal=!!lsGet(LS_KEY);
-    if(owner&&owner!==authSession.user.id){
-      /* 本机数据是另一个账号的，不迁移、也不算这个账号的计划 */
-      state=defaultState();normalizeState();
-      hasLocal=false;
-    }
+    /* 云端为空 = 新账号：重置为全新状态（不继承本机任何旧数据），必弹定制向导 */
+    state=defaultState();normalizeState();
     if(nicknameHint)authSession.nickname=nicknameHint;
     else if(row&&row.nickname)authSession.nickname=row.nickname;
     storeSession();
-    if(!hasLocal){
-      /* 新账号首次进入：云端和本机都没有这个账号的计划数据，
-         弹定制向导自由选。选完（或用默认计划）才存本机、记归属并同步云端；
-         中途退出下次进来还会弹，不会被默认计划占位。 */
-      render();
-      openPlanWizard();
-      return true;
-    }
-    lsSet(OWNER_KEY,authSession.user.id);
-    render();
-    return cloudPush();
+    setSyncStatus("先定制你的每日计划");
+    tab="today";
+    render(); /* 向导后面的主页也是全新账号的默认页，向导锁定覆盖，选完才进 */
+    openPlanWizard(true);
+    return true;
   }).catch(function(){
     setSyncStatus("离线中，先用本机数据");
     return false;
@@ -3841,6 +3875,7 @@ function authSubmit(ev){
 function enterApp(session,nicknameHint){
   authSession=session;
   storeSession();
+  prepareStateForUser(session.user.id); /* 本机是别人的数据时先隔离，拉云端后再判定 */
   document.body.classList.remove("auth-locked");
   document.getElementById("authPassword").value="";
   tab="today";boardRows=null;boardFetchedAt=0;
@@ -4113,12 +4148,15 @@ function bootAuth(){
     return;
   }
   document.body.classList.remove("auth-locked");
-  setSyncStatus(lsGet(PENDING_KEY)?"待同步…":"正在同步云端数据…");
+  prepareStateForUser(authSession.user.id); /* 本机是别人的数据时先隔离，拉云端后再判定 */
+  var minePending=lsGet(PENDING_KEY)&&lsGet(OWNER_KEY)===authSession.user.id;
+  setSyncStatus(minePending?"待同步…":"正在同步云端数据…");
   render();
   checkAdmin();
-  if(lsGet(PENDING_KEY)){
-    /* 本机有没推上去的改动，先推再拉，避免被云端旧数据覆盖 */
-    cloudPush().then(function(ok){if(ok)pullCloud("");});
+  if(minePending){
+    /* 本账号有没推上去的改动，先推再拉，避免被云端旧数据覆盖；
+       归属不是本账号的待同步标记不推（防串号），直接拉云端判定 */
+    cloudPush().then(function(ok){if(ok)pullCloud("");else pullCloud("");});
   }else{
     pullCloud("");
   }
