@@ -578,6 +578,108 @@ body.auth-locked #authGate{display:block}
 .wiz-foot .row .btn{flex:1.4}
 @media(max-width:420px){.wiz-day b{font-size:13.5px}.wiz-day span{font-size:10.5px}}
 
+/* —— 新人问答测评：一题一屏、进度条、大选项卡 —— */
+#quizGate{position:fixed;inset:0;z-index:80;overflow-y:auto;display:none;
+  background:
+    radial-gradient(520px 340px at 88% -6%,rgba(200,240,75,.32),transparent 65%),
+    radial-gradient(440px 320px at -14% 106%,rgba(74,222,128,.20),transparent 65%),
+    linear-gradient(180deg,var(--accent-soft) 0%,var(--bg) 46%)}
+#quizGate.open{display:block}
+.quiz-wrap{max-width:580px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;
+  padding:calc(16px + env(safe-area-inset-top,0px)) 16px 0}
+.quiz-top{display:flex;align-items:center;gap:12px}
+.quiz-back{flex:none;width:46px;height:46px;min-height:46px;border-radius:50%;padding:0;font-size:22px;line-height:1;
+  background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.quiz-back:disabled{opacity:.35;cursor:default;transform:none}
+.quiz-progress{flex:1;height:10px;border-radius:99px;background:var(--chip);overflow:hidden}
+.quiz-progress i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#65b32e,var(--volt));transition:width .35s ease}
+.quiz-step{flex:none;font-size:13px;font-weight:750;color:var(--sub);font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+.quiz-q{display:flex;gap:12px;align-items:flex-start;margin:26px 0 8px}
+.quiz-ava{flex:none;width:54px;height:54px;border-radius:50%;background:linear-gradient(150deg,var(--hero2),var(--hero));
+  display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.quiz-ava svg{width:32px;height:auto}
+.quiz-bubble{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:22px;
+  border-top-left-radius:8px;padding:16px 18px;box-shadow:var(--shadow)}
+.quiz-bubble h2{margin:0;font-size:23px;line-height:1.4}
+.quiz-bubble h2::before{display:none}
+.quiz-bubble p{margin:5px 0 0;color:var(--sub);font-size:14px}
+.quiz-body{flex:1;padding:16px 0 10px}
+.quiz-opts{display:flex;flex-direction:column;gap:12px}
+.quiz-opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);
+  border:2px solid transparent;border-radius:22px;padding:15px 16px;min-height:76px;box-shadow:var(--shadow)}
+.quiz-opt:hover{border-color:#9ccb3b}
+.quiz-opt.on{border-color:#7fb32a;background:var(--accent-soft)}
+.quiz-opt .qic{flex:none;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--chip);color:var(--accent)}
+.quiz-opt.on .qic{background:var(--volt);color:var(--volt-ink)}
+.quiz-opt .qic svg{width:27px;height:27px}
+.quiz-opt .qmain{flex:1;min-width:0}
+.quiz-opt .qmain b{display:block;font-size:18px;font-weight:800;line-height:1.35}
+.quiz-opt .qmain span{display:block;font-size:13.5px;color:var(--sub);margin-top:1px}
+.quiz-opt .qbox{flex:none;width:28px;height:28px;border-radius:9px;border:1.5px solid var(--sub);
+  background:var(--card);display:flex;align-items:center;justify-content:center;font-size:16px;color:transparent}
+.quiz-opt.on .qbox{background:#7fb32a;border-color:#7fb32a;color:#fff;font-weight:900}
+.quiz-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quiz-two .quiz-opt{flex-direction:column;text-align:center;gap:8px;padding:20px 10px 16px;position:relative}
+.quiz-two .quiz-opt .qbox{position:absolute;top:10px;right:10px}
+.quiz-two .quiz-opt .qic{width:60px;height:60px}
+.quiz-two .quiz-opt .qic svg{width:32px;height:32px}
+.quiz-label{font-size:14px;font-weight:800;color:var(--sub);margin:20px 2px 10px}
+.quiz-label:first-child{margin-top:2px}
+.quiz-big{text-align:center;margin:14px 0 2px;font-size:62px;font-weight:850;letter-spacing:-.02em;
+  line-height:1.1;font-variant-numeric:tabular-nums}
+.quiz-big small{font-size:19px;color:var(--sub);font-weight:700;margin-left:5px}
+.quiz-big-sub{text-align:center;color:var(--sub);font-size:14.5px;margin:2px 0 8px}
+.quiz-badge{display:inline-block;background:var(--volt);color:var(--volt-ink);border-radius:99px;
+  padding:3px 14px;font-size:13.5px;font-weight:850}
+.quiz-badge.warn{background:var(--notice);color:var(--warn);border:1px solid var(--notice-line)}
+.quiz-slider{padding:10px 2px 0}
+.quiz-slider input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;min-height:44px;
+  background:transparent;border:none;padding:0;cursor:pointer}
+.quiz-slider input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:99px;
+  background:linear-gradient(90deg,#65b32e,var(--volt))}
+.quiz-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:36px;height:36px;
+  border-radius:50%;background:var(--card);border:3px solid #7fb32a;margin-top:-13px;
+  box-shadow:0 6px 16px rgba(18,38,24,.25)}
+.quiz-slider input[type=range]::-moz-range-track{height:10px;border-radius:99px;
+  background:linear-gradient(90deg,#65b32e,var(--volt))}
+.quiz-slider input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;
+  background:var(--card);border:3px solid #7fb32a;box-shadow:0 6px 16px rgba(18,38,24,.25)}
+.quiz-ticks{height:26px;margin:2px 8px 0;opacity:.55;
+  background:repeating-linear-gradient(90deg,var(--sub) 0 1.5px,transparent 1.5px 18px);
+  -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 55%),linear-gradient(180deg,transparent 0,#000 0);
+  mask-image:linear-gradient(180deg,#000 100%,transparent 100%)}
+.quiz-range-lb{display:flex;justify-content:space-between;color:var(--sub);font-size:13px;margin-top:2px;
+  font-variant-numeric:tabular-nums}
+.quiz-info{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;
+  margin-top:18px;box-shadow:var(--shadow)}
+.quiz-info .qi-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.quiz-info .qi-head b{font-size:17px;color:var(--accent);font-variant-numeric:tabular-nums}
+.quiz-info p{color:var(--sub);font-size:14.5px;margin:6px 0 0;line-height:1.6}
+.quiz-foot{position:sticky;bottom:0;z-index:2;margin:14px -16px 0;
+  padding:12px 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:linear-gradient(180deg,transparent,var(--bg) 32%)}
+.quiz-foot .btn-big{margin-top:0;padding:17px;font-size:18px;border-radius:20px}
+.quiz-foot .btn-big:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+.quiz-foot .quiz-alt{width:100%;margin-top:10px;padding:14px;font-size:16px;border-radius:18px;background:var(--card)}
+.quiz-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+.quiz-sum .qs{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:var(--shadow)}
+.quiz-sum .qs span{display:block;font-size:13px;color:var(--sub);font-weight:650}
+.quiz-sum .qs b{display:block;font-size:25px;font-weight:850;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap}
+.quiz-sum .qs b small{font-size:13px;color:var(--sub);font-weight:650}
+.quiz-day{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin:10px 0;box-shadow:var(--shadow)}
+.quiz-day.rest{opacity:.72}
+.quiz-day .qd-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.quiz-day .qd-head b{font-size:16.5px}
+.quiz-day .qd-head span{font-size:12.5px;color:var(--sub);white-space:nowrap}
+.quiz-day ul{margin:8px 0 0;padding:0;list-style:none}
+.quiz-day li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:14.5px;
+  border-top:1px dashed var(--line)}
+.quiz-day li span{color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.quiz-note{color:var(--sub);font-size:13.5px;line-height:1.65;margin:12px 2px 0}
+@media(max-width:420px){.quiz-big{font-size:54px}.quiz-bubble h2{font-size:21px}.quiz-opt .qmain b{font-size:17px}}
+
 /* —— 简化归类：页头、分组标签、我的页 —— */
 nav button{font-size:12px;min-height:55px}
 nav button .ic svg{width:22px;height:22px}
@@ -761,12 +863,13 @@ nav button .ic svg{width:22px;height:22px}
         <button class="btn btn-big auth-submit" id="authSubmitBtn" type="submit">登录</button>
       </form>
     </div>
-    <p class="auth-note">第一次来点「注册新账号」，填昵称、邮箱和密码就能进，不用去邮箱点确认。注册后先定制你的一周计划，每天练什么自己选。<br>换手机时登录同一账号，计划、打卡和饮食记录都在。</p>
+    <p class="auth-note">第一次来点「注册新账号」，填昵称、邮箱和密码就能进，不用去邮箱点确认。注册后先回答几个小问题（想减脂还是增肌、身高体重、每周练几天），智能推荐你的一周计划，也可以自己改。<br>换手机时登录同一账号，计划、打卡和饮食记录都在。</p>
   </div>
 </div>
 <main id="app"></main>
 <nav id="nav" aria-label="主导航"></nav>
 <div id="modal"></div>
+<div id="quizGate" role="dialog" aria-label="新人问答测评"></div>
 <div id="toast"></div>
 <script>
 "use strict";
@@ -802,7 +905,7 @@ function defaultPlan(){
 }
 function defaultState(){
   return {plan:defaultPlan(),checks:{},loads:{},workouts:[],entries:[],weights:[],
-    settings:{weightKg:"",proteinPerKg:1.8,proteinTarget:"",kcalTarget:"",kcalMode:"auto",kcalGoal:"maintain"},noticeSeen:false,planSetupDone:false};
+    settings:{weightKg:"",proteinPerKg:1.8,proteinTarget:"",kcalTarget:"",kcalMode:"auto",kcalGoal:"maintain"},noticeSeen:false,planSetupDone:false,profile:null};
 }
 var state;
 /* 旧记录兼容：只补缺失字段，不改已有数据结构（checks 仍是 {日期:[动作序号]}） */
@@ -858,6 +961,8 @@ function normalizeState(){
   }
   state.noticeSeen=!!state.noticeSeen;
   state.planSetupDone=!!state.planSetupDone;
+  /* 问答测评结果 profile：老数据没有时为 null，不弹测评（只在「我的」页可主动测） */
+  if(!state.profile||typeof state.profile!=="object"||Array.isArray(state.profile))state.profile=null;
   if(state.weights.length)state.settings.weightKg=state.weights[state.weights.length-1].kg;
 }
 try{
@@ -3119,6 +3224,7 @@ function openModal(html,locked){
 }
 function closeModal(){
   if(wizOpen&&wiz&&wiz.required)return; /* 新人定制向导只能保存或选默认计划后关闭；老用户重新定制可以取消 */
+  if(quizOpen&&quiz&&quiz.required)return; /* 新人问答测评答完采用计划前关不掉 */
   var wasWiz=wizOpen;
   wizOpen=false;wiz=null;wizSaveArmed=false;
   document.getElementById("modal").innerHTML="";
@@ -3314,8 +3420,8 @@ function wizDaySummary(d){
 }
 /* 老用户重新定制时按现有计划预填：动作原样带入，部位按动作所属肌群推导，
    没动作的天算休息日。保存时按动作库默认组数/次数重排这一周。 */
-function wizDaysFromPlan(){
-  return state.plan.map(function(day){
+function wizDaysFromPlan(plan){
+  return (plan||state.plan).map(function(day){
     var ex=(day.exercises||[]).map(function(e){return e.name;});
     var muscles=[];
     ex.forEach(function(n){
@@ -3325,9 +3431,10 @@ function wizDaysFromPlan(){
     return {muscles:muscles,rest:!ex.length,ex:ex};
   });
 }
-function openPlanWizard(required){
-  wiz={day:0,query:"",required:!!required,
-    days:required?WEEK.map(function(){return {muscles:[],rest:false,ex:[]};}):wizDaysFromPlan()};
+function openPlanWizard(required,seedPlan,profile){
+  wiz={day:0,query:"",required:!!required,profile:profile||null,
+    days:seedPlan?wizDaysFromPlan(seedPlan)
+      :required?WEEK.map(function(){return {muscles:[],rest:false,ex:[]};}):wizDaysFromPlan()};
   wizOpen=true;wizSaveArmed=false;
   renderWizard();
 }
@@ -3397,7 +3504,9 @@ function renderWizard(){
   var h='<div class="sheet-head"><h2>'+(wiz.required?"定制你的每日计划":"重新定制计划")+"</h2>"
     +(wiz.required?"":'<button type="button" class="btn-sm" onclick="closeModal()" aria-label="取消重新定制">✕ 取消</button>')
     +"</div>"
-    +(wiz.required
+    +(wiz.profile
+      ?'<p class="sub">已按你的测评结果智能推荐预填，每天练什么都可以自由增减：先点一天，选部位（可以多选），再从动作库勾选动作。保存后热量和蛋白质目标也按测评结果一起生效，以后在「计划」页随时能改。</p>'
+      :wiz.required
       ?'<p class="sub">欢迎，'+esc(myNickname())+'！周一到周日每天练什么由你定：先点一天，选部位（可以多选），再从动作库勾选动作。选好保存（或用默认计划）后进入主页，以后在「计划」页随时能改。</p>'
       :'<p class="sub">已按你现在的计划预填。周一到周日每天练什么由你定：先点一天，选部位（可以多选），再从动作库勾选动作。保存后按动作库默认组数和次数重排这一周，之前的打卡记录不受影响；不想改点「取消」。</p>')
     +'<div class="wiz-days" id="wizDays">'+wizDaysHtml()+"</div>"
@@ -3516,8 +3625,10 @@ function wizDayPlan(d){
 }
 function wizFinish(plan,msg){
   var required=!!(wiz&&wiz.required);
+  var profile=wiz&&wiz.profile;
   state.plan=plan;
   state.planSetupDone=true;
+  if(profile)applyQuizProfile(profile); /* 从测评结果进来自由修改：测评的热量/蛋白质/体重目标一并生效 */
   lsSet(OWNER_KEY,authSession.user.id);
   wizOpen=false;wiz=null;wizSaveArmed=false;
   closeModal();
@@ -3544,6 +3655,543 @@ function wizSave(){
 }
 function wizUseDefault(){
   wizFinish(defaultPlan(),"已使用默认计划，在「计划」页随时能改成自己的");
+}
+
+/* ============================================================
+   新人问答测评：注册后一题一屏（期望改变→性别年龄→身高→当前体重
+   →目标体重→达成速度→每周天数→经验→器材），答完智能推荐：
+   按目标/天数/经验/器材生成一周每日计划（部位+动作+组数次数+有氧），
+   按身高体重年龄算基础代谢，再按达成速度算每日热量和蛋白质目标。
+   结果页可一键采用，也可进原定制向导自由修改（测评结果一并生效）。
+   问答结果存 state.profile 随整份数据同步云端；老用户不弹，
+   在「我的」页可重新测评。云端为空的新账号必答（required，关不掉）。
+   ============================================================ */
+var QUIZ_ICONS={
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
+  muscle:'<path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/>',
+  star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+  posture:'<circle cx="12" cy="4.6" r="2.1"/><path d="M12 8v6M8.5 10.5h7M12 14l-2.6 6.5M12 14l2.6 6.5"/>',
+  heart:'<path d="M12 20.5C6 16.5 3.5 13.2 3.5 9.6 3.5 6.8 5.6 5 8 5c1.7 0 3.2.9 4 2.2C12.8 5.9 14.3 5 16 5c2.4 0 4.5 1.8 4.5 4.6 0 3.6-2.5 6.9-8.5 10.9z"/>',
+  male:'<circle cx="10" cy="14" r="5.5"/><path d="M14 10L20 4M15.5 4H20v4.5"/>',
+  female:'<circle cx="12" cy="8.5" r="5"/><path d="M12 13.5V21M8.5 17.5h7"/>',
+  calendar:'<rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  sprout:'<path d="M12 21v-8"/><path d="M12 13c0-3.5-2.6-5.5-6.5-5.5 0 4 2 6 6.5 5.5z"/><path d="M12 11c0-3.5 2.6-5.5 6.5-5.5 0 4-2 6-6.5 5.5z"/>',
+  chart:'<path d="M5 20v-6M10 20V9M15 20v-9M20 20V5M3 20h18"/>',
+  trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v3M8.5 20.5h7M12 17l-1.8 3.5h3.6z"/>',
+  building:'<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h2M13 8h2M9 12h2M13 12h2M10.5 20.5v-3h3v3"/>',
+  home:'<path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/>'
+};
+function quizIcon(name){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+    +'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(QUIZ_ICONS[name]||"")+"</svg>";
+}
+var QUIZ_GOALS=[
+  {key:"cut",label:"减脂塑形",desc:"瘦下来，线条更明显",icon:"target"},
+  {key:"muscle",label:"增加肌肉",desc:"练出力量和围度",icon:"muscle"},
+  {key:"confidence",label:"提升自信",desc:"状态更好，穿衣更挺拔",icon:"star"},
+  {key:"posture",label:"改善体态",desc:"告别圆肩驼背、久坐酸痛",icon:"posture"},
+  {key:"health",label:"促进健康",desc:"体能、心肺和睡眠都变好",icon:"heart"}
+];
+var QUIZ_LABELS={
+  goal:{cut:"减脂塑形",muscle:"增加肌肉",confidence:"提升自信",posture:"改善体态",health:"促进健康"},
+  exp:{beginner:"新手",intermediate:"有基础",advanced:"进阶"},
+  equip:{gym:"健身房",dumbbell:"居家哑铃",bodyweight:"徒手"}
+};
+var quiz=null, quizOpen=false;
+function openQuiz(required){
+  var a={goal:"",gender:"",age:25,heightCm:170,weightKg:70,targetKg:null,speed:0.4,
+    days:0,exp:"",equip:""};
+  var prefilled=false;
+  if(!required&&state.profile){
+    var p=state.profile;
+    a={goal:p.goal||"",gender:p.gender||"",age:p.age||25,heightCm:p.heightCm||170,
+      weightKg:weightKg()||p.weightKg||70,targetKg:p.targetKg||null,speed:p.speed||0.4,
+      days:p.days||0,exp:p.exp||"",equip:p.equip||""};
+    prefilled=true;
+  }
+  quiz={required:!!required,step:0,a:a,result:null,prefilled:prefilled,targetAuto:!prefilled,speedAuto:!prefilled};
+  quizOpen=true;
+  renderQuiz();
+}
+function hideQuizGate(){
+  quizOpen=false;quiz=null;
+  var g=document.getElementById("quizGate");
+  if(g){g.className="";g.innerHTML="";}
+}
+function closeQuiz(){ /* 老用户重新测评时取消，不改动任何数据 */
+  if(quiz&&quiz.required)return;
+  hideQuizGate();
+  if(authSession&&lsGet(PENDING_KEY))cloudPush();
+}
+function quizDir(a){
+  if(a.goal==="cut")return -1;
+  if(a.goal==="muscle")return 1;
+  var d=(a.targetKg||a.weightKg)-a.weightKg;
+  return d>=1?1:d<=-1?-1:0;
+}
+function quizBmi(a){var h=a.heightCm/100;return Math.round(a.weightKg/(h*h)*10)/10;}
+function quizBmiInfo(bmi){
+  if(bmi<18.5)return {label:"偏瘦",text:"体重偏轻，增肌和力量训练能帮你把体格练扎实，记得吃够蛋白质和热量。"};
+  if(bmi<24)return {label:"健康",text:"太棒了，处在健康范围。接下来按目标把线条和力量练出来，继续加油。"};
+  if(bmi<28)return {label:"超重",text:"稍微超了一点，不用焦虑。力量训练加有氧，再控制一点热量，几个月就能看到明显变化。"};
+  return {label:"肥胖",text:"先从低冲击有氧和基础力量开始，速度放慢、关节优先，稳稳地减比猛减更持久。膝盖不舒服就选快走、椭圆机这类低冲击有氧。"};
+}
+function quizValid(){
+  var a=quiz.a;
+  switch(quiz.step){
+    case 0:return !!a.goal;
+    case 1:return !!a.gender;
+    case 6:return a.days>=2;
+    case 7:return !!a.exp;
+    case 8:return !!a.equip;
+    default:return true;
+  }
+}
+function quizOptHtml(field,value,label,desc,icon){
+  var on=quiz.a[field]===value;
+  var val=typeof value==="number"?value:"'"+value+"'";
+  return '<button type="button" class="quiz-opt'+(on?" on":"")+'" aria-pressed="'+on
+    +'" onclick="quizPick(\''+field+"',"+val+')">'
+    +'<span class="qic">'+quizIcon(icon)+'</span>'
+    +'<span class="qmain"><b>'+label+"</b>"+(desc?"<span>"+desc+"</span>":"")+"</span>"
+    +'<span class="qbox">✓</span></button>';
+}
+function quizSliderHtml(field,min,max,step,unit,minLb,maxLb){
+  var v=quiz.a[field];
+  return '<div class="quiz-slider"><input type="range" min="'+min+'" max="'+max+'" step="'+step
+    +'" value="'+v+'" aria-label="拖动选择" oninput="quizSlider(\''+field+"',this.value)\">"
+    +'<div class="quiz-ticks" aria-hidden="true"></div>'
+    +'<div class="quiz-range-lb"><span>'+minLb+"</span><span>"+maxLb+"</span></div></div>";
+}
+function quizInfoHtml(){
+  var a=quiz.a;
+  if(quiz.step===2){
+    var h=a.heightCm/100;
+    return '<div class="qi-head"><b>健康体重约 '+fmtKg(18.5*h*h)+" – "+fmtKg(24*h*h)
+      +' kg</b><span class="quiz-badge">BMI 18.5–24</span></div>'
+      +"<p>身高用来算 BMI 和每天需要的热量，拖动滑杆选你的身高就行。</p>";
+  }
+  if(quiz.step===3){
+    var bmi=quizBmi(a),info=quizBmiInfo(bmi);
+    return '<div class="qi-head"><b>你的 BMI：'+bmi.toFixed(1)+'</b><span class="quiz-badge'
+      +(info.label==="健康"?"":" warn")+'">'+info.label+"</span></div><p>"+info.text+"</p>";
+  }
+  if(quiz.step===4){
+    var diff=Math.round((a.targetKg-a.weightKg)*10)/10;
+    var pct=Math.round(Math.abs(diff)/a.weightKg*1000)/10;
+    var feas=pct<=10?{t:"切实可行",warn:false}
+      :pct<=15?{t:"需要耐心",warn:false}
+      :pct<=25?{t:"幅度较大",warn:true}:{t:"先定小目标",warn:true};
+    var head=diff===0?"和现在一样，保持体重"
+      :"目标"+(diff<0?"减重":"增重")+" "+fmtKg(Math.abs(diff))+" kg（"+pct+"%）";
+    var text=pct<=10?"这个幅度很合理，配合训练和饮食稳稳达成，不容易反弹。"
+      :pct<=15?"幅度不小，给自己多一点时间，按周慢慢推进更容易坚持。"
+      :"幅度比较大，建议先以这个为长期方向，中间设几个小里程碑，一步步来。";
+    if(a.goal==="cut"&&diff>=-0.4)text="提醒：你选了减脂塑形，但目标体重没有比现在低。计划会按热量缺口推荐，目标体重可以再往下调一点。";
+    if(a.goal==="muscle"&&diff<=0.4)text="提醒：你选了增加肌肉，但目标体重没有比现在高。增肌需要一点热量盈余，目标体重可以再往上调一点。";
+    return '<div class="qi-head"><b>'+head+'</b><span class="quiz-badge'+(feas.warn?" warn":"")
+      +'">'+feas.t+"</span></div><p>"+text+"</p>";
+  }
+  if(quiz.step===5){
+    var dir=quizDir(a),diff2=a.targetKg-a.weightKg;
+    var weeks=(dir!==0&&diff2*dir>=0.5)?Math.ceil(Math.abs(diff2)/a.speed):null;
+    var diffLb=a.speed<=0.3?"轻松":a.speed<=0.5?"适中":a.speed<=0.7?"有挑战":"较快";
+    var text2=dir===0?"你的目标是保持体重，速度不影响计划，热量会按维持来算。"
+      :weeks?"这个计划预计持续 <b>"+weeks+" 周</b>。"+(a.speed>0.8&&dir<0
+          ?"减得太快容易掉肌肉和反弹，建议降到每周 0.8 kg 以内。"
+          :a.speed<=0.3?"节奏轻松，更容易坚持，也更不容易反弹。"
+          :"节奏合理，训练和饮食跟上就能稳步推进。")
+      :"目标体重和方向不太一致，热量会按你的期望改变来算，体重目标之后在「我的」页也能改。";
+    return '<div class="qi-head"><b>'+diffLb+"</b>"
+      +(weeks?'<span class="quiz-badge">约 '+weeks+" 周</span>":"")
+      +"</div><p>"+text2+"</p>";
+  }
+  return "";
+}
+function quizBodyHtml(){
+  var a=quiz.a;
+  switch(quiz.step){
+    case 0:
+      return '<div class="quiz-opts">'+QUIZ_GOALS.map(function(g){
+        return quizOptHtml("goal",g.key,g.label,g.desc,g.icon);
+      }).join("")+"</div>";
+    case 1:
+      return '<div class="quiz-two">'
+        +quizOptHtml("gender","male","男","","male")
+        +quizOptHtml("gender","female","女","","female")
+        +'</div><div class="quiz-label">年龄</div>'
+        +'<div class="quiz-big" style="font-size:44px"><span id="quizBigVal">'+a.age+"</span><small>岁</small></div>"
+        +quizSliderHtml("age",12,80,1,"岁","12 岁","80 岁");
+    case 2:
+      return '<div class="quiz-big"><span id="quizBigVal">'+a.heightCm+"</span><small>厘米</small></div>"
+        +quizSliderHtml("heightCm",130,210,1,"厘米","130","210")
+        +'<div class="quiz-info" id="quizInfo">'+quizInfoHtml()+"</div>";
+    case 3:
+      return '<div class="quiz-big"><span id="quizBigVal">'+fmtKg(a.weightKg)+"</span><small>公斤</small></div>"
+        +quizSliderHtml("weightKg",35,160,0.5,"公斤","35","160")
+        +'<div class="quiz-info" id="quizInfo">'+quizInfoHtml()+"</div>";
+    case 4:
+      return '<div class="quiz-big"><span id="quizBigVal">'+fmtKg(a.targetKg)+"</span><small>公斤</small></div>"
+        +'<div class="quiz-big-sub">现在 '+fmtKg(a.weightKg)+" 公斤</div>"
+        +quizSliderHtml("targetKg",Math.max(35,Math.round(a.weightKg-40)),Math.round(a.weightKg+40),0.5,"公斤","轻一点","重一点")
+        +'<div class="quiz-info" id="quizInfo">'+quizInfoHtml()+"</div>";
+    case 5:{
+      var dir=quizDir(a);
+      var badge=dir<0?"减重":dir>0?"增重":"保持体重";
+      return '<div style="text-align:center"><span class="quiz-badge">'+badge+"</span></div>"
+        +'<div class="quiz-big"><span id="quizBigVal">'+a.speed.toFixed(1)+"</span><small>公斤</small></div>"
+        +'<div class="quiz-big-sub">每周</div>'
+        +quizSliderHtml("speed",0.1,1,0.1,"公斤","较慢","较快")
+        +'<div class="quiz-info" id="quizInfo">'+quizInfoHtml()+"</div>";
+    }
+    case 6:
+      return '<div class="quiz-opts">'
+        +quizOptHtml("days",2,"每周 2 天","忙也能坚持，全身练透","calendar")
+        +quizOptHtml("days",3,"每周 3 天","经典节奏，恢复充足","calendar")
+        +quizOptHtml("days",4,"每周 4 天","上下肢分化，进步明显","calendar")
+        +quizOptHtml("days",5,"每周 5 天","部位分化，练得更细","calendar")
+        +quizOptHtml("days",6,"每周 6 天","推拉腿循环，强度拉满","calendar")
+        +"</div>";
+    case 7:
+      return '<div class="quiz-opts">'
+        +quizOptHtml("exp","beginner","新手","刚开始，或练了不到半年","sprout")
+        +quizOptHtml("exp","intermediate","有基础","练了半年到两年，动作熟练","chart")
+        +quizOptHtml("exp","advanced","进阶","两年以上，追求更大强度","trophy")
+        +"</div>";
+    case 8:
+      return '<div class="quiz-opts">'
+        +quizOptHtml("equip","gym","健身房","器械、杠铃、绳索都齐全","building")
+        +quizOptHtml("equip","dumbbell","居家哑铃","有一副哑铃，在家练","home")
+        +quizOptHtml("equip","bodyweight","徒手","什么器械都没有，靠自重","posture")
+        +"</div>";
+    default:
+      return quizResultHtml();
+  }
+}
+var QUIZ_QUESTIONS=[
+  {q:"你最期待健身带来什么改变？",sub:"选一个最想要的，计划会围绕它来排。"},
+  {q:"先认识一下你",sub:"性别和年龄用来算每天需要的热量。"},
+  {q:"你的身高是多少？",sub:""},
+  {q:"你现在的体重是多少？",sub:""},
+  {q:"你的目标体重是多少？",sub:""},
+  {q:"你希望多快达成目标？",sub:""},
+  {q:"每周能练几天？",sub:"按真实能坚持的选，计划按这个天数排。"},
+  {q:"你的训练经验？",sub:"决定动作数量和组数强度。"},
+  {q:"在哪里练？有什么器材？",sub:"动作会按你的器材来选。"}
+];
+function renderQuiz(){
+  var gate=document.getElementById("quizGate");
+  if(!gate||!quiz)return;
+  var isResult=quiz.step>=9;
+  var pct=isResult?100:Math.round((quiz.step+1)/10*100);
+  var head=isResult
+    ?{q:"你的专属计划来了，"+myNickname()+"！",sub:"按你的答案智能推荐，看看合不合适。"}
+    :QUIZ_QUESTIONS[quiz.step];
+  var backLabel=quiz.step===0&&!quiz.required?"✕":"‹";
+  var foot=isResult
+    ?'<button type="button" class="btn btn-big" onclick="quizAdopt()">一键采用这个计划</button>'
+      +'<button type="button" class="quiz-alt" onclick="quizFreeModify()">自由修改（自己选部位和动作）</button>'
+      +(quiz.required?"":'<button type="button" class="quiz-alt" onclick="closeQuiz()">先不改，保留现在的计划</button>')
+    :'<button type="button" class="btn btn-big" id="quizNextBtn" onclick="quizNext()"'
+      +(quizValid()?"":" disabled")+">继续</button>";
+  gate.className="open";
+  gate.innerHTML='<div class="quiz-wrap">'
+    +'<div class="quiz-top">'
+    +'<button type="button" class="quiz-back" aria-label="上一题" onclick="quizBack()"'
+    +(quiz.step===0&&quiz.required?" disabled":"")+">"+backLabel+"</button>"
+    +'<div class="quiz-progress" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div>'
+    +'<div class="quiz-step">'+(isResult?"完成":(quiz.step+1)+" / 9")+"</div></div>"
+    +'<div class="quiz-q"><div class="quiz-ava" aria-hidden="true">'
+    +'<svg viewBox="0 0 140 64"><rect x="16" y="29" width="108" height="6" rx="3" fill="#eaffdf"/>'
+    +'<rect x="12" y="18" width="11" height="28" rx="4" fill="#8fd14f"/><rect x="27" y="9" width="12" height="46" rx="5" fill="#c8f04b"/>'
+    +'<rect x="101" y="9" width="12" height="46" rx="5" fill="#c8f04b"/><rect x="117" y="18" width="11" height="28" rx="4" fill="#8fd14f"/></svg></div>'
+    +'<div class="quiz-bubble"><h2>'+esc(head.q)+"</h2>"
+    +(head.sub?"<p>"+esc(head.sub)+"</p>":"")+"</div></div>"
+    +'<div class="quiz-body">'+quizBodyHtml()+"</div>"
+    +'<div class="quiz-foot">'+foot+"</div></div>";
+  gate.scrollTop=0;
+}
+function quizPick(field,value){
+  if(!quiz)return;
+  quiz.a[field]=value;
+  if(field==="gender"&&!quiz.prefilled){
+    /* 按性别给身高体重的默认起点，下一题滑杆少拖一点 */
+    if(value==="female"){quiz.a.heightCm=160;quiz.a.weightKg=55;}
+    else{quiz.a.heightCm=172;quiz.a.weightKg=70;}
+    quiz.targetAuto=true;
+  }
+  if(field==="goal"){quiz.targetAuto=true;quiz.speedAuto=true;}
+  renderQuiz();
+}
+function quizSlider(field,value){
+  if(!quiz)return;
+  var v=parseFloat(value);
+  if(!(v>0))return;
+  quiz.a[field]=v;
+  if(field==="targetKg")quiz.targetAuto=false;
+  if(field==="speed")quiz.speedAuto=false;
+  var big=document.getElementById("quizBigVal");
+  if(big)big.textContent=field==="speed"?v.toFixed(1)
+    :(field==="weightKg"||field==="targetKg")?fmtKg(v):String(Math.round(v));
+  var info=document.getElementById("quizInfo");
+  if(info)info.innerHTML=quizInfoHtml();
+}
+function quizPrepareStep(step){
+  var a=quiz.a;
+  if(step===4&&(a.targetKg==null||quiz.targetAuto)){
+    var factor=a.goal==="cut"?0.93:a.goal==="muscle"?1.05:1;
+    a.targetKg=Math.round(a.weightKg*factor*2)/2;
+  }
+  if(step===5&&quiz.speedAuto){
+    a.speed=a.goal==="cut"?0.5:a.goal==="muscle"?0.25:0.3;
+  }
+}
+function quizNext(){
+  if(!quiz||!quizValid())return;
+  quiz.step++;
+  quizPrepareStep(quiz.step);
+  if(quiz.step>=9)quiz.result=quizRecommend(quiz.a);
+  renderQuiz();
+}
+function quizBack(){
+  if(!quiz)return;
+  if(quiz.step===0){closeQuiz();return;}
+  quiz.step--;
+  renderQuiz();
+}
+/* —— 推荐：动作池按器材分，徒手池里有几个自重动作不在动作库，附简短教学 —— */
+var QUIZ_POOLS={
+  gym:{
+    "胸":["卧推","上斜哑铃卧推","器械推胸","绳索夹胸","哑铃飞鸟","上斜杠铃卧推"],
+    "背":["高位下拉","坐姿划船","杠铃划船","直臂下压","辅助引体向上","单臂哑铃划船"],
+    "肩":["哑铃肩推","侧平举","绳索侧平举","面拉","俯身哑铃飞鸟","站姿杠铃推举"],
+    "二头":["杠铃弯举","哑铃交替弯举","锤式弯举","绳索弯举","上斜哑铃弯举"],
+    "三头":["绳索下压","仰卧臂屈伸","哑铃过头臂屈伸","窄握卧推","绳索单臂下压"],
+    "腿":["深蹲","腿举","罗马尼亚硬拉","腿屈伸","腿弯举","站姿提踵"],
+    "臀":["臀推","绳索后踢腿","器械髋外展","单腿罗马尼亚硬拉","臀桥"],
+    "腹":["悬垂举腿","卷腹","绳索卷腹","俄罗斯转体","死虫式","平板支撑"]
+  },
+  dumbbell:{
+    "胸":["哑铃卧推","上斜哑铃卧推","地板卧推","哑铃飞鸟","上斜哑铃飞鸟"],
+    "背":["单臂哑铃划船","哑铃俯身划船","山羊挺身","俯卧W伸展","俯卧Y伸展"],
+    "肩":["哑铃肩推","侧平举","前平举","俯身哑铃飞鸟","阿诺德推举"],
+    "二头":["哑铃交替弯举","锤式弯举","哑铃弯举","集中弯举","上斜哑铃弯举"],
+    "三头":["哑铃过头臂屈伸","仰卧臂屈伸","凳上臂屈伸","哑铃俯身臂屈伸","窄距俯卧撑"],
+    "腿":["高脚杯深蹲","罗马尼亚硬拉","保加利亚分腿蹲","箭步蹲","单腿提踵"],
+    "臀":["哑铃臀推","单腿罗马尼亚硬拉","臀桥","单腿臀桥","蛙式臀桥"],
+    "腹":["卷腹","反向卷腹","俄罗斯转体","死虫式","平板支撑","登山跑"]
+  },
+  bodyweight:{
+    "胸":["俯卧撑","上斜俯卧撑","窄距俯卧撑","钻石俯卧撑"],
+    "背":["引体向上","反手引体向上","山羊挺身","俯卧W伸展","超人式"],
+    "肩":["折刀俯卧撑","俯卧Y伸展","俯卧W伸展","上斜俯卧撑"],
+    "二头":["反手引体向上","毛巾弯举","书包弯举"],
+    "三头":["窄距俯卧撑","钻石俯卧撑","凳上臂屈伸","俯卧撑"],
+    "腿":["深蹲","保加利亚分腿蹲","箭步蹲","相扑深蹲","单腿提踵"],
+    "臀":["臀桥","单腿臀桥","蛙式臀桥","俯卧后踢腿"],
+    "腹":["卷腹","反向卷腹","俄罗斯转体","死虫式","平板支撑","登山跑"]
+  }
+};
+var QUIZ_CUSTOM_GUIDES={
+  "俯卧W伸展":"目标肌群：中下斜方肌、菱形肌（改善圆肩）。步骤：俯卧额头轻贴地面，手臂摆成 W 形；肩胛向中间夹紧把手臂抬离地面；停 1 秒缓慢放下。呼吸：抬起呼气，放下吸气。感觉：肩胛骨中间发紧。常见错误：耸肩、用腰发力把胸抬太高。",
+  "俯卧Y伸展":"目标肌群：下斜方肌、肩后束。步骤：俯卧，手臂向前上方伸成 Y 形大拇指朝上；肩胛下沉后把手臂抬离地面；停 1 秒缓慢放下。呼吸：抬起呼气，放下吸气。感觉：肩胛下方和肩后侧发酸。常见错误：耸肩、抬头用脖子发力。",
+  "超人式":"目标肌群：竖脊肌、臀大肌。步骤：俯卧手臂前伸；同时抬起手臂和双腿，胸口离地；停 1-2 秒缓慢放下。呼吸：抬起呼气，放下吸气。感觉：下背和臀部收紧。常见错误：抬太高腰椎过伸、憋气。",
+  "折刀俯卧撑":"目标肌群：肩前束、三头。步骤：双手撑地，臀部抬高身体成倒 V 形；屈肘让头顶向地面靠近；推起回到起点。呼吸：下放吸气，推起呼气。感觉：肩膀前侧发力。常见错误：臀部太低变成普通俯卧撑、脖子用力。",
+  "毛巾弯举":"目标肌群：二头。步骤：站姿，一只脚踩住毛巾一端，同侧手握另一端；另一只手按住大腿辅助；屈肘弯举，靠踩脚的腿调节阻力。呼吸：弯举呼气，放下吸气。感觉：二头收缩。常见错误：身体晃动借力、手腕弯折。",
+  "书包弯举":"目标肌群：二头。步骤：书包里装书调重量，双手握住提手；大臂贴紧身体，屈肘弯举到肩高；缓慢放下。呼吸：弯举呼气，放下吸气。感觉：二头顶峰收缩。常见错误：甩动借力、大臂前后摆。"
+};
+function quizMkEx(name,a,isMain){
+  var lib=libEx(name),cat=wizCatOf(name);
+  var sets=cat==="腹"?lib.sets:isMain?(a.exp==="beginner"?3:4):(a.exp==="advanced"?4:3);
+  var reps=lib.reps;
+  if(cat!=="腹"&&!/秒|分钟|每侧|力竭/.test(reps)&&name.indexOf("引体")<0){
+    reps=a.goal==="cut"?"12-15"
+      :a.goal==="muscle"?(isMain&&a.exp!=="beginner"?"6-10":"8-12")
+      :"10-15";
+  }
+  var e={name:name,sets:sets,reps:reps,restSec:lib.restSec,weight:"",note:"",
+    guide:QUIZ_CUSTOM_GUIDES[name]||""};
+  if(a.equip==="bodyweight"&&name==="深蹲")e.note="徒手深蹲，慢下快起";
+  if(a.exp==="beginner"&&(name==="引体向上"||name==="反手引体向上"))
+    e.note="做不了就用弹力带辅助，或先练单杠悬吊";
+  return e;
+}
+function quizCardioMin(a){
+  if(a.goal==="cut")return a.exp==="beginner"?15:20;
+  if(a.goal==="health")return 15;
+  return 10;
+}
+function quizBuildDay(spec,a){
+  var target=a.exp==="beginner"?(a.days===2?5:4):a.exp==="advanced"?6:5;
+  var groups=spec.groups.map(function(g){return [g[0],g[1]];});
+  var sum=function(){return groups.reduce(function(s,g){return s+g[1];},0);};
+  while(sum()>target){
+    var trimmed=false;
+    for(var i=groups.length-1;i>=0;i--){
+      if(groups[i][1]>1){groups[i][1]--;trimmed=true;break;}
+    }
+    if(!trimmed)groups.pop();
+  }
+  while(sum()<target&&groups.length)groups[0][1]++;
+  var used={},exs=[];
+  groups.forEach(function(g){
+    var pool=QUIZ_POOLS[a.equip][g[0]]||[];
+    var start=pool.length?(spec.variant*g[1])%pool.length:0,picked=0;
+    for(var i=0;i<pool.length&&picked<g[1];i++){
+      var name=pool[(start+i)%pool.length];
+      if(used[name])continue;
+      used[name]=1;picked++;
+      exs.push(quizMkEx(name,a,exs.length===0));
+    }
+  });
+  if(a.goal==="posture"){
+    var fin=spec.variant?"鸟狗式":"死虫式";
+    if(!used[fin]){
+      var fe=quizMkEx(fin,a,false);fe.note="体态核心，动作放慢";
+      exs.push(fe);
+    }
+  }
+  var cardioMin=quizCardioMin(a);
+  exs.push({name:a.equip==="gym"?"爬楼机":"快走",sets:1,reps:cardioMin+"分钟",restSec:0,
+    weight:"",guide:"",
+    note:a.goal==="muscle"?"可选轻有氧，帮助恢复":"练后有氧，微微喘、能说话的强度"});
+  var dur=Math.round((exs.length*11+cardioMin)/5)*5;
+  return {title:spec.title,type:"力量",durationMin:dur,exercises:exs};
+}
+function quizSplits(a){
+  var plan=[null,null,null,null,null,null,null];
+  var put=function(i,title,groups,variant){plan[i]={title:title,groups:groups,variant:variant||0};};
+  var push=[["胸",2],["肩",2],["三头",1]],pull=[["背",3],["二头",2]],legs=[["腿",3],["臀",1],["腹",1]];
+  if(a.days===2){
+    put(0,"全身 A",[["腿",2],["胸",1],["背",1],["肩",1],["腹",1]]);
+    put(3,"全身 B",[["腿",1],["臀",1],["背",1],["胸",1],["二头",1],["三头",1]],1);
+  }else if(a.days===3){
+    if(a.goal==="posture"||a.goal==="health"){
+      put(0,"全身 + 体态 A",[["腿",2],["背",1],["胸",1],["腹",1]]);
+      put(2,"全身 + 体态 B",[["臀",2],["背",1],["肩",1],["腹",1]],1);
+      put(4,"全身 + 体态 C",[["腿",1],["胸",1],["背",1],["肩",1],["腹",1]],2);
+    }else{
+      put(0,"推 · 胸肩三头",push);
+      put(2,"拉 · 背二头",pull);
+      put(4,"腿 + 腹",legs);
+    }
+  }else if(a.days===4){
+    put(0,"上肢 A",[["胸",2],["背",2],["肩",1]]);
+    put(1,"下肢 A",[["腿",3],["臀",2]]);
+    put(3,"上肢 B",[["背",2],["胸",1],["肩",1],["二头",1],["三头",1]],1);
+    put(4,"下肢 + 腹 B",[["腿",2],["臀",2],["腹",1]],1);
+  }else if(a.days===5){
+    put(0,"胸 + 三头",[["胸",3],["三头",2]]);
+    put(1,"背 + 二头",[["背",3],["二头",2]]);
+    put(2,"腿 + 臀",[["腿",3],["臀",2]]);
+    put(4,"肩 + 腹",[["肩",3],["腹",2]]);
+    put(5,"手臂 + 肩",[["二头",2],["三头",2],["肩",1]],1);
+  }else{
+    put(0,"推 · 胸肩三头 A",push,0);
+    put(1,"拉 · 背二头 A",pull,0);
+    put(2,"腿 + 腹 A",legs,0);
+    put(3,"推 · 胸肩三头 B",push,1);
+    put(4,"拉 · 背二头 B",pull,1);
+    put(5,"腿 + 腹 B",legs,1);
+  }
+  return plan;
+}
+function quizRecommend(a){
+  var plan=quizSplits(a).map(function(spec){
+    return spec?quizBuildDay(spec,a)
+      :{title:"休息",type:"其他",durationMin:null,exercises:[]};
+  });
+  /* 减脂/健康且天数不多时，休息日里加一天轻有氧，帮助消耗和恢复 */
+  if((a.goal==="cut"||a.goal==="health")&&a.days<6){
+    var lightIdx={2:5,3:5,4:2,5:3}[a.days];
+    if(lightIdx!=null&&!plan[lightIdx].exercises.length){
+      var mins=a.goal==="cut"?30:25;
+      plan[lightIdx]={title:"休息 + 轻有氧",type:"有氧",durationMin:mins,exercises:[
+        {name:a.equip==="gym"?"跑步机爬坡走":"快走",sets:1,reps:mins+"分钟",restSec:0,
+          weight:"",guide:"",note:"轻松走，恢复为主，不用练到累"}]};
+    }
+  }
+  /* 热量：Mifflin-St Jeor 基础代谢 × 活动系数，再按达成速度加减
+     （1 kg 体重约 7700 千卡，每周变化 speed kg ≈ 每天 speed×1100 千卡，
+     减脂缺口封顶 750、增肌盈余封顶 400，避免太激进） */
+  var bmr=10*a.weightKg+6.25*a.heightCm-5*a.age+(a.gender==="female"?-161:5);
+  var activity={2:1.4,3:1.5,4:1.55,5:1.6,6:1.7}[a.days]||1.5;
+  var tdee=bmr*activity;
+  var dir=quizDir(a);
+  var delta=dir*a.speed*1100;
+  if(delta<-750)delta=-750;
+  if(delta>400)delta=400;
+  var floor=a.gender==="female"?1200:1500;
+  var kcal=Math.max(floor,Math.round((tdee+delta)/10)*10);
+  var proteinPerKg=a.goal==="cut"?2:a.goal==="muscle"||a.goal==="confidence"?1.8:1.6;
+  var protein=Math.round(a.weightKg*proteinPerKg);
+  var diff=a.targetKg-a.weightKg;
+  var weeks=(dir!==0&&diff*dir>=0.5)?Math.ceil(Math.abs(diff)/a.speed):null;
+  var profile={
+    goal:a.goal,goalLabel:QUIZ_LABELS.goal[a.goal],gender:a.gender,age:a.age,
+    heightCm:a.heightCm,weightKg:a.weightKg,targetKg:a.targetKg,speed:a.speed,
+    days:a.days,exp:a.exp,expLabel:QUIZ_LABELS.exp[a.exp],
+    equip:a.equip,equipLabel:QUIZ_LABELS.equip[a.equip],
+    bmi:quizBmi(a),kcal:kcal,protein:protein,proteinPerKg:proteinPerKg,
+    kcalGoal:dir<0?"cut":dir>0?"bulk":"maintain",weeks:weeks,createdAt:todayKey()
+  };
+  return {profile:profile,plan:plan};
+}
+function quizResultHtml(){
+  var r=quiz.result||quizRecommend(quiz.a);
+  quiz.result=r;
+  var p=r.profile;
+  var h='<div class="quiz-sum">'
+    +'<div class="qs"><span>每日热量目标</span><b>'+p.kcal+' <small>千卡</small></b></div>'
+    +'<div class="qs"><span>每日蛋白质</span><b>'+p.protein+' <small>g</small></b></div>'
+    +'<div class="qs"><span>目标体重</span><b>'+fmtKg(p.targetKg)+' <small>kg（现在 '+fmtKg(p.weightKg)+'）</small></b></div>'
+    +'<div class="qs"><span>预计达成</span><b>'+(p.weeks?("约 "+p.weeks+' <small>周</small>'):'保持 <small>稳步练</small>')+"</b></div>"
+    +"</div>"
+    +'<p class="quiz-note" style="margin-top:0">'+esc(p.goalLabel)+" · 每周练 "+p.days+" 天 · "
+    +esc(p.expLabel)+" · "+esc(p.equipLabel)+"。热量按你的身高体重年龄和每周"
+    +(p.weeks?("变化 "+p.speed+" kg"):"目标")+"算好，蛋白质按 "+p.proteinPerKg
+    +" g/kg。采用后这些目标会同步到饮食页，之后在「我的」页随时能改。</p>";
+  h+=r.plan.map(function(day,i){
+    var rest=!day.exercises.length;
+    return '<div class="quiz-day'+(rest?" rest":"")+'"><div class="qd-head"><b>周'+WEEK[i]
+      +" · "+esc(day.title)+"</b><span>"+(rest?"好好恢复":("约 "+day.durationMin+" 分钟"))+"</span></div>"
+      +(rest?"":"<ul>"+day.exercises.map(function(e){
+          return "<li>"+esc(e.name)+"<span>"+e.sets+" 组 × "+esc(e.reps)+"</span></li>";
+        }).join("")+"</ul>")
+      +"</div>";
+  }).join("");
+  h+='<p class="quiz-note">不满意哪一天？点「自由修改」自己选部位和动作，或者采用后在「计划」页随时调整。</p>';
+  return h;
+}
+function applyQuizProfile(p){
+  state.profile=p;
+  upsertWeight(todayKey(),p.weightKg); /* 当前体重记为今日体重，趋势从今天开始 */
+  state.settings.weightKg=p.weightKg;
+  state.settings.proteinPerKg=p.proteinPerKg;
+  state.settings.proteinTarget="";
+  state.settings.kcalMode="manual"; /* 热量是按测评速度算出的具体值，以它为准 */
+  state.settings.kcalTarget=p.kcal;
+  state.settings.kcalGoal=p.kcalGoal;
+}
+function quizAdopt(){
+  if(!quiz||!quiz.result)return;
+  var required=quiz.required,result=quiz.result;
+  hideQuizGate();
+  state.plan=result.plan;
+  state.planSetupDone=true;
+  applyQuizProfile(result.profile);
+  if(authSession)lsSet(OWNER_KEY,authSession.user.id);
+  save();       /* 存本机并排队同步，问答结果随整份数据上云 */
+  cloudPush();  /* 立刻同步到云端 */
+  tab=required?"today":"plan";
+  render();
+  toast(required?"专属计划已采用，开始打卡吧":"新计划已采用，开始打卡吧");
+}
+function quizFreeModify(){
+  if(!quiz||!quiz.result)return;
+  var required=quiz.required,result=quiz.result;
+  hideQuizGate();
+  openPlanWizard(required,result.plan,result.profile);
 }
 
 /* ============================================================
@@ -3706,7 +4354,7 @@ function authedFetch(path,opts){
 
 /* —— 云同步：本地保存后防抖 1 秒上传整份数据 —— */
 function scheduleCloudSync(){
-  if(!authSession||wizOpen)return; /* 向导没选完前不上传，避免默认计划占位 */
+  if(!authSession||wizOpen||quizOpen)return; /* 向导/测评没选完前不上传，避免默认计划占位 */
   lsSet(PENDING_KEY,"1");
   setSyncStatus("待同步…");
   clearTimeout(syncTimer);
@@ -3729,7 +4377,7 @@ function boardSummary(){
 }
 function cloudPush(opts){
   opts=opts||{};
-  if(!authSession||wizOpen)return Promise.resolve(false);
+  if(!authSession||wizOpen||quizOpen)return Promise.resolve(false);
   /* 本机数据归属不是当前账号时绝不上传：同一手机换人注册/登录，
      不能把上一个人的计划和记录推到新账号云端（串号）。
      归属在拉到云端数据或向导选完时才记为当前账号。 */
@@ -3810,10 +4458,10 @@ function pullCloud(nicknameHint){
     if(nicknameHint)authSession.nickname=nicknameHint;
     else if(row&&row.nickname)authSession.nickname=row.nickname;
     storeSession();
-    setSyncStatus("先定制你的每日计划");
+    setSyncStatus("先回答几个问题，智能推荐你的计划");
     tab="today";
-    render(); /* 向导后面的主页也是全新账号的默认页，向导锁定覆盖，选完才进 */
-    openPlanWizard(true);
+    render(); /* 测评后面的主页也是全新账号的默认页，测评锁定覆盖，答完采用计划才进 */
+    openQuiz(true);
     return true;
   }).catch(function(){
     setSyncStatus("离线中，先用本机数据");
@@ -3904,12 +4552,15 @@ function enterApp(session,nicknameHint){
   render();
   checkAdmin();
   return pullCloud(nicknameHint).then(function(){
-    if(!wizOpen)toast("欢迎回来，"+myNickname());
+    if(!wizOpen&&!quizOpen)toast("欢迎回来，"+myNickname());
   });
 }
 function forceLogout(msg){
   authSession=null;storeSession();
   wizOpen=false;wiz=null;wizSaveArmed=false;
+  quizOpen=false;quiz=null;
+  var qg=document.getElementById("quizGate");
+  if(qg){qg.className="";qg.innerHTML="";}
   boardRows=null;boardFetchedAt=0;
   adminRows=null;adminFetchedAt=0;adminError="";adminPendingDelete=null;
   resetAdminCheck();
@@ -4000,6 +4651,32 @@ function viewMe(){
       +'</div><button class="btn btn-big" onclick="saveSettings()">保存目标</button>'
       +'<button class="btn-big" onclick="recordOpen=\'weight\';go(\'record\')">看体重趋势和历史</button>'
       +'<p class="sub small">热量和蛋白质目标都按最新体重自动算，体重变了目标自动更新；手动填了数值就以手动为准，清空保存恢复自动。这里改体重会记为今日体重，没记体重时运动消耗按 70kg 估算。</p></div>';
+  }
+  h+="</section>";
+  /* 智能测评：问答结果 + 重新测评 */
+  var quizOpenMe=meOpen==="quiz";
+  var prof=state.profile;
+  var quizSummary=prof
+    ?esc(prof.goalLabel)+" · 目标 "+fmtKg(prof.targetKg)+" kg · "+prof.kcal+" 千卡/天"
+    :"还没测评 · 答 9 题智能推荐计划";
+  h+='<section class="acc'+(quizOpenMe?" open":"")+'"><div class="acc-head-wrap">'
+    +accHead("me","quiz","智能测评",quizSummary,quizOpenMe)+"</div>";
+  if(quizOpenMe){
+    h+='<div class="acc-body">';
+    if(prof){
+      h+='<div style="margin-top:8px">'
+        +'<div class="kv"><span>期望改变</span><b>'+esc(prof.goalLabel)+"</b></div>"
+        +'<div class="kv"><span>身高 / 体重 / BMI</span><b>'+prof.heightCm+" cm · "+fmtKg(prof.weightKg)+" kg · "+prof.bmi+"</b></div>"
+        +'<div class="kv"><span>目标体重</span><b>'+fmtKg(prof.targetKg)+" kg"
+        +(prof.weeks?(" · 约 "+prof.weeks+" 周"):"")+"</b></div>"
+        +'<div class="kv"><span>训练安排</span><b>每周 '+prof.days+" 天 · "+esc(prof.expLabel)+" · "+esc(prof.equipLabel)+"</b></div>"
+        +'<div class="kv"><span>每日目标</span><b>'+prof.kcal+" 千卡 · 蛋白质 "+prof.protein+" g</b></div>"
+        +'<div class="kv"><span>测评日期</span><b>'+esc(prof.createdAt)+"</b></div></div>";
+    }else{
+      h+='<p class="sub" style="margin-top:12px">回答 9 个小问题（想减脂还是增肌、身高体重、目标体重、每周练几天、器材），智能推荐一周每日计划和热量、蛋白质目标。</p>';
+    }
+    h+='<button class="btn btn-big" onclick="openQuiz(false)">'+(prof?"重新测评":"开始测评")+"</button>"
+      +'<p class="sub small">重新测评会按新答案推荐新计划，点「一键采用」后替换当前计划和每日目标，之前的打卡、饮食记录不受影响；也可以只看看，保留现在的计划。</p></div>';
   }
   h+="</section>";
   /* 计划设置 */
