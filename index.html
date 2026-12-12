@@ -119,23 +119,24 @@ label{font-size:13px;font-weight:600;color:var(--sub);display:block;margin:0 0 5
 @media(max-width:560px){.grid2{grid-template-columns:1fr 1fr}}
 
 /* —— 动作行 —— */
-.ex{display:flex;flex-wrap:wrap;gap:11px;align-items:center;background:var(--soft);border:1px solid transparent;
-  border-radius:18px;padding:12px;margin:8px 0}
+.ex{display:flex;gap:9px;align-items:center;background:var(--soft);border:1px solid transparent;
+  border-radius:18px;padding:10px;margin:8px 0}
 .ex.done{background:var(--accent-soft);border-color:rgba(140,190,60,.45)}
-.tick{flex:0 0 auto;width:45px;height:45px;border-radius:50%;padding:0;font-size:20px;line-height:1;color:var(--sub);
+/* 左侧圆圈就是完成按钮：点一下完成这一项，完成后显示对勾 */
+.tick{flex:0 0 auto;width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;font-size:21px;line-height:1;color:var(--sub);
   border:2.5px solid #9ccb3b;background:var(--card);display:flex;align-items:center;justify-content:center}
-.tick.on{background:var(--volt);border-color:var(--volt);color:var(--volt-ink);font-weight:900;
+.tick:hover{border-color:#7fb32a;background:var(--accent-soft)}
+.tick.on{background:var(--volt);border-color:var(--volt);color:var(--volt-ink);font-weight:900;cursor:default;
   box-shadow:0 6px 16px rgba(150,195,45,.40);animation:pop .25s ease}
-.ex-actions{flex:1 1 100%;display:flex;gap:9px;margin-top:2px}
-.ex-actions button{flex:1;min-height:48px;border-radius:14px;font-size:15.5px;font-weight:800;padding:10px 8px}
-.ex-act-done{background:var(--volt);border-color:transparent;color:var(--volt-ink);
-  box-shadow:0 8px 18px rgba(150,195,45,.32)}
-.ex-act-done:hover{border-color:transparent}
-.ex-act-undo{background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
-.ex-actions button:disabled{cursor:not-allowed;box-shadow:none;transform:none}
-.ex-act-done:disabled{background:var(--accent-soft);color:var(--accent);border:1.5px solid rgba(140,190,60,.55);opacity:1}
-.ex-act-undo:disabled{background:transparent;color:var(--sub);opacity:.45}
-button.teach{min-height:40px}
+.tick.on:hover{background:var(--volt);border-color:var(--volt)}
+.tick:disabled{opacity:1;transform:none}
+/* 右侧小按钮列：教学 + 小号撤销，不再占一整行 */
+.ex-side{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.ex-undo{min-height:30px;padding:3px 12px;font-size:12.5px;font-weight:700;border-radius:99px;
+  background:transparent;border:1px solid var(--line);color:var(--sub);white-space:nowrap}
+.ex.done .ex-undo{background:var(--card);color:var(--ink)}
+.ex-undo:disabled{cursor:not-allowed;opacity:.4;transform:none}
+button.teach{min-height:32px}
 @keyframes pop{0%{transform:scale(.8)}55%{transform:scale(1.14)}100%{transform:scale(1)}}
 .ex-num{flex:0 0 auto;width:36px;height:36px;border-radius:12px;background:var(--accent-soft);color:var(--accent);
   display:flex;align-items:center;justify-content:center;font-weight:850;font-size:15px;font-variant-numeric:tabular-nums}
@@ -144,7 +145,7 @@ button.teach{min-height:40px}
 .ex-main b{font-size:16.5px;font-weight:750}
 .ex.done .ex-main b{color:var(--sub);text-decoration:line-through;text-decoration-thickness:2px;
   text-decoration-color:rgba(120,160,60,.55)}
-.ex-meta{color:var(--sub);font-size:13px;margin-top:1px}
+.ex-meta{color:var(--sub);font-size:12.5px;margin-top:1px}
 .teach{flex:none;font-size:12.5px;font-weight:700;color:var(--accent);background:var(--card);
   border:1px solid var(--line);border-radius:99px;padding:4px 10px;white-space:nowrap}
 
@@ -512,17 +513,18 @@ function viewToday(){
   if(exOpen){
     h+='<div class="acc-body">';
     if(!day.exercises.length)h+='<div class="empty">今天没有安排动作，去「计划」页添加。</div>';
-    else h+='<p class="sub small">每一项单独点「完成」或「撤销」，互不影响。</p>';
+    else h+='<p class="sub small">点左侧圆圈完成这一项；撤销点右侧小按钮，只撤销这一项。</p>';
     day.exercises.forEach(function(e,i){
       var on=checks.indexOf(i)>=0;
       h+='<div class="ex'+(on?" done":"")+'">'
-        +'<span class="tick'+(on?" on":"")+'" aria-hidden="true">'+(on?"✓":"")+"</span>"
+        +'<button class="tick'+(on?" on":"")+'" '+(on?"disabled":"")+' aria-pressed="'+on+'"'
+        +' aria-label="'+(on?"已完成 ":"点圆圈完成 ")+esc(e.name)+'" title="'+(on?"已完成":"点圆圈完成这一项")+'"'
+        +' onclick="completeCheck('+i+')">'+(on?"✓":"")+"</button>"
         +'<button class="ex-main" onclick="openGuideByIndex('+wi+","+i+')"><b>'+esc(e.name)+'</b>'
         +'<div class="ex-meta">'+esc(exMeta(e))+(e.note?" · "+esc(e.note):"")+"</div></button>"
+        +'<div class="ex-side">'
         +'<button class="teach" onclick="openGuideByIndex('+wi+","+i+')" aria-label="查看 '+esc(e.name)+' 教学">教学 ›</button>'
-        +'<div class="ex-actions">'
-        +'<button class="ex-act-done" '+(on?"disabled":"")+' aria-label="完成 '+esc(e.name)+'" onclick="completeCheck('+i+')">'+(on?"✓ 已完成":"完成")+"</button>"
-        +'<button class="ex-act-undo" '+(on?"":"disabled")+' aria-label="撤销 '+esc(e.name)+'" onclick="undoCheck('+i+')">撤销</button>'
+        +'<button class="ex-undo" '+(on?"":"disabled")+' aria-label="撤销 '+esc(e.name)+'" onclick="undoCheck('+i+')">撤销</button>'
         +"</div></div>";
     });
     if(planWorkout){
@@ -552,7 +554,7 @@ function viewToday(){
   return h;
 }
 function dismissNotice(){state.noticeSeen=true;save();render();}
-/* 单独完成一项 / 单独撤销一项：两个独立按钮，立即保存，只动这一项，其余已完成项保留 */
+/* 点左侧圆圈单独完成一项 / 右侧小按钮单独撤销一项：立即保存，只动这一项，其余已完成项保留 */
 function hasPlanWorkout(k){
   return state.workouts.some(function(w){return w.date===k&&w.source==="plan";});
 }
