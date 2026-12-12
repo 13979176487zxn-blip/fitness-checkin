@@ -366,7 +366,7 @@ main{padding-top:14px}
     repeating-linear-gradient(90deg,rgba(200,240,75,.045) 0 1px,transparent 1px 44px);
   -webkit-mask-image:radial-gradient(78% 72% at 50% 46%,#000 25%,transparent 100%);
   mask-image:radial-gradient(78% 72% at 50% 46%,#000 25%,transparent 100%)}
-.m3-canvas{position:relative;display:block;width:100%;height:448px;touch-action:pan-y;cursor:grab;
+.m3-canvas{position:relative;display:block;width:100%;height:482px;touch-action:pan-y;cursor:grab;
   -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .m3-canvas:active{cursor:grabbing}
 .m3-canvas:focus-visible{outline:3px solid rgba(200,240,75,.65);outline-offset:-3px}
@@ -396,7 +396,7 @@ main{padding-top:14px}
 .m3-note{margin-top:12px}
 @media(max-width:640px){
   .m3-wrap{grid-template-columns:1fr;gap:13px}
-  .m3-canvas{height:424px}
+  .m3-canvas{height:452px}
 }
 .st-perf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .st-perf-card{background:var(--soft);border-radius:18px;padding:14px 14px 12px;min-width:0}
@@ -1778,52 +1778,286 @@ function muscleHtml(stats){
   h+="</div></div>";
   return h;
 }
-/* —— 轻量 3D 人体肌肉模型（纯 Canvas，无外部资源） ——
-   人体由带肌群归属的椭球体拼成：胸/背/肩/手臂/核心/臀/腿各归其位，
-   拖动时绕竖轴旋转，按深度排序绘制并做光影渐变，看起来是立体模型。
-   颜色来自 muscleModelData（当前统计周期的完成组数），周期切换后随 render 更新。 */
+/* —— 精细 3D 人体肌肉模型（纯 Canvas 程序化绘制，无外部资源） ——
+   按解剖三视图的结构建模：身体由躯干/手臂/腿/头颈的截面轮廓管体构成，
+   每块肌肉是贴在体表的一块独立曲面片（胸大肌、腹直肌六块、腹斜肌、
+   三角肌三束、肱二/三头肌、前臂肌群、斜方肌、背阔肌、臀大肌、
+   股四头肌各头、腘绳肌、小腿双头等），肌肉之间留出浅色筋膜分隔，
+   表面带肌纤维纹理与光影渐变。拖动绕竖轴 360° 旋转，按深度排序绘制，
+   正面/侧面/背面结构随转角自然显现。颜色来自 muscleModelData
+   （当前统计周期完成组数）：未训练灰色，练得越多越红。 */
 var muscleAngle=-0.32,muscleTilt=0.05,muscleAnimId=null,muscleIntroDone=false,muscleRO=null,muscleViewName="";
-function muscleParts(){
-  var P=[];
-  function add(g,x,y,z,rx,ry,rz,a,shade){P.push({g:g,c:[x,y,z],r:[rx,ry,rz],a:a||0,shade:shade||1});}
-  function pair(g,x,y,z,rx,ry,rz,a,shade){
-    add(g,x,y,z,rx,ry,rz,a,shade);add(g,-x,y,z,rx,ry,rz,-(a||0),shade);
+var muscleGeom=null;
+/* 截面轮廓表（y 从低到高，平滑插值） */
+var M_TORSO=[[1.64,.20,.135,0],[1.72,.295,.17,-.005],[1.80,.345,.218,-.018],[1.90,.365,.222,-.014],
+  [2.00,.35,.185,0],[2.12,.328,.168,.005],[2.25,.338,.172,.01],[2.40,.378,.188,.012],
+  [2.55,.428,.222,.018],[2.70,.462,.238,.014],[2.84,.485,.232,.006],[2.94,.472,.20,0],
+  [3.03,.36,.175,-.005],[3.10,.22,.145,-.005],[3.16,.145,.125,0]];
+var M_NECK=[[2.94,.115,.105,.005],[3.06,.105,.10,.008],[3.16,.098,.095,.01],[3.24,.09,.088,.012]];
+var M_HEAD=[[3.12,.09,.092,.018],[3.17,.122,.116,.012],[3.25,.148,.146,.006],[3.35,.162,.164,0],
+  [3.45,.16,.162,-.005],[3.54,.14,.146,-.01],[3.61,.104,.11,-.01],[3.66,.045,.052,-.01]];
+/* 四肢轮廓表：[y, 中心| x|, 中心z, 侧向半径, 前后半径] */
+var M_ARM=[[1.79,.668,.032,.058,.056],[1.90,.652,.026,.078,.075],[2.00,.638,.02,.095,.09],
+  [2.12,.622,.014,.112,.105],[2.24,.602,.01,.108,.105],[2.32,.59,.008,.102,.105],
+  [2.42,.572,.006,.115,.12],[2.55,.552,.004,.128,.135],[2.70,.516,.002,.14,.14],
+  [2.84,.486,0,.155,.145],[2.94,.464,0,.145,.135],[3.02,.44,0,.10,.095],[3.06,.43,0,.045,.042]];
+var M_LEG=[[0.14,.226,-.02,.06,.06],[0.24,.223,-.018,.066,.064],[0.38,.221,-.014,.082,.078],
+  [0.52,.22,-.01,.105,.10],[0.66,.218,-.012,.128,.138],[0.78,.216,-.008,.132,.142],
+  [0.90,.214,.006,.118,.12],[0.99,.212,.014,.122,.125],[1.08,.21,.01,.135,.14],
+  [1.25,.205,.006,.155,.16],[1.45,.199,.002,.175,.19],[1.65,.193,0,.19,.205],
+  [1.85,.188,0,.20,.215],[1.98,.184,0,.192,.198],[2.04,.182,0,.15,.16]];
+/* 脚轮廓表：[z（跟→趾）, 中心y, 半宽, 半高] */
+var M_FOOT=[[-0.105,.078,.05,.072],[-0.04,.07,.06,.068],[0.04,.058,.062,.055],
+  [0.13,.045,.06,.042],[0.20,.035,.055,.032],[0.248,.027,.04,.023]];
+function mProf(table,v){
+  if(v<=table[0][0])return table[0].slice(1);
+  var last=table[table.length-1];
+  if(v>=last[0])return last.slice(1);
+  for(var i=0;i<table.length-1;i++){
+    var a=table[i],b=table[i+1];
+    if(v>=a[0]&&v<=b[0]){
+      var t=(v-a[0])/(b[0]-a[0]);t=t*t*(3-2*t);
+      var out=[];
+      for(var j=1;j<a.length;j++)out.push(a[j]+(b[j]-a[j])*t);
+      return out;
+    }
   }
-  /* 头颈与躯干底座（中性灰，让各肌群浮在表面） */
-  add("neutral",0,3.31,0,0.2,0.265,0.21,0,1.12);
-  add("neutral",0,2.99,0,0.105,0.16,0.105,0,0.95);
-  add("base",0,2.52,0,0.415,0.5,0.235,0,1);
-  add("base",0,1.8,0,0.355,0.23,0.21,0,1);
-  /* 胸：左右胸大肌 */
-  pair("胸",0.21,2.73,0.135,0.23,0.145,0.125,-9);
-  pair("胸",0.19,2.62,0.15,0.185,0.11,0.11,-5,0.97);
-  /* 背：斜方肌、背阔肌、下背 */
-  pair("背",0.175,2.88,-0.115,0.2,0.135,0.1,24);
-  pair("背",0.225,2.46,-0.14,0.215,0.37,0.115,-13);
-  add("背",0,2.06,-0.15,0.2,0.19,0.1,0,0.95);
-  /* 肩：三角肌 + 斜方肌前侧 */
-  pair("肩",0.52,2.83,0,0.16,0.195,0.165,-8);
-  pair("肩",0.26,2.97,0.02,0.155,0.055,0.11,24,0.88);
-  /* 手臂：肱二头（前）、肱三头（后）、前臂 */
-  pair("手臂",0.6,2.53,0.07,0.115,0.27,0.11,-11);
-  pair("手臂",0.61,2.51,-0.07,0.12,0.28,0.115,-11,0.94);
-  pair("手臂",0.69,2.07,0,0.095,0.23,0.095,-8,0.98);
-  pair("neutral",0.73,1.74,0,0.065,0.115,0.045,-5,1.02);
-  /* 核心：腹肌六块 + 腹斜肌 */
-  [2.4,2.22,2.04].forEach(function(y,i){pair("核心",0.11,y,0.155,0.105,0.085,0.09,0,1-i*0.03);});
-  pair("核心",0.335,2.2,0.05,0.105,0.25,0.15,11,0.93);
-  /* 臀：臀大肌 */
-  pair("臀",0.18,1.77,-0.145,0.19,0.21,0.13,-6);
-  /* 腿：股四头（前）、腘绳肌（后）、内收肌、小腿、胫骨前肌 */
-  pair("腿",0.215,1.35,0.085,0.175,0.4,0.145,-3);
-  pair("腿",0.215,1.33,-0.085,0.16,0.38,0.125,-3,0.93);
-  pair("腿",0.095,1.36,0,0.1,0.34,0.13,4,0.9);
-  pair("neutral",0.23,0.93,0.03,0.11,0.1,0.11,0,0.95);
-  pair("腿",0.235,0.66,-0.075,0.125,0.24,0.11,-2);
-  pair("腿",0.235,0.56,0.07,0.075,0.28,0.08,-2,0.9);
-  pair("neutral",0.24,0.065,0.11,0.095,0.06,0.21,0,0.92);
-  return P;
+  return last.slice(1);
 }
+/* 体表点：θ=0 正前方，90° 体侧（躯干 +x 侧 / 四肢外侧），180° 背面。
+   返回 [x,y,z, 法线x,法线y,法线z] */
+function mSurf(kind,side,th,y,lift){
+  var s=Math.sin(th),c=Math.cos(th),p;
+  if(kind==="arm"||kind==="leg"){
+    p=mProf(kind==="arm"?M_ARM:M_LEG,y);
+    return [side*p[0]+side*(p[2]+lift)*s,y,p[1]+(p[3]+lift)*c,side*s,0,c];
+  }
+  p=mProf(kind==="head"?M_HEAD:kind==="neck"?M_NECK:M_TORSO,y);
+  return [(p[0]+lift)*s,y,p[2]+(p[1]+lift)*c,s,0,c];
+}
+function mTube(kind,side,y0,y1,step,seg){
+  var rings=[],y,th,i,j;
+  for(y=y0;y<y1-0.001;y+=step)rings.push(y);
+  rings.push(y1);
+  var grid=rings.map(function(yy){
+    var row=[];
+    for(i=0;i<seg;i++){th=i/seg*Math.PI*2;row.push(mSurf(kind,side,th,yy,0));}
+    return row;
+  });
+  var faces=[];
+  function quad(a,b,c,d){
+    var ux=c[0]-a[0],uy=c[1]-a[1],uz=c[2]-a[2];
+    var vx=d[0]-b[0],vy=d[1]-b[1],vz=d[2]-b[2];
+    var nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+    var len=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
+    faces.push({pts:[a,b,c,d],n:[nx/len,ny/len,nz/len]});
+  }
+  for(j=0;j<grid.length-1;j++)for(i=0;i<seg;i++){
+    var i2=(i+1)%seg;
+    quad(grid[j][i],grid[j][i2],grid[j+1][i2],grid[j+1][i]);
+  }
+  /* 两端封口（多被相邻部位遮住，只为轮廓完整） */
+  [[grid[0],-1],[grid[grid.length-1],1]].forEach(function(cap){
+    var row=cap[0],cx=0,cy=0,cz=0;
+    row.forEach(function(p){cx+=p[0]/seg;cy+=p[1]/seg;cz+=p[2]/seg;});
+    var ctr=[cx,cy+cap[1]*0.012,cz,0,cap[1],0];
+    for(i=0;i<seg;i++){var i2=(i+1)%seg;
+      if(cap[1]>0)quad(row[i],row[i2],ctr,ctr);else quad(row[i2],row[i],ctr,ctr);}
+  });
+  return faces;
+}
+function mFoot(side){
+  var seg=22,grid=M_FOOT.map(function(row){
+    var pts=[];
+    for(var i=0;i<seg;i++){
+      var ph=i/seg*Math.PI*2;
+      var yy=row[1]+row[3]*Math.cos(ph);
+      pts.push([side*0.225+row[2]*Math.sin(ph),Math.max(0.008,yy),row[0],
+        Math.sin(ph),Math.cos(ph),0]);
+    }
+    return pts;
+  });
+  var faces=[];
+  for(var j=0;j<grid.length-1;j++)for(var i=0;i<seg;i++){
+    var i2=(i+1)%seg;
+    var a=grid[j][i],b=grid[j][i2],c=grid[j+1][i2],d=grid[j+1][i];
+    var ux=c[0]-a[0],uy=c[1]-a[1],uz=c[2]-a[2],vx=d[0]-b[0],vy=d[1]-b[1],vz=d[2]-b[2];
+    var nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
+    faces.push({pts:[a,b,c,d],n:[nx/len,ny/len,nz/len]});
+  }
+  return faces;
+}
+/* 一块肌肉：pts 为 [θ度, y] 轮廓（贴体表），opts.f 纤维方向 v/h/diag/fan */
+function mPatch(obj,g,pts,opts){
+  opts=opts||{};
+  var lift=opts.lift!=null?opts.lift:0.007;
+  var kind=obj.kind,side=obj.side;
+  var outline=[],i,j;
+  for(i=0;i<pts.length;i++){
+    var a=pts[i],b=pts[(i+1)%pts.length];
+    var steps=Math.max(1,Math.ceil(Math.abs(b[0]-a[0])/9),Math.ceil(Math.abs(b[1]-a[1])/0.09));
+    for(j=0;j<steps;j++)
+      outline.push([a[0]+(b[0]-a[0])*j/steps,a[1]+(b[1]-a[1])*j/steps]);
+  }
+  var thMin=1e9,thMax=-1e9,yMin=1e9,yMax=-1e9,thC=0,yC=0;
+  pts.forEach(function(p){
+    thMin=Math.min(thMin,p[0]);thMax=Math.max(thMax,p[0]);
+    yMin=Math.min(yMin,p[1]);yMax=Math.max(yMax,p[1]);thC+=p[0]/pts.length;yC+=p[1]/pts.length;
+  });
+  function surfP(thDeg,y,l){return mSurf(kind,side,thDeg*Math.PI/180,y,l);}
+  var fibers=[];
+  function fiberLine(paramPts){
+    var line=[];
+    for(var k=0;k<paramPts.length-1;k++){
+      var p=paramPts[k],q=paramPts[k+1];
+      var st=Math.max(1,Math.ceil(Math.abs(q[0]-p[0])/12),Math.ceil(Math.abs(q[1]-p[1])/0.12));
+      for(var m=0;m<st;m++)line.push(surfP(p[0]+(q[0]-p[0])*m/st,p[1]+(q[1]-p[1])*m/st,lift+0.0035));
+    }
+    line.push(surfP(paramPts[paramPts.length-1][0],paramPts[paramPts.length-1][1],lift+0.0035));
+    fibers.push(line);
+  }
+  var n,k2,t;
+  if(opts.f==="v"){
+    n=opts.n||Math.max(2,Math.min(7,Math.round((thMax-thMin)/13)));
+    for(k2=0;k2<n;k2++){t=n===1?0.5:k2/(n-1);
+      fiberLine([[thMin+(thMax-thMin)*(0.14+0.72*t),yMin-0.02],[thMin+(thMax-thMin)*(0.14+0.72*t),yMax+0.02]]);}
+  }else if(opts.f==="h"){
+    n=opts.n||Math.max(2,Math.min(6,Math.round((yMax-yMin)/0.09)));
+    for(k2=0;k2<n;k2++){t=n===1?0.5:k2/(n-1);
+      fiberLine([[thMin-4,yMin+(yMax-yMin)*(0.15+0.7*t)],[thMax+4,yMin+(yMax-yMin)*(0.15+0.7*t)]]);}
+  }else if(opts.f==="diag"){
+    var slope=opts.slope||60;
+    n=opts.n||Math.max(3,Math.min(8,Math.round((thMax-thMin)/14)+2));
+    for(k2=0;k2<n;k2++){t=n===1?0.5:k2/(n-1);
+      var off=(t-0.5)*(thMax-thMin)*0.95;
+      fiberLine([[thC+off+slope*(yMin-0.02-yC),yMin-0.02],[thC+off+slope*(yMax+0.02-yC),yMax+0.02]]);}
+  }else if(opts.f==="fan"&&opts.focal){
+    for(k2=0;k2<pts.length;k2++)fiberLine([opts.focal,pts[k2]]);
+    for(k2=0;k2<pts.length;k2++){
+      var p3=pts[k2],q3=pts[(k2+1)%pts.length];
+      fiberLine([opts.focal,[(p3[0]+q3[0])/2,(p3[1]+q3[1])/2]]);
+    }
+  }
+  var ctr=surfP(thC,yC,lift);
+  obj.patches.push({g:g,shade:opts.shade||1,line:opts.line||0.52,
+    pts:outline.map(function(p){return surfP(p[0],p[1],lift);}),
+    fibers:fibers,c:[ctr[0],ctr[1],ctr[2]],n:[ctr[3],ctr[4],ctr[5]]});
+}
+function buildMuscleGeom(){
+  var torso={kind:"torso",side:1,center:[0,2.45,0],bias:0,base:[206,209,199],
+    meshes:[mTube("torso",1,1.64,3.16,0.055,38),mTube("neck",1,2.94,3.24,0.06,24)],patches:[]};
+  var head={kind:"head",side:1,center:[0,3.38,0],bias:0.05,base:[214,208,196],
+    meshes:[mTube("head",1,3.12,3.66,0.045,36)],patches:[]};
+  var objs=[torso,head];
+  var arms={},legs={};
+  [1,-1].forEach(function(side){
+    var arm={kind:"arm",side:side,center:[side*0.58,2.42,0],bias:0.07,base:[206,209,199],
+      meshes:[mTube("arm",side,1.79,3.06,0.06,28)],patches:[]};
+    var leg={kind:"leg",side:side,center:[side*0.21,1.05,0],bias:-0.03,base:[206,209,199],
+      meshes:[mTube("leg",side,0.14,2.04,0.065,28),mFoot(side)],patches:[]};
+    arms[side]=arm;legs[side]=leg;objs.push(arm,leg);
+  });
+  function pairT(g,pts,opts){ /* 躯干左右镜像 */
+    mPatch(torso,g,pts,opts);
+    mPatch(torso,g,pts.map(function(p){return [-p[0],p[1]];}),opts);
+  }
+  function pairH(g,pts,opts){
+    mPatch(head,g,pts,opts);
+    mPatch(head,g,pts.map(function(p){return [-p[0],p[1]];}),opts);
+  }
+  function limb(which,g,pts,opts){
+    mPatch(which[1],g,pts,opts);mPatch(which[-1],g,pts,opts);
+  }
+  /* —— 躯干正面：胸大肌、前锯肌、腹直肌六块+下腹、腹外斜肌 —— */
+  pairT("胸",[[4,2.66],[6,2.86],[22,2.93],[45,2.94],[62,2.89],[70,2.79],[63,2.68],[45,2.585],[22,2.565],[8,2.59]],
+    {f:"fan",focal:[68,2.80],lift:0.009});
+  for(var si=0;si<3;si++){
+    var yt=2.565-si*0.092;
+    pairT("胸",[[50,yt],[72,yt-0.028],[74,yt-0.098],[54,yt-0.082]],{f:"diag",slope:80,shade:0.94,n:3});
+  }
+  [[2.52,2.385],[2.365,2.23],[2.21,2.075]].forEach(function(row){
+    pairT("核心",[[5,row[0]-0.015],[12,row[0]],[23,row[0]],[27,row[0]-0.03],[27,row[1]+0.03],[22,row[1]],[10,row[1]],[4.5,row[1]+0.025]],
+      {f:"v",n:3,lift:0.009});
+  });
+  pairT("核心",[[5,2.055],[20,2.05],[24,2.0],[18,1.925],[8,1.915],[4.5,1.97]],{f:"v",n:3,lift:0.009});
+  pairT("核心",[[31,2.50],[52,2.46],[66,2.34],[68,2.16],[60,2.0],[44,1.945],[33,2.02],[30,2.28]],
+    {f:"diag",slope:75,shade:0.96});
+  pairT("核心",[[15,2.01],[38,2.0],[50,1.93],[42,1.845],[24,1.85],[14,1.93]],{f:"diag",slope:-35,shade:0.97,n:3});
+  /* —— 躯干背面：斜方肌、冈下肌、大圆肌、背阔肌、竖脊肌 —— */
+  pairT("背",[[176,3.13],[150,3.06],[122,2.97],[104,2.92],[118,2.84],[142,2.70],[164,2.55],[177,2.44]],
+    {f:"fan",focal:[178,2.82],lift:0.009});
+  pairT("背",[[30,3.10],[62,3.04],[92,2.96],[96,2.90],[60,2.94],[34,3.0]],{f:"diag",slope:-55,shade:0.97,n:4});
+  pairT("背",[[128,2.82],[152,2.76],[168,2.66],[166,2.54],[146,2.52],[130,2.62]],{f:"diag",slope:-60,shade:0.96});
+  pairT("背",[[112,2.70],[130,2.60],[128,2.50],[110,2.56]],{f:"diag",slope:-50,shade:0.92,n:3});
+  pairT("背",[[88,2.52],[104,2.62],[128,2.56],[152,2.44],[170,2.24],[176,2.06],[160,1.99],[132,2.02],[112,2.16],[96,2.30],[90,2.42]],
+    {f:"fan",focal:[98,2.56],lift:0.0085});
+  pairT("背",[[166,2.38],[176,2.36],[177,2.02],[168,1.98],[163,2.18]],{f:"v",n:2,shade:0.94});
+  /* —— 臀部：臀大肌、臀中肌、阔筋膜张肌 —— */
+  pairT("臀",[[177,2.03],[160,2.06],[132,2.03],[112,1.94],[108,1.82],[122,1.735],[150,1.71],[172,1.76],[178,1.88]],
+    {f:"diag",slope:110,lift:0.0095});
+  pairT("臀",[[84,2.07],[104,2.05],[112,1.96],[104,1.87],[88,1.89],[80,1.98]],{f:"diag",slope:70,shade:0.95});
+  pairT("腿",[[58,2.0],[78,1.98],[82,1.86],[70,1.76],[58,1.84]],{f:"v",n:3,shade:0.95});
+  /* —— 颈侧胸锁乳突肌（中性）与头部颞肌、咬肌（中性） —— */
+  var scm={kind:"neck",side:1,patches:torso.patches};
+  [[1],[-1]].forEach(function(sg){
+    mPatch(scm,"neutral",[[sg[0]*58,3.17],[sg[0]*68,3.10],[sg[0]*42,2.99],[sg[0]*16,2.955],[sg[0]*9,2.99],[sg[0]*34,3.07],[sg[0]*50,3.15]],
+      {f:"diag",slope:sg[0]*240,shade:0.94,n:3,lift:0.006,line:0.3});
+  });
+  pairH("neutral",[[38,3.31],[62,3.29],[70,3.21],[58,3.145],[42,3.16],[34,3.23]],{f:"diag",slope:70,shade:0.96,n:3,line:0.3});
+  /* —— 手臂：三角肌三束、肱二头肌、肱肌、肱三头肌、前臂肌群 —— */
+  limb(arms,"肩",[[-68,2.96],[-30,3.0],[18,2.98],[26,2.86],[12,2.72],[-18,2.70],[-52,2.76],[-68,2.86]],
+    {f:"v",lift:0.009});
+  limb(arms,"肩",[[22,2.98],[70,2.99],[118,2.96],[126,2.84],[104,2.68],[84,2.615],[62,2.68],[34,2.80]],
+    {f:"fan",focal:[84,2.60],lift:0.0095});
+  limb(arms,"肩",[[122,2.96],[168,2.98],[214,2.94],[222,2.84],[196,2.72],[158,2.70],[132,2.82]],
+    {f:"v",lift:0.009});
+  limb(arms,"手臂",[[4,2.72],[30,2.74],[50,2.66],[52,2.48],[38,2.36],[16,2.345],[5,2.44]],{f:"v",n:3});
+  limb(arms,"手臂",[[-2,2.72],[-28,2.73],[-47,2.65],[-48,2.47],[-34,2.365],[-14,2.35],[-3,2.44]],{f:"v",n:3,shade:0.97});
+  limb(arms,"手臂",[[56,2.62],[80,2.58],[84,2.42],[70,2.33],[56,2.40]],{f:"v",n:2,shade:0.93});
+  limb(arms,"手臂",[[104,2.70],[142,2.72],[176,2.68],[178,2.48],[160,2.36],[126,2.35],[108,2.50]],
+    {f:"v",shade:0.96});
+  limb(arms,"手臂",[[182,2.72],[216,2.70],[240,2.60],[238,2.44],[216,2.35],[192,2.36],[183,2.50]],
+    {f:"v",shade:0.92});
+  limb(arms,"手臂",[[140,2.38],[190,2.38],[196,2.30],[150,2.295]],{f:"v",n:3,shade:0.9});
+  limb(arms,"手臂",[[38,2.30],[78,2.28],[92,2.14],[78,1.98],[52,1.94],[38,2.08]],{f:"diag",slope:45});
+  limb(arms,"手臂",[[-72,2.28],[-30,2.30],[16,2.28],[30,2.16],[18,1.98],[-8,1.90],[-44,1.92],[-68,2.06]],
+    {f:"diag",slope:30,shade:0.95});
+  limb(arms,"手臂",[[96,2.28],[150,2.26],[196,2.20],[200,2.04],[168,1.93],[120,1.94],[98,2.08]],
+    {f:"diag",slope:-30,shade:0.93});
+  limb(arms,"手臂",[[205,2.22],[245,2.16],[248,2.0],[222,1.92],[206,2.04]],{f:"v",n:2,shade:0.9});
+  /* —— 腿：股四头肌、缝匠肌、内收肌、腘绳肌、髌骨、小腿 —— */
+  limb(legs,"腿",[[-20,1.90],[0,1.93],[20,1.90],[24,1.66],[18,1.34],[8,1.13],[-6,1.12],[-17,1.34],[-23,1.66]],
+    {f:"v",lift:0.009});
+  limb(legs,"腿",[[27,1.88],[58,1.86],[76,1.70],[78,1.42],[64,1.16],[44,1.06],[30,1.20],[26,1.55]],
+    {f:"diag",slope:35,shade:0.97});
+  limb(legs,"腿",[[-26,1.52],[-48,1.44],[-58,1.24],[-50,1.05],[-30,1.0],[-22,1.14],[-21,1.36]],
+    {f:"diag",slope:60,shade:0.96});
+  limb(legs,"腿",[[58,1.95],[72,1.89],[38,1.58],[2,1.26],[-30,1.05],[-44,1.12],[-12,1.34],[24,1.66],[48,1.90]],
+    {f:"diag",slope:95,n:3,lift:0.014,shade:1.02});
+  limb(legs,"腿",[[232,1.86],[262,1.88],[282,1.70],[280,1.38],[262,1.14],[240,1.12],[230,1.40]],
+    {f:"v",shade:0.9});
+  limb(legs,"腿",[[104,1.80],[140,1.82],[170,1.72],[172,1.40],[156,1.12],[124,1.06],[106,1.30]],
+    {f:"v",shade:0.95});
+  limb(legs,"腿",[[186,1.80],[218,1.78],[240,1.64],[236,1.32],[214,1.08],[192,1.08],[184,1.38]],
+    {f:"v",shade:0.92});
+  limb(legs,"neutral",[[-16,1.03],[14,1.03],[17,0.94],[6,0.885],[-10,0.89],[-17,0.95]],{shade:1.03,lift:0.008,line:0.34});
+  limb(legs,"腿",[[116,0.92],[148,0.94],[172,0.86],[170,0.64],[150,0.50],[126,0.54],[114,0.72]],
+    {f:"fan",focal:[150,0.47],shade:0.97,lift:0.009});
+  limb(legs,"腿",[[188,0.94],[220,0.92],[240,0.80],[234,0.58],[212,0.47],[192,0.55],[186,0.74]],
+    {f:"fan",focal:[212,0.45],lift:0.009});
+  limb(legs,"腿",[[92,0.66],[120,0.60],[128,0.40],[112,0.24],[92,0.30],[86,0.50]],{f:"v",n:2,shade:0.9});
+  limb(legs,"腿",[[234,0.60],[262,0.64],[270,0.46],[256,0.26],[238,0.30],[230,0.46]],{f:"v",n:2,shade:0.9});
+  limb(legs,"腿",[[10,0.90],[42,0.88],[54,0.70],[44,0.42],[26,0.24],[12,0.34],[6,0.62]],
+    {f:"v",n:3,shade:0.94});
+  limb(legs,"腿",[[62,0.84],[86,0.80],[90,0.55],[76,0.32],[62,0.42],[58,0.66]],{f:"v",n:2,shade:0.9});
+  limb(legs,"neutral",[[170,0.50],[190,0.50],[192,0.16],[172,0.15]],{shade:0.97,lift:0.006,line:0.3});
+  return objs;
+}
+/* 手掌轮廓（u=向外为正，含拇指与四指分隔） */
+var M_HAND=[[-0.042,1.83],[-0.052,1.74],[-0.075,1.67],[-0.086,1.585],[-0.074,1.50],[-0.052,1.53],
+  [-0.048,1.585],[-0.046,1.50],[-0.034,1.485],[-0.024,1.50],[-0.022,1.555],[-0.018,1.48],
+  [-0.004,1.465],[0.006,1.48],[0.008,1.555],[0.014,1.49],[0.026,1.48],[0.034,1.495],
+  [0.036,1.555],[0.042,1.51],[0.054,1.51],[0.058,1.60],[0.055,1.74],[0.045,1.83]];
 function shadeRGB(c,f){
   if(f>=1)return c.map(function(v){return Math.round(v+(255-v)*Math.min(0.85,(f-1)*1.6));});
   return c.map(function(v){return Math.max(0,Math.round(v*f));});
@@ -1831,57 +2065,224 @@ function shadeRGB(c,f){
 function drawMuscle(cv){
   var ctx=cv.getContext("2d");if(!ctx)return;
   var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+  if(!muscleGeom)muscleGeom=buildMuscleGeom();
   ctx.clearRect(0,0,w,h);
-  var scale=Math.min(h/3.92,w/1.85),cx=w/2,baseY=h-16,xStretch=1.16;
+  var scale=Math.min(h/3.98,w/1.66),cx=w/2,baseY=h-14;
   var cosY=Math.cos(muscleAngle),sinY=Math.sin(muscleAngle);
   var cosX=Math.cos(muscleTilt),sinX=Math.sin(muscleTilt);
-  function rot(v){
-    var x=v[0]*cosY+v[2]*sinY,z=-v[0]*sinY+v[2]*cosY,y=v[1];
-    return [x,y*cosX-z*sinX,y*sinX+z*cosX];
+  var L=[-0.42,0.62,0.66]; /* 视空间光源方向（左上前方） */
+  function rot(x,y,z){
+    var dy=y-1.83;
+    var vx=x*cosY+z*sinY,vz=-x*sinY+z*cosY;
+    return [vx,dy*cosX-vz*sinX,dy*sinX+vz*cosX];
   }
-  /* 地面光圈与影子 */
+  function rotN(n){
+    var vx=n[0]*cosY+n[2]*sinY,vz=-n[0]*sinY+n[2]*cosY;
+    return [vx,n[1]*cosX-vz*sinX,n[1]*sinX+vz*cosX];
+  }
+  function proj(p){
+    var v=rot(p[0],p[1],p[2]),persp=1+v[2]*0.045;
+    return [cx+v[0]*scale*persp,baseY-(v[1]+1.83)*scale*persp,v[2]];
+  }
+  /* 背后光晕与地面光圈 */
+  var glow=ctx.createRadialGradient(cx,h*0.42,10,cx,h*0.42,scale*1.55);
+  glow.addColorStop(0,"rgba(200,240,75,0.13)");glow.addColorStop(1,"rgba(200,240,75,0)");
+  ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
   ctx.save();
-  ctx.beginPath();ctx.ellipse(cx,baseY-2,scale*0.62,scale*0.13,0,0,Math.PI*2);
-  ctx.fillStyle="rgba(0,0,0,0.38)";ctx.fill();
-  ctx.beginPath();ctx.ellipse(cx,baseY-2,scale*0.78,scale*0.17,0,0,Math.PI*2);
-  ctx.strokeStyle="rgba(200,240,75,0.4)";ctx.lineWidth=1.6;ctx.stroke();
-  ctx.beginPath();ctx.ellipse(cx,baseY-2,scale*0.98,scale*0.22,0,0,Math.PI*2);
+  ctx.beginPath();ctx.ellipse(cx,baseY-2,scale*0.60,scale*0.125,0,0,Math.PI*2);
+  ctx.fillStyle="rgba(0,0,0,0.40)";ctx.fill();
+  ctx.beginPath();ctx.ellipse(cx,baseY-2,scale*0.76,scale*0.165,0,0,Math.PI*2);
+  ctx.strokeStyle="rgba(200,240,75,0.42)";ctx.lineWidth=1.6;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(cx,baseY-2,scale*0.97,scale*0.215,0,0,Math.PI*2);
   ctx.strokeStyle="rgba(200,240,75,0.16)";ctx.stroke();
   ctx.restore();
-  var parts=muscleParts().map(function(p){
-    var dy=p.c[1]-1.8;
-    var c=rot([p.c[0],dy,p.c[2]]);
-    var a=p.a*Math.PI/180;
-    var axes=[rot([Math.cos(a),-Math.sin(a),0]),rot([Math.sin(a),Math.cos(a),0]),rot([0,0,1])];
-    return {p:p,c:c,axes:axes};
-  }).sort(function(m,n){return m.c[2]-n.c[2];});
-  parts.forEach(function(it){
-    var p=it.p,persp=1+it.c[2]*0.05;
-    var sx=cx+it.c[0]*scale*xStretch*persp;
-    var sy=baseY-(it.c[1]+1.8)*scale*persp;
-    /* 椭球投影：三条半轴投影向量的协方差 → 屏幕椭圆 */
-    var A=0,B=0,C=0;
-    for(var i=0;i<3;i++){
-      var px=it.axes[i][0]*p.r[i]*scale*xStretch*persp;
-      var py=it.axes[i][1]*p.r[i]*scale*persp;
-      A+=px*px;B+=px*py;C+=py*py;
+  var objs=muscleGeom.map(function(o){
+    return {o:o,depth:rot(o.center[0],o.center[1],o.center[2])[2]+o.bias};
+  }).sort(function(a,b){return a.depth-b.depth;});
+  objs.forEach(function(item){
+    var o=item.o;
+    /* 底座管体（筋膜色）：按光照分档批量填充 */
+    var buckets={};
+    o.meshes.forEach(function(faces){
+      faces.forEach(function(f){
+        var n=rotN(f.n);
+        if(n[2]<=0.015)return;
+        var diff=Math.max(0,n[0]*L[0]+n[1]*L[1]+n[2]*L[2]);
+        var lvl=Math.round((0.52+0.66*diff)*14);
+        var path=buckets[lvl]||(buckets[lvl]=new Path2D());
+        f.pts.forEach(function(p,i){
+          var s=proj(p);
+          if(i===0)path.moveTo(s[0],s[1]);else path.lineTo(s[0],s[1]);
+        });
+        path.closePath();
+      });
+    });
+    Object.keys(buckets).forEach(function(lvl){
+      ctx.fillStyle=rgbCss(shadeRGB(o.base,lvl/14));
+      ctx.fill(buckets[lvl]);
+    });
+    /* 肌肉块：只画朝向观者的一面，按深度从远到近 */
+    var patches=o.patches.map(function(p){
+      var n=rotN(p.n);
+      return {p:p,n:n,depth:rot(p.c[0],p.c[1],p.c[2])[2]};
+    }).filter(function(it){return it.n[2]>-0.48;})
+      .sort(function(a,b){return a.depth-b.depth;});
+    patches.forEach(function(it){
+      var p=it.p;
+      var scr=p.pts.map(proj);
+      var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+      scr.forEach(function(s){
+        minX=Math.min(minX,s[0]);maxX=Math.max(maxX,s[0]);
+        minY=Math.min(minY,s[1]);maxY=Math.max(maxY,s[1]);
+      });
+      var base=p.g==="neutral"?[198,200,192]
+        :muscleRGB(muscleModelData.sets[p.g]||0,muscleModelData.max);
+      var diff=Math.max(0,it.n[0]*L[0]+it.n[1]*L[1]+it.n[2]*L[2]);
+      var col=shadeRGB(base,(0.64+0.52*diff)*p.shade);
+      var path=new Path2D();
+      scr.forEach(function(s,i){if(i===0)path.moveTo(s[0],s[1]);else path.lineTo(s[0],s[1]);});
+      path.closePath();
+      var grad=ctx.createLinearGradient(minX,minY,maxX,maxY);
+      grad.addColorStop(0,rgbCss(shadeRGB(col,1.24)));
+      grad.addColorStop(0.38,rgbCss(shadeRGB(col,1.03)));
+      grad.addColorStop(0.72,rgbCss(shadeRGB(col,0.89)));
+      grad.addColorStop(1,rgbCss(shadeRGB(col,0.66)));
+      ctx.fillStyle=grad;ctx.fill(path);
+      ctx.save();ctx.clip(path);
+      if(p.fibers.length){
+        ctx.strokeStyle="rgba(46,20,14,0.20)";ctx.lineWidth=1;
+        p.fibers.forEach(function(line){
+          ctx.beginPath();
+          line.forEach(function(pt,i){
+            var s=proj(pt);
+            if(i===0)ctx.moveTo(s[0],s[1]);else ctx.lineTo(s[0],s[1]);
+          });
+          ctx.stroke();
+        });
+        ctx.strokeStyle="rgba(255,255,255,0.10)";
+        p.fibers.forEach(function(line){
+          ctx.beginPath();
+          line.forEach(function(pt,i){
+            var s=proj(pt);
+            if(i===0)ctx.moveTo(s[0]+1,s[1]-1);else ctx.lineTo(s[0]+1,s[1]-1);
+          });
+          ctx.stroke();
+        });
+      }
+      var hi=ctx.createRadialGradient(minX+(maxX-minX)*0.32,minY+(maxY-minY)*0.22,2,
+        minX+(maxX-minX)*0.32,minY+(maxY-minY)*0.22,Math.max(maxX-minX,maxY-minY)*0.85);
+      hi.addColorStop(0,"rgba(255,255,255,"+(0.05+0.13*Math.max(0,it.n[2]))+")");
+      hi.addColorStop(1,"rgba(255,255,255,0)");
+      ctx.fillStyle=hi;ctx.fillRect(minX,minY,maxX-minX,maxY-minY);
+      ctx.restore();
+      ctx.strokeStyle="rgba(35,18,12,"+p.line+")";ctx.lineWidth=1.1;ctx.stroke(path);
+    });
+    /* 手掌 */
+    if(o.kind==="arm"){
+      var sg=o.side;
+      var handPts=M_HAND.map(function(p){return proj([sg*(0.666+p[0]),p[1],0.038]);});
+      var hp=new Path2D();
+      handPts.forEach(function(s,i){if(i===0)hp.moveTo(s[0],s[1]);else hp.lineTo(s[0],s[1]);});
+      hp.closePath();
+      var hMinY=Math.min.apply(null,handPts.map(function(s){return s[1];}));
+      var hMaxY=Math.max.apply(null,handPts.map(function(s){return s[1];}));
+      var hg=ctx.createLinearGradient(0,hMinY,0,hMaxY);
+      hg.addColorStop(0,rgbCss(shadeRGB(o.base,1.08)));
+      hg.addColorStop(1,rgbCss(shadeRGB(o.base,0.72)));
+      ctx.fillStyle=hg;ctx.fill(hp);
+      ctx.strokeStyle="rgba(35,18,12,0.5)";ctx.lineWidth=1.1;ctx.stroke(hp);
+      ctx.strokeStyle="rgba(46,20,14,0.28)";ctx.lineWidth=1;
+      [[-0.04,1.64],[0.045,1.635]].reduce(function(prev,pt){
+        var s=proj([sg*(0.666+pt[0]),pt[1],0.045]);
+        if(prev){ctx.beginPath();ctx.moveTo(prev[0],prev[1]);ctx.lineTo(s[0],s[1]);ctx.stroke();}
+        return s;
+      },null);
     }
-    var mid=(A+C)/2,dif=Math.sqrt(Math.max(0,Math.pow((A-C)/2,2)+B*B));
-    var r1=Math.sqrt(Math.max(1,mid+dif)),r2=Math.sqrt(Math.max(1,mid-dif));
-    var theta=0.5*Math.atan2(-2*B,A-C);
-    var base;
-    if(p.g==="neutral")base=[158,166,160];
-    else if(p.g==="base")base=[104,115,109];
-    else base=muscleRGB(muscleModelData.sets[p.g]||0,muscleModelData.max);
-    base=shadeRGB(base,p.shade);
-    var grad=ctx.createRadialGradient(sx-r1*0.38,sy-r2*0.55,Math.max(2,r2*0.15),
-      sx,sy,Math.max(r1,r2)*1.45);
-    grad.addColorStop(0,rgbCss(shadeRGB(base,1.32)));
-    grad.addColorStop(0.45,rgbCss(base));
-    grad.addColorStop(1,rgbCss(shadeRGB(base,0.52)));
-    ctx.beginPath();ctx.ellipse(sx,sy,r1,r2,theta,0,Math.PI*2);
-    ctx.fillStyle=grad;ctx.fill();
-    ctx.strokeStyle="rgba(4,12,7,0.22)";ctx.lineWidth=1;ctx.stroke();
+    /* 脚趾分隔线（朝前时） */
+    if(o.kind==="leg"&&cosY>-0.25){
+      ctx.save();
+      ctx.globalAlpha=Math.min(1,(cosY+0.25)/0.8)*0.4;
+      ctx.strokeStyle="rgba(46,20,14,0.8)";ctx.lineWidth=1;
+      [-0.032,-0.011,0.011,0.032].forEach(function(dx){
+        var a=proj([o.side*0.225+dx,0.072,0.155]),b=proj([o.side*0.225+dx,0.045,0.242]);
+        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+      });
+      ctx.restore();
+    }
+    /* 躯干中线：胸骨/腹白线（正面）、脊柱线（背面） */
+    if(o.kind==="torso"){
+      ctx.save();ctx.lineWidth=1.2;
+      if(cosY>0.3){
+        ctx.globalAlpha=(cosY-0.3)/0.7*0.30;ctx.strokeStyle="rgba(46,20,14,0.9)";
+        [[2.95,2.56],[2.52,1.93]].forEach(function(seg){
+          ctx.beginPath();
+          for(var yy=seg[0];yy>=seg[1];yy-=0.06){
+            var s=proj(mSurf("torso",1,0,yy,0.012));
+            if(yy===seg[0])ctx.moveTo(s[0],s[1]);else ctx.lineTo(s[0],s[1]);
+          }
+          ctx.stroke();
+        });
+      }
+      if(cosY<-0.3){
+        ctx.globalAlpha=(-cosY-0.3)/0.7*0.32;ctx.strokeStyle="rgba(46,20,14,0.9)";
+        ctx.beginPath();
+        for(var y2=3.12;y2>=2.0;y2-=0.06){
+          var s2=proj(mSurf("torso",1,Math.PI,y2,0.012));
+          if(y2===3.12)ctx.moveTo(s2[0],s2[1]);else ctx.lineTo(s2[0],s2[1]);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    /* 头部五官：眉眼、鼻、口、耳，随转角淡入淡出 */
+    if(o.kind==="head"){
+      var front=Math.max(0,cosY);
+      [1,-1].forEach(function(sg){
+        var earN=rotN([sg,0,0]);
+        if(earN[2]>-0.3){
+          var ep=proj([sg*0.16,3.355,-0.005]);
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(ep[0],ep[1],scale*0.024*(0.35+0.65*Math.abs(sinY)),scale*0.04,0,0,Math.PI*2);
+          ctx.fillStyle=rgbCss(shadeRGB(o.base,0.88+0.25*Math.max(0,earN[2])));ctx.fill();
+          ctx.strokeStyle="rgba(46,20,14,0.35)";ctx.lineWidth=1;ctx.stroke();
+          ctx.restore();
+        }
+      });
+      if(cosY>-0.35){
+        ctx.save();
+        ctx.globalAlpha=Math.min(1,(cosY+0.35)/0.5);
+        var nose=[[-0.016,3.405,0.156],[0.016,3.405,0.156],[0.021,3.342,0.218],
+          [0.028,3.308,0.172],[-0.028,3.308,0.172],[-0.021,3.342,0.218]];
+        ctx.beginPath();
+        nose.forEach(function(p,i){var s=proj(p);if(i===0)ctx.moveTo(s[0],s[1]);else ctx.lineTo(s[0],s[1]);});
+        ctx.closePath();
+        ctx.fillStyle=rgbCss(shadeRGB(o.base,0.95));ctx.fill();
+        ctx.strokeStyle="rgba(46,20,14,0.55)";ctx.lineWidth=1;ctx.stroke();
+        ctx.restore();
+      }
+      if(front>0.18){
+        ctx.save();
+        ctx.globalAlpha=Math.min(1,(front-0.18)/0.55);
+        [1,-1].forEach(function(sg){
+          var browA=proj([sg*0.018,3.408,0.154]),browB=proj([sg*0.088,3.398,0.132]);
+          ctx.strokeStyle="rgba(40,26,18,0.62)";ctx.lineWidth=Math.max(1.4,scale*0.011);
+          ctx.lineCap="round";
+          ctx.beginPath();ctx.moveTo(browA[0],browA[1]);ctx.lineTo(browB[0],browB[1]);ctx.stroke();
+          var eye=proj([sg*0.056,3.372,0.147]);
+          ctx.beginPath();
+          ctx.ellipse(eye[0],eye[1],scale*0.019,scale*0.0095,0,0,Math.PI*2);
+          ctx.fillStyle="rgba(38,24,16,0.78)";ctx.fill();
+          var cheekA=proj([sg*0.03,3.30,0.15]),cheekB=proj([sg*0.095,3.315,0.115]);
+          ctx.strokeStyle="rgba(46,20,14,0.20)";ctx.lineWidth=1;
+          ctx.beginPath();ctx.moveTo(cheekA[0],cheekA[1]);ctx.lineTo(cheekB[0],cheekB[1]);ctx.stroke();
+        });
+        var mA=proj([-0.036,3.228,0.134]),mB=proj([0.036,3.228,0.134]);
+        ctx.strokeStyle="rgba(90,40,32,0.55)";ctx.lineWidth=Math.max(1.2,scale*0.009);ctx.lineCap="round";
+        ctx.beginPath();ctx.moveTo(mA[0],mA[1]);ctx.lineTo(mB[0],mB[1]);ctx.stroke();
+        ctx.restore();
+      }
+    }
   });
   /* 视角标签 + 按钮高亮（仅变化时更新 DOM） */
   var deg=((muscleAngle*180/Math.PI)%360+360)%360;
