@@ -415,7 +415,7 @@ main{padding-top:14px}
 .ex-load span{color:var(--sub);font-size:13.5px}
 .ex-load .ex-load-vol{color:var(--accent);font-weight:700;font-size:13px}
 @media(max-width:400px){.ex-load{padding-left:0}.ex-load input{width:96px}}
-/* —— 进入动画：每次打开/从后台切回都播放，点任意处跳过 —— */
+/* —— 进入动画：只在重新进入网址/刷新页面时播放，退出到后台再回来不重播，点任意处跳过 —— */
 #splash.sp-reset,#splash.sp-reset *,#splash.sp-reset *::before,#splash.sp-reset *::after{animation:none!important}
 #splash{position:fixed;inset:0;z-index:200;overflow:hidden;cursor:pointer;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -555,6 +555,29 @@ body.auth-locked #authGate{display:block}
 .btn-delete:hover{border-color:transparent}
 .btn-delete:disabled{opacity:.6;cursor:wait;transform:none}
 
+/* —— 新人定制每日计划向导 —— */
+.wiz-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0 4px}
+.wiz-day{padding:8px 2px;border-radius:14px;background:var(--chip);border:1.5px solid transparent;
+  font-size:13px;line-height:1.35;min-height:58px;min-width:0}
+.wiz-day b{display:block;font-size:14.5px}
+.wiz-day span{display:block;font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wiz-day.done{border-color:#9ccb3b}
+.wiz-day.on{background:var(--ink);color:var(--bg)}
+.wiz-day.on span{color:inherit;opacity:.72}
+.wiz-muscles .chip{min-height:44px;padding:9px 17px;font-size:15px}
+.wiz-muscles .chip.on{background:var(--volt);color:var(--volt-ink);font-weight:850}
+.wiz-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.wiz-sel{background:var(--accent-soft);border:1px solid rgba(140,190,60,.45);border-radius:15px;
+  padding:10px 13px;font-size:13.5px;line-height:1.6;margin:12px 0 4px}
+.wiz-foot{position:sticky;bottom:calc(-22px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--bg);border-top:1px solid var(--line);z-index:2;
+  margin:16px -17px calc(-22px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  padding:11px 17px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.wiz-foot .wiz-sum{font-size:13.5px;color:var(--sub);margin-bottom:9px}
+.wiz-foot .wiz-sum b{color:var(--ink)}
+.wiz-foot .row .btn{flex:1.4}
+@media(max-width:420px){.wiz-day b{font-size:13.5px}.wiz-day span{font-size:10.5px}}
+
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -623,7 +646,6 @@ body.auth-locked #authGate{display:block}
   }
   function playSplash(){
     var now=Date.now();
-    /* 正在播放、或与上次触发间隔太近（pageshow 与 visibilitychange 常同时来）就不叠加 */
     if(playing||now-lastStart<900)return;
     lastStart=now;
     playing=true;
@@ -648,7 +670,7 @@ body.auth-locked #authGate{display:block}
       splash.classList.remove("leaving");
     },420);
   }
-  /* 切到后台时先收起动画，回来时才能干净地从头播放 */
+  /* 切到后台时收起动画；回来时不重播，直接是页面内容 */
   function parkSplash(){
     clearTimeout(dismissTimer);
     clearTimeout(hideTimer);
@@ -661,13 +683,12 @@ body.auth-locked #authGate{display:block}
   document.addEventListener("keydown",function(e){
     if(playing){e.preventDefault();dismiss();}
   });
-  /* 每次打开都播放：初次加载/刷新走下面 playSplash()；
-     从后台切回前台、从缓存（bfcache）恢复时重新播放。页面内切标签不触发。 */
+  /* 只在页面加载时播放一次（重新进入网址/刷新）。
+     退出到后台再回来、从缓存（bfcache）恢复都不重播：
+     切到后台只把动画收起，回到前台直接看到页面。 */
   document.addEventListener("visibilitychange",function(){
-    if(document.visibilityState==="visible")playSplash();
-    else parkSplash();
+    if(document.visibilityState!=="visible")parkSplash();
   });
-  window.addEventListener("pageshow",playSplash);
   window.addEventListener("pagehide",parkSplash);
   playSplash();
 })();
@@ -707,7 +728,7 @@ body.auth-locked #authGate{display:block}
         <button class="btn btn-big auth-submit" id="authSubmitBtn" type="submit">登录</button>
       </form>
     </div>
-    <p class="auth-note">第一次来点「注册新账号」，填昵称、邮箱和密码就能进，不用去邮箱点确认。<br>换手机时登录同一账号，计划、打卡和饮食记录都在。</p>
+    <p class="auth-note">第一次来点「注册新账号」，填昵称、邮箱和密码就能进，不用去邮箱点确认。注册后先定制你的一周计划，每天练什么自己选。<br>换手机时登录同一账号，计划、打卡和饮食记录都在。</p>
   </div>
 </div>
 <main id="app"></main>
@@ -748,7 +769,7 @@ function defaultPlan(){
 }
 function defaultState(){
   return {plan:defaultPlan(),checks:{},loads:{},workouts:[],entries:[],weights:[],
-    settings:{weightKg:"",proteinPerKg:1.8,proteinTarget:"",kcalTarget:"",kcalMode:"auto",kcalGoal:"maintain"},noticeSeen:false};
+    settings:{weightKg:"",proteinPerKg:1.8,proteinTarget:"",kcalTarget:"",kcalMode:"auto",kcalGoal:"maintain"},noticeSeen:false,planSetupDone:false};
 }
 var state;
 /* 旧记录兼容：只补缺失字段，不改已有数据结构（checks 仍是 {日期:[动作序号]}） */
@@ -803,6 +824,7 @@ function normalizeState(){
     state.settings.kcalTarget="";
   }
   state.noticeSeen=!!state.noticeSeen;
+  state.planSetupDone=!!state.planSetupDone;
   if(state.weights.length)state.settings.weightKg=state.weights[state.weights.length-1].kg;
 }
 try{
@@ -3066,12 +3088,14 @@ function resetData(btn){
   }
 }
 
-function openModal(html){
+function openModal(html,locked){
   document.getElementById("modal").innerHTML=
-    '<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="sheet" role="dialog">'+html+"</div></div>";
+    '<div class="overlay"'+(locked?"":' onclick="if(event.target===this)closeModal()"')
+    +'><div class="sheet" role="dialog">'+html+"</div></div>";
   document.body.style.overflow="hidden";
 }
 function closeModal(){
+  if(wizOpen)return; /* 新人定制向导只能保存或选默认计划后关闭 */
   document.getElementById("modal").innerHTML="";
   document.body.style.overflow="";
   editDraft=null;
@@ -3235,6 +3259,244 @@ function confirmPick(){
 }
 
 /* ============================================================
+   新人定制每日计划向导
+   只在新账号首次进入时弹（云端和本机都没有这个账号的计划数据，
+   判断在 pullCloud）。周一到周日每天自由选部位（可多选）和动作
+   （动作库勾选、可搜索），保存为自己的计划并同步云端；
+   也可以点「使用默认计划」跳过。老用户已有计划不弹。
+   ============================================================ */
+var WIZ_MUSCLES=["胸","背","肩","二头","三头","腿","腹","臀","有氧"];
+var wiz=null, wizOpen=false, wizSaveArmed=false;
+function wizCatOf(name){
+  for(var i=0;i<LIB.length;i++)
+    for(var j=0;j<LIB[i].exercises.length;j++)
+      if(LIB[i].exercises[j].name===name)return LIB[i].label;
+  return "";
+}
+function wizSortedMuscles(d){
+  var order=WIZ_MUSCLES.concat(["前臂/小腿"]);
+  return d.muscles.slice().sort(function(a,b){return order.indexOf(a)-order.indexOf(b);});
+}
+function wizDaySummary(d){
+  if(d.rest)return "休息";
+  if(!d.muscles.length&&!d.ex.length)return "未选";
+  return wizSortedMuscles(d).join("+")||d.ex.length+"个动作";
+}
+function openPlanWizard(){
+  wiz={day:0,query:"",days:WEEK.map(function(){return {muscles:[],rest:false,ex:[]};})};
+  wizOpen=true;wizSaveArmed=false;
+  renderWizard();
+}
+function wizDaysHtml(){
+  var wi=weekdayIdx(todayKey());
+  return wiz.days.map(function(d,i){
+    var done=d.rest||d.ex.length>0;
+    return '<button type="button" class="wiz-day'+(i===wiz.day?" on":"")+(done?" done":"")
+      +'" aria-pressed="'+(i===wiz.day)+'" onclick="wizGoDay('+i+')"><b>周'+WEEK[i]
+      +(i===wi?"·今":"")+"</b><span>"+esc(wizDaySummary(d))+"</span></button>";
+  }).join("");
+}
+function wizMusclesHtml(){
+  var d=wiz.days[wiz.day];
+  return WIZ_MUSCLES.map(function(m){
+    var on=d.muscles.indexOf(m)>=0;
+    return '<button type="button" class="chip'+(on?" on":"")+'" aria-pressed="'+on
+      +'" onclick="wizToggleMuscle(\''+m+'\')">'+m+"</button>";
+  }).join("")
+  +'<button type="button" class="chip'+(d.rest?" on":"")+'" aria-pressed="'+d.rest
+  +'" onclick="wizToggleRest()">休息</button>';
+}
+function wizItemHtml(cat,e){
+  var d=wiz.days[wiz.day],sel=d.ex.indexOf(e.name)>=0,g=GUIDES[e.name];
+  return '<button type="button" class="lib-item'+(sel?" sel":"")+'" aria-pressed="'+sel
+    +'" onclick="wizToggleEx(\''+esc(e.name)+'\')">'
+    +'<span class="box">✓</span><span class="grow"><b>'+esc(e.name)+'</b>'
+    +'<div class="ex-meta">'+cat+" · "+e.sets+" 组 × "+esc(e.reps)+(g?" · "+esc(g.m):"")+"</div></span></button>";
+}
+function wizListHtml(){
+  var d=wiz.days[wiz.day],q=wiz.query.trim();
+  if(d.rest&&!q)return '<div class="empty">这一天休息。想改成训练日，点上面任意部位就行。</div>';
+  if(q){
+    var out=[];
+    LIB.forEach(function(c){
+      c.exercises.forEach(function(e){
+        var g=GUIDES[e.name];
+        if(e.name.indexOf(q)>=0||c.label.indexOf(q)>=0||(g&&g.m.indexOf(q)>=0))
+          out.push(wizItemHtml(c.label,e));
+      });
+    });
+    return out.length?out.join(""):'<div class="empty">没找到这个动作，换个关键词试试。</div>';
+  }
+  if(!d.muscles.length)
+    return '<div class="empty">先选上面这一天练什么部位，这里会出现对应动作；也可以直接搜索勾选。</div>';
+  return wizSortedMuscles(d).map(function(m){
+    var cat=null;
+    LIB.forEach(function(c){if(c.label===m)cat=c;});
+    if(!cat)return "";
+    return "<h3>"+m+"（"+cat.exercises.length+" 个动作）</h3>"
+      +cat.exercises.map(function(e){return wizItemHtml(cat.label,e);}).join("");
+  }).join("");
+}
+function wizSelHtml(){
+  var d=wiz.days[wiz.day];
+  if(d.rest)return "周"+WEEK[wiz.day]+"：休息日，不安排动作。";
+  if(!d.ex.length)return "周"+WEEK[wiz.day]+"还没勾动作，勾选后会出现在这里。";
+  return "周"+WEEK[wiz.day]+"已选 "+d.ex.length+" 个："+d.ex.map(esc).join("、");
+}
+function wizFootSumHtml(){
+  var arranged=0,total=0;
+  wiz.days.forEach(function(d){if(d.rest||d.ex.length)arranged++;total+=d.ex.length;});
+  return "已安排 <b>"+arranged+" / 7 天</b> · 共 "+total+" 个动作"
+    +(arranged<7?" · 没选的天按休息保存":"");
+}
+function renderWizard(){
+  var h='<div class="sheet-head"><h2>定制你的每日计划</h2></div>'
+    +'<p class="sub">欢迎，'+esc(myNickname())+'！周一到周日每天练什么由你定：先点一天，选部位（可以多选），再从动作库勾选动作。以后在「计划」页随时能改。</p>'
+    +'<div class="wiz-days" id="wizDays">'+wizDaysHtml()+"</div>"
+    +"<h3>周"+WEEK[wiz.day]+"练什么？</h3>"
+    +'<div class="chips wiz-muscles" id="wizMuscles">'+wizMusclesHtml()+"</div>"
+    +'<input type="search" placeholder="搜索动作或肌群，如：绳索侧平举、臀" value="'+esc(wiz.query)
+    +'" oninput="wiz.query=this.value;wizRefreshList()" aria-label="搜索动作">'
+    +'<div class="wiz-tools">'
+    +'<button type="button" class="btn-sm" onclick="wizAddCommon()">加入所选部位常用动作</button>'
+    +'<button type="button" class="btn-sm" onclick="wizClearDay()">清空这一天</button></div>'
+    +'<div class="wiz-sel" id="wizSel">'+wizSelHtml()+"</div>"
+    +'<div id="wizList">'+wizListHtml()+"</div>"
+    +'<div class="wiz-foot"><div class="wiz-sum" id="wizFootSum">'+wizFootSumHtml()+"</div>"
+    +'<div class="row"><button type="button" onclick="wizStepDay(-1)"'+(wiz.day===0?" disabled":"")+'>‹ 上一天</button>'
+    +'<button type="button" onclick="wizStepDay(1)"'+(wiz.day===6?" disabled":"")+'>下一天 ›</button></div>'
+    +'<div class="row" style="margin-top:9px">'
+    +'<button type="button" class="btn-ghost" onclick="wizUseDefault()">使用默认计划</button>'
+    +'<button type="button" class="btn" onclick="wizSave()">保存我的计划</button></div></div>';
+  openModal(h,true);
+}
+function wizRefreshList(){
+  var el=document.getElementById("wizList");
+  if(el)el.innerHTML=wizListHtml();
+}
+function wizRefresh(){
+  var days=document.getElementById("wizDays");if(days)days.innerHTML=wizDaysHtml();
+  var mus=document.getElementById("wizMuscles");if(mus)mus.innerHTML=wizMusclesHtml();
+  var sel=document.getElementById("wizSel");if(sel)sel.innerHTML=wizSelHtml();
+  var sum=document.getElementById("wizFootSum");if(sum)sum.innerHTML=wizFootSumHtml();
+  wizRefreshList();
+}
+function wizGoDay(i){
+  wiz.day=i;wiz.query="";wizSaveArmed=false;
+  renderWizard();
+  var sheet=document.querySelector("#modal .sheet");
+  if(sheet)sheet.scrollTop=0;
+}
+function wizStepDay(dir){
+  var i=wiz.day+dir;
+  if(i<0||i>6)return;
+  wizGoDay(i);
+}
+function wizToggleMuscle(m){
+  var d=wiz.days[wiz.day];
+  wizSaveArmed=false;
+  d.rest=false;
+  var i=d.muscles.indexOf(m);
+  if(i>=0){
+    d.muscles.splice(i,1);
+    /* 取消部位时一并去掉这个部位已勾的动作 */
+    d.ex=d.ex.filter(function(n){return wizCatOf(n)!==m;});
+  }else d.muscles.push(m);
+  wizRefresh();
+}
+function wizToggleRest(){
+  var d=wiz.days[wiz.day];
+  wizSaveArmed=false;
+  d.rest=!d.rest;
+  if(d.rest){d.muscles=[];d.ex=[];}
+  wizRefresh();
+}
+function wizToggleEx(name){
+  var d=wiz.days[wiz.day];
+  wizSaveArmed=false;
+  var i=d.ex.indexOf(name);
+  if(i>=0){
+    d.ex.splice(i,1);
+  }else{
+    d.ex.push(name);
+    d.rest=false;
+    var cat=wizCatOf(name);
+    if(cat&&d.muscles.indexOf(cat)<0)d.muscles.push(cat);
+  }
+  wizRefresh();
+}
+function wizAddCommon(){
+  var d=wiz.days[wiz.day];
+  if(d.rest||!d.muscles.length){toast("先选这一天练什么部位");return;}
+  wizSaveArmed=false;
+  var added=0;
+  wizSortedMuscles(d).forEach(function(m){
+    LIB.forEach(function(c){
+      if(c.label!==m)return;
+      /* 力量部位加常用 5 个，有氧加爬楼机 1 个，不重复添加 */
+      var n=m==="有氧"?1:5;
+      c.exercises.slice(0,n).forEach(function(e){
+        if(d.ex.indexOf(e.name)<0){d.ex.push(e.name);added++;}
+      });
+    });
+  });
+  wizRefresh();
+  toast(added?"已加入 "+added+" 个常用动作，可再自由增减":"常用动作都已经在这一天里了");
+}
+function wizClearDay(){
+  var d=wiz.days[wiz.day];
+  wizSaveArmed=false;
+  d.muscles=[];d.rest=false;d.ex=[];
+  wizRefresh();
+}
+function wizDayPlan(d){
+  if(d.rest||(!d.muscles.length&&!d.ex.length))
+    return {title:"休息",type:"其他",durationMin:null,exercises:[]};
+  var muscles=wizSortedMuscles(d);
+  var dur=0;
+  d.ex.forEach(function(n){
+    var e=libEx(n),mins=parseInt(e.reps,10);
+    dur+=(wizCatOf(n)==="有氧"&&/分钟/.test(e.reps)&&mins>0)?mins:12;
+  });
+  dur=Math.max(20,Math.round(dur/5)*5);
+  return {
+    title:muscles.length?muscles.join(" + "):"自定义训练",
+    type:(muscles.length===1&&muscles[0]==="有氧")?"有氧":"力量",
+    durationMin:dur,
+    exercises:d.ex.map(function(n){return mkEx(n);})
+  };
+}
+function wizFinish(plan,msg){
+  state.plan=plan;
+  state.planSetupDone=true;
+  lsSet(OWNER_KEY,authSession.user.id);
+  wizOpen=false;wiz=null;wizSaveArmed=false;
+  closeModal();
+  save();          /* 存本机并排队同步 */
+  cloudPush();     /* 立刻同步到云端 */
+  tab="today";render();
+  toast(msg);
+}
+function wizSave(){
+  var warnings=[],trainingDays=0;
+  wiz.days.forEach(function(d,i){
+    if(d.ex.length)trainingDays++;
+    if(!d.rest&&!d.muscles.length&&!d.ex.length)warnings.push("周"+WEEK[i]+"还没选");
+    else if(!d.rest&&d.muscles.length&&!d.ex.length)warnings.push("周"+WEEK[i]+"选了部位但没勾动作");
+  });
+  if(!trainingDays)warnings.push("一周还没有安排任何训练动作");
+  if(warnings.length&&!wizSaveArmed){
+    wizSaveArmed=true;
+    toast(warnings.join("；")+"。没选的天按休息保存，再点一次「保存我的计划」确认。");
+    return;
+  }
+  wizFinish(wiz.days.map(wizDayPlan),"计划已保存，开始打卡吧");
+}
+function wizUseDefault(){
+  wizFinish(defaultPlan(),"已使用默认计划，在「计划」页随时能改成自己的");
+}
+
+/* ============================================================
    账号版：Supabase Auth + 云同步 + 朋友排行榜
    直接 fetch 调用 Auth REST / PostgREST，不加载外部脚本。
    publishable key 是公开钥匙，数据安全靠数据库 RLS 策略：
@@ -3395,7 +3657,7 @@ function authedFetch(path,opts){
 
 /* —— 云同步：本地保存后防抖 1 秒上传整份数据 —— */
 function scheduleCloudSync(){
-  if(!authSession)return;
+  if(!authSession||wizOpen)return; /* 向导没选完前不上传，避免默认计划占位 */
   lsSet(PENDING_KEY,"1");
   setSyncStatus("待同步…");
   clearTimeout(syncTimer);
@@ -3418,7 +3680,7 @@ function boardSummary(){
 }
 function cloudPush(opts){
   opts=opts||{};
-  if(!authSession)return Promise.resolve(false);
+  if(!authSession||wizOpen)return Promise.resolve(false);
   if(syncInFlight&&!opts.keepalive){syncQueued=true;return Promise.resolve(false);}
   syncInFlight=true;
   setSyncStatus("同步中…");
@@ -3480,12 +3742,24 @@ function pullCloud(nicknameHint){
       return true;
     }
     var owner=lsGet(OWNER_KEY);
+    var hasLocal=!!lsGet(LS_KEY);
     if(owner&&owner!==authSession.user.id){
-      state=defaultState();normalizeState();saveLocal();
+      /* 本机数据是另一个账号的，不迁移、也不算这个账号的计划 */
+      state=defaultState();normalizeState();
+      hasLocal=false;
     }
     if(nicknameHint)authSession.nickname=nicknameHint;
     else if(row&&row.nickname)authSession.nickname=row.nickname;
-    lsSet(OWNER_KEY,authSession.user.id);storeSession();
+    storeSession();
+    if(!hasLocal){
+      /* 新账号首次进入：云端和本机都没有这个账号的计划数据，
+         弹定制向导自由选。选完（或用默认计划）才存本机、记归属并同步云端；
+         中途退出下次进来还会弹，不会被默认计划占位。 */
+      render();
+      openPlanWizard();
+      return true;
+    }
+    lsSet(OWNER_KEY,authSession.user.id);
     render();
     return cloudPush();
   }).catch(function(){
@@ -3576,11 +3850,12 @@ function enterApp(session,nicknameHint){
   render();
   checkAdmin();
   return pullCloud(nicknameHint).then(function(){
-    toast("欢迎回来，"+myNickname());
+    if(!wizOpen)toast("欢迎回来，"+myNickname());
   });
 }
 function forceLogout(msg){
   authSession=null;storeSession();
+  wizOpen=false;wiz=null;wizSaveArmed=false;
   boardRows=null;boardFetchedAt=0;
   adminRows=null;adminFetchedAt=0;adminError="";adminPendingDelete=null;
   resetAdminCheck();
