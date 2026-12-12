@@ -713,6 +713,164 @@ nav button .ic svg{width:22px;height:22px}
 .board-me b{font-size:20px}
 .board-me .sub{margin:0}
 
+
+/* —— 视觉升级：运动质感、渐变数据卡、奖牌与庆祝 —— */
+body{background-image:linear-gradient(180deg,var(--accent-soft) 0,var(--bg) 340px);background-repeat:no-repeat}
+.card,.acc{background:linear-gradient(180deg,var(--card) 0%,var(--soft) 160%)}
+.btn{background:linear-gradient(135deg,#dcf77a 0%,var(--volt) 45%,#a3d93c 100%);
+  box-shadow:0 10px 22px rgba(150,195,45,.38),inset 0 1px 0 rgba(255,255,255,.65)}
+.btn-big{border-radius:18px}
+button{border-radius:16px}
+.page-head h1{position:relative;padding-bottom:7px}
+.page-head h1::after{content:"";position:absolute;left:2px;bottom:0;width:38px;height:5px;border-radius:99px;
+  background:linear-gradient(90deg,#65b32e,var(--volt))}
+nav{border-radius:28px;padding:7px}
+nav button{border-radius:21px;transition:background .18s ease,color .18s ease}
+nav button .ic svg{transition:transform .18s ease}
+nav button.on{background:linear-gradient(140deg,#dcf77a,var(--volt) 55%,#a3d93c);
+  box-shadow:0 8px 20px rgba(150,195,45,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+nav button.on .ic svg{transform:scale(1.14)}
+.acc-head{gap:13px}
+.acc-ic{flex:none;width:46px;height:46px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+  color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 7px 16px rgba(18,38,24,.16)}
+.acc-ic svg{width:24px;height:24px}
+.acc-ic.t-green{background:linear-gradient(140deg,#3f9e4d,#166534)}
+.acc-ic.t-lime{background:linear-gradient(140deg,#a3d93c,#5d941f)}
+.acc-ic.t-amber{background:linear-gradient(140deg,#f5b93f,#d97c06)}
+.acc-ic.t-teal{background:linear-gradient(140deg,#2bb3a3,#0f766e)}
+.acc-ic.t-blue{background:linear-gradient(140deg,#4f9cf9,#2563eb)}
+.acc-ic.t-violet{background:linear-gradient(140deg,#9b7ff2,#6d28d9)}
+.acc-ic.t-rose{background:linear-gradient(140deg,#f27d9b,#db2777)}
+.acc-ic.t-slate{background:linear-gradient(140deg,#7d8b82,#47564d)}
+/* 今日 hero：问候、火焰徽章、进度环 */
+.hero{border-radius:32px;padding:22px 20px 18px}
+.hero-greet{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}
+.hero-greet .greet{font-size:15px;font-weight:800;color:var(--volt);letter-spacing:.02em}
+.hero h1{font-size:37px;margin:8px 0 6px}
+.hero-quote{display:flex;align-items:center;gap:7px;color:#cdeccd;font-size:14px;margin:0}
+.hero-quote svg{flex:none;width:16px;height:16px;color:var(--volt)}
+.hero-done{display:inline-flex;align-items:center;gap:6px;margin-top:11px;background:var(--volt);color:var(--volt-ink);
+  font-weight:850;font-size:13.5px;border-radius:99px;padding:5px 14px;box-shadow:0 8px 20px rgba(200,240,75,.35)}
+.streak{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border-radius:22px;padding:12px 15px 10px;min-width:92px}
+.streak .flame{width:34px;height:34px;margin:0 auto 3px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(150deg,#ffb03a,#f06423);color:#fff;box-shadow:0 6px 16px rgba(240,100,35,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+.streak .flame svg{width:20px;height:20px}
+.streak.hot .flame{animation:flamePulse 1.6s ease-in-out infinite}
+@keyframes flamePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.streak b{font-size:30px}
+.hero-mid{display:flex;align-items:center;gap:16px;margin-top:18px}
+.ring{position:relative;flex:none;width:104px;height:104px}
+.ring svg{width:104px;height:104px;transform:rotate(-90deg)}
+.ring .ring-bg{fill:none;stroke:rgba(255,255,255,.16);stroke-width:10}
+.ring .ring-fg{fill:none;stroke:url(#ringGrad);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-center b{font-size:27px;font-weight:850;color:#fff;line-height:1.1;font-variant-numeric:tabular-nums}
+.ring-center span{font-size:11.5px;color:#b9d6c0}
+.hero-stats{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.hero-stat{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.11);border-radius:15px;padding:8px 12px}
+.hero-stat .hs-ic{flex:none;width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff}
+.hero-stat .hs-ic svg{width:17px;height:17px}
+.hero-stat .hs-lb{flex:1;font-size:13px;color:#c4e2cb;white-space:nowrap}
+.hero-stat b{font-size:16.5px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero-stat b small{font-size:11.5px;color:#b9d6c0;font-weight:650}
+.weekdots{margin-top:16px}
+/* 动作卡片 */
+.ex{background:linear-gradient(180deg,var(--card),var(--soft));border:1px solid var(--line);border-radius:20px;
+  padding:12px;box-shadow:0 4px 14px rgba(18,38,24,.05)}
+.ex.done{background:linear-gradient(135deg,var(--accent-soft),var(--card) 130%);border-color:rgba(140,190,60,.55)}
+.tick{border-width:3px;box-shadow:inset 0 0 0 3px var(--soft)}
+.tick.on{background:linear-gradient(140deg,#dcf77a,var(--volt) 55%,#a3d93c);box-shadow:0 7px 18px rgba(150,195,45,.45)}
+.ex-main b{font-size:17px}
+.teach{background:var(--accent-soft);border-color:transparent}
+.ex-load input{background:var(--card)}
+/* 饮食数据小卡 */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tile{border-radius:18px;padding:13px 14px 11px;color:#fff;position:relative;overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 18px rgba(18,38,24,.14)}
+.tile::after{content:"";position:absolute;right:-26px;top:-26px;width:82px;height:82px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.35)}
+.tile .t-lb{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;opacity:.92}
+.tile .t-lb svg{width:16px;height:16px}
+.tile .t-vl{font-size:24px;font-weight:850;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile .t-vl small{font-size:12.5px;font-weight:650;opacity:.85}
+.tile .t-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.32);overflow:hidden;margin-top:6px}
+.tile .t-bar i{display:block;height:100%;border-radius:99px;background:#fff;transition:width .45s ease}
+.tile.t-protein{background:linear-gradient(140deg,#f5a83f,#dd6b08)}
+.tile.t-kcal{background:linear-gradient(140deg,#3f9e4d,#14532d)}
+.tile.t-burn{background:linear-gradient(140deg,#2bb3a3,#0f766e)}
+.tile.t-net{background:linear-gradient(140deg,#4f9cf9,#1d4ed8)}
+/* 空状态 */
+.empty{border:1.5px dashed var(--line);border-radius:18px;background:var(--soft);padding:24px 16px;line-height:1.7}
+.empty .empty-ic{display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin:0 auto 9px;
+  border-radius:50%;background:var(--accent-soft);color:var(--accent)}
+.empty .empty-ic svg{width:27px;height:27px}
+.empty b{display:block;font-size:16px;color:var(--ink);margin-bottom:2px}
+/* 排行榜：领奖台与奖牌 */
+.board-me{background:linear-gradient(140deg,var(--hero2),var(--hero) 75%);border:none;color:#f2fbe9;
+  border-radius:22px;padding:16px 18px;box-shadow:var(--shadow-lg)}
+.board-me b{font-size:24px;color:var(--volt);white-space:nowrap;flex:none}
+.board-me .sub{color:#b9d6c0}
+.podium{display:flex;align-items:flex-end;gap:9px;margin:16px 0 6px}
+.pod{flex:1;min-width:0;text-align:center;border-radius:20px;padding:16px 6px 13px;position:relative;
+  background:linear-gradient(180deg,var(--card),var(--soft));border:1px solid var(--line)}
+.pod.p1{padding-top:22px;padding-bottom:19px;border-color:rgba(217,164,32,.65);
+  background:linear-gradient(180deg,#fff8dd,var(--card) 75%);box-shadow:0 14px 30px rgba(217,164,32,.22)}
+@media (prefers-color-scheme: dark){.pod.p1{background:linear-gradient(180deg,#3a3112,var(--card) 78%)}}
+.pod.me{outline:2.5px solid #9ccb3b;outline-offset:-2.5px}
+.medal{z-index:1;width:52px;height:52px;margin:14px auto 7px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:900;font-size:21px;position:relative;
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.65),inset 0 -3px 6px rgba(0,0,0,.22),0 8px 18px rgba(18,38,24,.2)}
+.medal::before,.medal::after{content:"";position:absolute;top:-13px;width:9px;height:20px;border-radius:3px;z-index:-1}
+.medal::before{left:11px;transform:rotate(16deg);background:linear-gradient(180deg,#e05252,#b91c1c)}
+.medal::after{right:11px;transform:rotate(-16deg);background:linear-gradient(180deg,#4f9cf9,#1d4ed8)}
+.medal.m1{width:62px;height:62px;font-size:26px;background:radial-gradient(circle at 32% 28%,#ffe98a,#f2c230 55%,#c98f06)}
+.medal.m2{background:radial-gradient(circle at 32% 28%,#ffffff,#cfd8dc 55%,#90a4ae)}
+.medal.m3{background:radial-gradient(circle at 32% 28%,#ffd9ae,#e09a52 55%,#a85f22)}
+.pod .pod-name{font-weight:850;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .pod-sub{font-size:12px;color:var(--sub);line-height:1.6;font-variant-numeric:tabular-nums}
+.pod .pod-sub span{display:block;white-space:nowrap}
+.pod .pod-prot{margin-top:5px;display:inline-block;background:var(--accent-soft);color:var(--accent);
+  border-radius:99px;padding:2px 9px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.board-row{border-radius:19px;padding:12px 13px;background:linear-gradient(180deg,var(--card),var(--soft));border:1px solid var(--line)}
+.board-rank{width:38px;height:38px}
+.board-rank.r1{background:radial-gradient(circle at 32% 28%,#ffe98a,#f2c230 60%,#c98f06);color:#5c4303}
+.board-rank.r2{background:radial-gradient(circle at 32% 28%,#fff,#cfd8dc 60%,#90a4ae);color:#37474f}
+.board-rank.r3{background:radial-gradient(circle at 32% 28%,#ffd9ae,#e09a52 60%,#a85f22);color:#5a3410}
+/* 我的页头像卡 */
+.profile{display:block;position:relative;overflow:hidden;border-radius:28px;padding:20px 18px 16px;
+  background:radial-gradient(300px 190px at 108% -20%,rgba(200,240,75,.4),transparent 65%),
+  linear-gradient(150deg,var(--hero2),var(--hero) 72%)}
+.profile-top{display:flex;align-items:center;gap:14px;position:relative}
+.profile .acct-ava{width:64px;height:64px;font-size:27px;
+  background:linear-gradient(140deg,#dcf77a,var(--volt) 55%,#a3d93c);
+  box-shadow:0 0 0 3px rgba(200,240,75,.4),0 10px 22px rgba(0,0,0,.3)}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;position:relative}
+.profile-stats div{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.13);
+  border-radius:16px;padding:10px 4px 8px;text-align:center}
+.profile-stats b{display:block;font-size:21px;font-weight:850;color:#fff;font-variant-numeric:tabular-nums;line-height:1.2}
+.profile-stats span{font-size:11.5px;color:#b9d6c0}
+.profile-main .board-tag{display:inline-block}
+.menu-btn{border-radius:24px;background:linear-gradient(180deg,var(--card),var(--soft) 170%)}
+/* 登录页卖点 */
+.auth-feats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.auth-feats span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.16);color:#dff3d8;border-radius:99px;padding:6px 13px;font-size:13px;font-weight:700}
+.auth-feats svg{width:15px;height:15px;color:var(--volt)}
+.auth-card{border-radius:28px}
+/* 选项选中态渐变 */
+.quiz-opt.on{background:linear-gradient(135deg,var(--accent-soft),var(--card) 140%)}
+.food-opt.on,.meal-chips .chip.on,.kcal-goal.on,.wgt-range .chip.on,.st-seg button.on,.auth-tabs button.on,
+.m3-views button.on,.wiz-muscles .chip.on{background:linear-gradient(140deg,#dcf77a,var(--volt) 55%,#a3d93c)}
+.st-stat{background:linear-gradient(180deg,var(--card),var(--soft) 170%)}
+/* 完成庆祝彩带 */
+.confetti{position:fixed;inset:0;z-index:120;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-16px;border-radius:3px;animation:confFall linear forwards}
+@keyframes confFall{0%{transform:translate3d(0,0,0) rotate(0);opacity:1}
+  85%{opacity:1}100%{transform:translate3d(var(--drift),105dvh,0) rotate(var(--spin));opacity:0}}
+@media(max-width:400px){.hero h1{font-size:33px}.ring{width:94px;height:94px}.ring svg{width:94px;height:94px}
+  .hero-stat b{font-size:15px}.streak{min-width:84px;padding:10px 11px 9px}}
+
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -862,6 +1020,11 @@ nav button .ic svg{width:22px;height:22px}
         <div class="auth-err" id="authErr" role="alert"></div>
         <button class="btn btn-big auth-submit" id="authSubmitBtn" type="submit">登录</button>
       </form>
+    </div>
+    <div class="auth-feats" aria-hidden="true">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/></svg>智能推荐计划</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M12 14v3M8.5 20.5h7"/></svg>朋友排行榜</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>连续打卡火焰</span>
     </div>
     <p class="auth-note">第一次来点「注册新账号」，填昵称、邮箱和密码就能进，不用去邮箱点确认。注册后先回答几个小问题（想减脂还是增肌、身高体重、每周练几天），智能推荐你的一周计划，也可以自己改。<br>换手机时登录同一账号，计划、打卡和饮食记录都在。</p>
   </div>
@@ -1134,11 +1297,52 @@ function togglePlan(key){
   planOpen=cur===key?null:key;
   var y=window.scrollY;render();window.scrollTo(0,y);
 }
-function accHead(page,key,title,summary,open){
+var ICONS={
+  flame:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+  dumbbell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>',
+  bowl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 9.5c0-2 2-2.2 2-4.2M13.5 9.5c0-2 2-2.2 2-4.2"/></svg>',
+  scale:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="3.5"/><path d="M9.2 9a3 3 0 0 1 5.6 0"/><path d="M12 9.2l1.7-1.7"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 3.9-5 7-5s5.6 1.6 7 5"/></svg>',
+  target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>',
+  spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8z"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
+  sync:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 3.8V8h-4.2"/></svg>',
+  help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3A2.6 2.6 0 1 1 12 12.4V14"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>',
+  trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5a2.5 2.5 0 0 0 2.6 4M17 5.5h2.5a2.5 2.5 0 0 1-2.6 4"/><path d="M12 14v3M8.5 20.5h7"/></svg>',
+  egg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3c3 0 6 5.6 6 10a6 6 0 1 1-12 0c0-4.4 3-10 6-10z"/><circle cx="12" cy="14" r="2.5"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5.5 20v-9M12 20V5M18.5 20v-6.5"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>'
+};
+function accHead(page,key,title,summary,open,icon,tone){
   var fn=page==="plan"?"togglePlan('"+key+"')":"toggleAcc('"+page+"','"+key+"')";
   return '<button class="acc-head" aria-expanded="'+open+'" onclick="'+fn+'">'
+    +(icon?'<span class="acc-ic '+(tone||"t-green")+'" aria-hidden="true">'+(ICONS[icon]||"")+"</span>":"")
     +'<span class="acc-t"><b>'+title+'</b><span>'+summary+'</span></span>'
     +'<span class="acc-chev" aria-hidden="true">⌄</span></button>';
+}
+/* 全部完成时的小庆祝：彩带飘落，点掉或播完自动消失 */
+function celebrate(){
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var old=document.querySelector(".confetti");if(old)old.remove();
+  var box=document.createElement("div");box.className="confetti";box.setAttribute("aria-hidden","true");
+  var colors=["#c8f04b","#65b32e","#f2c230","#ffffff","#2bb3a3","#f5a83f"];
+  for(var i=0;i<42;i++){
+    var pc=document.createElement("i");
+    var sz=6+Math.random()*7;
+    pc.style.left=(Math.random()*100)+"vw";
+    pc.style.width=sz+"px";pc.style.height=(sz*(Math.random()>.5?1:.45))+"px";
+    if(Math.random()>.6)pc.style.borderRadius="50%";
+    pc.style.background=colors[i%colors.length];
+    pc.style.setProperty("--drift",((Math.random()*160-80)|0)+"px");
+    pc.style.setProperty("--spin",((Math.random()*720-360)|0)+"deg");
+    pc.style.animationDuration=(1.5+Math.random()*1.3)+"s";
+    pc.style.animationDelay=(Math.random()*.35)+"s";
+    box.appendChild(pc);
+  }
+  document.body.appendChild(box);
+  setTimeout(function(){box.remove();},3400);
 }
 var TABS=[["today","今日",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>'],["plan","计划",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>'],["diet","饮食",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 9.5c0-2 2-2.2 2-4.2M13.5 9.5c0-2 2-2.2 2-4.2"/></svg>'],["record","统计",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 20v-9M12 20V5M18.5 20v-6.5"/></svg>'],["board","排行榜",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5a2.5 2.5 0 0 0 2.6 4M17 5.5h2.5a2.5 2.5 0 0 1-2.6 4"/><path d="M12 14v3M8.5 20.5h7M12 17c-1.6 0-2.6 1.4-2.8 3.5h5.6C14.6 18.4 13.6 17 12 17z"/></svg>'],["me","我的",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 3.9-5 7-5s5.6 1.6 7 5"/></svg>']];
 function renderNav(){
@@ -1183,17 +1387,44 @@ function viewToday(){
   var prot=dayProtein(k), pt=proteinTarget(), kin=dayKcalIn(k), burn=dayBurn(k);
   var kt=kcalTarget();
   var checks=validChecks(k,day);
-  var d=new Date();
+  var d=new Date(), hour=d.getHours();
+  var greet=hour<6?"夜深了":hour<9?"早上好":hour<12?"上午好":hour<14?"中午好":hour<18?"下午好":hour<23?"晚上好":"夜深了";
+  var quotes=["今天的汗水，是明天的底气","不怕慢，只怕停","练一次，强一次","自律给我自由",
+    "没有白练的每一天","坚持，是最酷的事","把借口留在昨天","身体不会辜负努力",
+    "越努力，越幸运","今天也要超越昨天","先完成，再完美","每一次坚持都算数"];
+  var quote=quotes[Math.floor((d-new Date(d.getFullYear(),0,0))/86400000)%quotes.length];
+  var total=day.exercises.length, pct=total?Math.round(checks.length/total*100):0;
+  var allDone=total>0&&checks.length===total;
+  var ringC=213.6;
   var h='<section class="hero"><div class="hero-top"><div>'
-    +'<span class="hero-date">'+(d.getMonth()+1)+"月"+d.getDate()+"日 · 周"+WEEK[wi]+"</span>"
-    +"<h1>今天练"+esc(day.title)+"</h1>"
-    +'<p class="sub" style="margin:0">'+(day.durationMin||"—")+" 分钟 · 消耗约 "+planBurn(day)+" 千卡 · 本周 "+weekCount+"/7</p></div>"
-    +'<div class="streak"><b>'+st.cur+'</b><span>连续打卡天</span></div></div>'
-    +'<div class="hero-progress"><div class="hp-label"><span>今日动作进度</span><b>'
-    +checks.length+" / "+day.exercises.length+"</b></div>"
-    +'<div class="hp-track"><div class="hp-fill" style="width:'
-    +(day.exercises.length?Math.round(checks.length/day.exercises.length*100):0)
-    +'%"></div></div></div></section>';
+    +'<div class="hero-greet"><span class="greet">'+greet+"，"+esc(myNickname())+"</span>"
+    +'<span class="hero-date">'+(d.getMonth()+1)+"月"+d.getDate()+"日 · 周"+WEEK[wi]+"</span></div>"
+    +"<h1>"+(total?"今天练"+esc(day.title):"今天休息")+"</h1>"
+    +'<p class="hero-quote">'+ICONS.spark+"<span>"+quote+"</span></p>"
+    +(allDone?'<span class="hero-done">'+ICONS.check.replace('viewBox','width="15" height="15" viewBox')+"今日已全部完成，干得漂亮</span>":"")
+    +"</div>"
+    +'<div class="streak'+(st.cur>0?" hot":"")+'"><div class="flame">'+ICONS.flame+"</div><b>"+st.cur+"</b><span>连续打卡天</span></div></div>"
+    +'<div class="hero-mid"><div class="ring" role="img" aria-label="今日动作完成 '+checks.length+" / "+total+'">'
+    +'<svg viewBox="0 0 84 84" aria-hidden="true"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">'
+    +'<stop offset="0" stop-color="#8fd14f"/><stop offset="1" stop-color="#c8f04b"/></linearGradient></defs>'
+    +'<circle class="ring-bg" cx="42" cy="42" r="34"/>'
+    +'<circle class="ring-fg" cx="42" cy="42" r="34" stroke-dasharray="'+ringC+'" stroke-dashoffset="'
+    +(ringC*(1-pct/100)).toFixed(1)+'"/></svg>'
+    +'<div class="ring-center"><b>'+pct+'%</b><span>动作 '+checks.length+"/"+total+"</span></div></div>"
+    +'<div class="hero-stats">'
+    +'<div class="hero-stat"><span class="hs-ic" style="background:linear-gradient(140deg,#3f9e4d,#166534)">'+ICONS.calendar
+    +'</span><span class="hs-lb">本周训练</span><b>'+weekCount+'<small> / 7 天</small></b></div>'
+    +'<div class="hero-stat"><span class="hs-ic" style="background:linear-gradient(140deg,#f5a83f,#dd6b08)">'+ICONS.egg
+    +'</span><span class="hs-lb">今日蛋白质</span><b>'+fmtNum(prot)+"<small> g"+(pt?" / "+pt:"")+"</small></b></div>"
+    +'<div class="hero-stat"><span class="hs-ic" style="background:linear-gradient(140deg,#2bb3a3,#0f766e)">'+ICONS.flame
+    +'</span><span class="hs-lb">'+(total?"预计消耗":"今日净热量")+'</span><b>'+(total?planBurn(day):(kin-burn))+"<small> 千卡</small></b></div>"
+    +"</div></div>"
+    +'<div class="weekdots" aria-label="本周打卡情况">'
+    +WEEK.map(function(wd,i){
+        var dk=addDays(ws,i),done=!!doneDays[dk];
+        return '<div class="'+(done?"done":"")+(dk===k?" today":"")+'"><i>'+(done?"✓":wd)+"</i>周"+wd+"</div>";
+      }).join("")
+    +"</div></section>";
   if(!state.noticeSeen){
     h+='<div class="notice-slim"><span>数据已同步到你的账号，换手机登录同一账号就能看到；朋友排行榜在底部「排行榜」。</span>'
       +'<button class="btn-sm btn-ghost narrow" onclick="dismissNotice()">知道了</button></div>';
@@ -1201,11 +1432,11 @@ function viewToday(){
   var planWorkout=state.workouts.filter(function(w){return w.date===k&&w.source==="plan";})[0];
   var exOpen=todayOpen==="ex";
   h+='<section class="acc'+(exOpen?" open":"")+'"><div class="acc-head-wrap">'
-    +accHead("today","ex","今日动作","已完成 "+checks.length+" / "+day.exercises.length+" 项",exOpen)
+    +accHead("today","ex","今日动作","已完成 "+checks.length+" / "+day.exercises.length+" 项",exOpen,"dumbbell","t-green")
     +"</div>";
   if(exOpen){
     h+='<div class="acc-body">';
-    if(!day.exercises.length)h+='<div class="empty">今天没有安排动作，去「计划」页添加。</div>';
+    if(!day.exercises.length)h+='<div class="empty"><span class="empty-ic">'+ICONS.calendar+'</span><b>今天是休息日</b>好好恢复，肌肉在休息时生长。想加练的话去「计划」页添加动作。<br><button type="button" class="btn btn-sm" style="margin-top:11px" onclick="go(\'plan\')">去看一周计划</button></div>';
     else h+='<p class="sub small">点左侧圆圈完成这一项，撤销点右侧小按钮。负重可选填（总重量，哑铃填两只合计），填了会在「统计」页算训练容量。</p>';
     day.exercises.forEach(function(e,i){
       var on=checks.indexOf(i)>=0;
@@ -1241,17 +1472,21 @@ function viewToday(){
   h+="</section>";
   var dietOpenToday=todayOpen==="diet";
   h+='<section class="acc'+(dietOpenToday?" open":"")+'"><div class="acc-head-wrap">'
-    +accHead("today","diet","今日饮食","蛋白质 "+fmtNum(prot)+"g"+(pt?" / "+pt+"g":"")+" · 摄入 "+kin+" 千卡",dietOpenToday)
+    +accHead("today","diet","今日饮食","蛋白质 "+fmtNum(prot)+"g"+(pt?" / "+pt+"g":"")+" · 摄入 "+kin+" 千卡",dietOpenToday,"bowl","t-amber")
     +"</div>";
   if(dietOpenToday){
-    h+='<div class="acc-body">'
-      +'<div class="kv"><span>蛋白质</span><b>'+fmtNum(prot)+" g"+(pt?" / "+pt+" g":"")+"</b></div>"
-      +(pt?'<div class="bar"><i style="width:'+Math.min(100,prot/pt*100)+'%"></i></div>':"")
-      +'<div class="kv"><span>热量摄入</span><b>'+kin+" 千卡"+(kt?" / "+kt:"")+"</b></div>"
-      +(kt?'<div class="bar"><i style="width:'+Math.min(100,kin/kt*100)+'%"></i></div>':"")
-      +'<div class="kv"><span>运动消耗</span><b>'+burn+" 千卡</b></div>"
-      +'<div class="kv"><span>净热量（摄入 − 消耗）</span><b>'+(kin-burn)+" 千卡</b></div>"
-      +'<button class="btn btn-big" onclick="dietOpen=\'add\';go(\'diet\')">记一餐</button></div>';
+    h+='<div class="acc-body"><div class="tiles">'
+      +'<div class="tile t-protein"><span class="t-lb">'+ICONS.egg+'蛋白质</span><div class="t-vl">'+fmtNum(prot)
+      +"<small> g"+(pt?" / "+pt+" g":"")+"</small></div>"
+      +(pt?'<div class="t-bar"><i style="width:'+Math.min(100,prot/pt*100)+'%"></i></div>':"")+"</div>"
+      +'<div class="tile t-kcal"><span class="t-lb">'+ICONS.bowl+'热量摄入</span><div class="t-vl">'+kin
+      +"<small> 千卡"+(kt?" / "+kt:"")+"</small></div>"
+      +(kt?'<div class="t-bar"><i style="width:'+Math.min(100,kin/kt*100)+'%"></i></div>':"")+"</div>"
+      +'<div class="tile t-burn"><span class="t-lb">'+ICONS.flame+'运动消耗</span><div class="t-vl">'+burn
+      +"<small> 千卡</small></div></div>"
+      +'<div class="tile t-net"><span class="t-lb">'+ICONS.target+'净热量</span><div class="t-vl">'+(kin-burn)
+      +"<small> 千卡（摄入−消耗）</small></div></div>"
+      +'</div><button class="btn btn-big" onclick="dietOpen=\'add\';go(\'diet\')">记一餐</button></div>';
   }
   h+="</section>";
   var wToday=weightOn(k), wLatest=latestWeight();
@@ -1261,7 +1496,7 @@ function viewToday(){
     :(wLatest?("今日还没记 · 最近 "+fmtDay(wLatest.date)+" "+fmtKg(wLatest.kg)+" kg"):"还没记录，点开记今日体重");
   var wOpen=todayOpen==="weight";
   h+='<section class="acc'+(wOpen?" open":"")+'"><div class="acc-head-wrap">'
-    +accHead("today","weight","今日体重",wSummary,wOpen)
+    +accHead("today","weight","今日体重",wSummary,wOpen,"scale","t-teal")
     +"</div>";
   if(wOpen){
     h+='<div class="acc-body">'
@@ -1299,6 +1534,7 @@ function completeCheck(i){
   state.checks[k]=checks;
   save();
   var y=window.scrollY;render();window.scrollTo(0,y);
+  if(day.exercises.length&&checks.length===day.exercises.length)celebrate();
   toast(msg);
 }
 function undoCheck(i){
@@ -1326,7 +1562,7 @@ function completeToday(){
       durationMin:day.durationMin||0,intensity:"适中",burn:planBurn(day),source:"plan",note:""});
   }
   state.checks[k]=day.exercises.map(function(_,i){return i;});
-  save();render();toast("打卡成功，消耗约 "+planBurn(day)+" 千卡");
+  save();render();celebrate();toast("打卡成功，消耗约 "+planBurn(day)+" 千卡");
 }
 function undoPlanWorkout(){
   var k=todayKey();
@@ -1497,7 +1733,7 @@ function viewDiet(){
     +'<div class="kv"><span>运动消耗 / 净热量</span><b>'+burn+" / "+(kin-burn)+" 千卡</b></div></section>";
   var addOpen=dietOpen==="add";
   h+='<section class="acc'+(addOpen?" open":"")+'"><div class="acc-head-wrap">'
-    +accHead("diet","add",editingEntryId?"编辑这一条":"记一餐","选食物小卡片，自动算蛋白质和热量",addOpen)
+    +accHead("diet","add",editingEntryId?"编辑这一条":"记一餐","选食物小卡片，自动算蛋白质和热量",addOpen,"plus","t-green")
     +"</div>";
   if(addOpen){
     var quick=[["鸡蛋","1 个鸡蛋"],["牛奶","1 杯牛奶"],["蛋白粉","1 勺蛋白粉"],["希腊酸奶","1 杯希腊酸奶"]];
@@ -1553,7 +1789,7 @@ function viewDiet(){
   var entries=dayEntries(k);
   var listOpen=dietOpen==="list";
   h+='<section class="acc'+(listOpen?" open":"")+'"><div class="acc-head-wrap">'
-    +accHead("diet","list",fmtDay(k)+"吃了什么",entries.length?entries.length+" 条 · 蛋白质 "+fmtNum(prot)+"g · "+kin+" 千卡":"还没有记录",listOpen)
+    +accHead("diet","list",fmtDay(k)+"吃了什么",entries.length?entries.length+" 条 · 蛋白质 "+fmtNum(prot)+"g · "+kin+" 千卡":"还没有记录",listOpen,"bowl","t-amber")
     +"</div>";
   if(listOpen){
     h+='<div class="acc-body">';
@@ -1575,7 +1811,7 @@ function viewDiet(){
   h+="</section>";
   var moreOpen=dietOpen==="more";
   h+='<section class="acc'+(moreOpen?" open":"")+'"><div class="acc-head-wrap">'
-    +accHead("diet","more","最近 7 天趋势","蛋白质完成度 · 每日摄入",moreOpen)
+    +accHead("diet","more","最近 7 天趋势","蛋白质完成度 · 每日摄入",moreOpen,"chart","t-teal")
     +"</div>";
   if(moreOpen){
     h+='<div class="acc-body"><div style="margin-top:10px">'+trendHtml()+"</div>"
@@ -4595,19 +4831,24 @@ function viewMe(){
   var nick=myNickname();
   var email=authSession&&authSession.user?authSession.user.email:"";
   var w=weightKg(), pt=proteinTarget(), kt=kcalTarget();
+  var stMe=streaks();
   var h='<div class="page-head"><div><h1>我的</h1><p class="sub">用户信息和设置都在这里。</p></div></div>'
-    +'<section class="profile"><div class="acct-ava" aria-hidden="true">'+esc(nick.slice(0,1))+"</div>"
+    +'<section class="profile"><div class="profile-top"><div class="acct-ava" aria-hidden="true">'+esc(nick.slice(0,1))+"</div>"
     +'<div class="profile-main"><b>'+esc(nick)
     +(isAdmin()?'<span class="board-tag admin">管理者</span>':"")
-    +"</b><span>"+esc(email)+'</span><span class="syncStatusText">'+esc(syncStatusText)+"</span></div></section>";
+    +(state.profile?'<span class="board-tag done">'+esc(state.profile.goalLabel)+"</span>":"")
+    +"</b><span>"+esc(email)+'</span><span class="syncStatusText">'+esc(syncStatusText)+"</span></div></div>"
+    +'<div class="profile-stats"><div><b>'+stMe.cur+'</b><span>连续打卡天</span></div>'
+    +'<div><b>'+stMe.totalDays+'</b><span>累计训练天</span></div>'
+    +'<div><b>'+stMe.best+'</b><span>最长连续天</span></div></div></section>';
   if(isAdmin()){
-    h+='<button type="button" class="menu-btn" onclick="go(\'admin\')"><span class="grow"><b>管理者入口</b>'
+    h+='<button type="button" class="menu-btn" onclick="go(\'admin\')"><span class="acc-ic t-slate" aria-hidden="true">'+ICONS.list+'</span><span class="grow"><b>管理者入口</b>'
       +'<span class="sub">查看全部注册用户、删除某个人的数据</span></span><span class="chev" aria-hidden="true">›</span></button>';
   }
   /* 用户信息 */
   var infoOpen=meOpen==="info";
   h+='<section class="acc'+(infoOpen?" open":"")+'"><div class="acc-head-wrap">'
-    +accHead("me","info","用户信息",esc(nick)+" · "+esc(email),infoOpen)+"</div>";
+    +accHead("me","info","用户信息",esc(nick)+" · "+esc(email),infoOpen,"user","t-green")+"</div>";
   if(infoOpen){
     h+='<div class="acc-body">'
       +'<div style="margin-top:12px"><label for="meNickname">昵称（朋友排行榜上显示这个名字）</label>'
@@ -4623,7 +4864,7 @@ function viewMe(){
   var goalSummary=(w?("体重 "+fmtKg(w)+" kg"):"还没记体重")
     +" · 蛋白质 "+(pt?pt+" g/天":"待定")+" · 热量 "+(kt?kt+" 千卡/天":"待定");
   h+='<section class="acc'+(goalsOpen?" open":"")+'"><div class="acc-head-wrap">'
-    +accHead("me","goals","身体与目标",goalSummary,goalsOpen)+"</div>";
+    +accHead("me","goals","身体与目标",goalSummary,goalsOpen,"target","t-amber")+"</div>";
   if(goalsOpen){
     var kcalManual=state.settings.kcalMode==="manual";
     h+='<div class="acc-body">'
@@ -4660,7 +4901,7 @@ function viewMe(){
     ?esc(prof.goalLabel)+" · 目标 "+fmtKg(prof.targetKg)+" kg · "+prof.kcal+" 千卡/天"
     :"还没测评 · 答 9 题智能推荐计划";
   h+='<section class="acc'+(quizOpenMe?" open":"")+'"><div class="acc-head-wrap">'
-    +accHead("me","quiz","智能测评",quizSummary,quizOpenMe)+"</div>";
+    +accHead("me","quiz","智能测评",quizSummary,quizOpenMe,"spark","t-violet")+"</div>";
   if(quizOpenMe){
     h+='<div class="acc-body">';
     if(prof){
@@ -4682,7 +4923,7 @@ function viewMe(){
   /* 计划设置 */
   var planOpenMe=meOpen==="plan";
   h+='<section class="acc'+(planOpenMe?" open":"")+'"><div class="acc-head-wrap">'
-    +accHead("me","plan","计划设置","当前一周安排 · 重新定制",planOpenMe)+"</div>";
+    +accHead("me","plan","计划设置","当前一周安排 · 重新定制",planOpenMe,"calendar","t-teal")+"</div>";
   if(planOpenMe){
     h+='<div class="acc-body"><div style="margin-top:8px">'
       +state.plan.map(function(day,i){
@@ -4696,7 +4937,7 @@ function viewMe(){
   /* 数据与同步 */
   var dataOpen=meOpen==="data";
   h+='<section class="acc'+(dataOpen?" open":"")+'"><div class="acc-head-wrap">'
-    +accHead("me","data","数据与同步",esc(syncStatusText)+" · 备份导出 / 导入",dataOpen)+"</div>";
+    +accHead("me","data","数据与同步",esc(syncStatusText)+" · 备份导出 / 导入",dataOpen,"sync","t-blue")+"</div>";
   if(dataOpen){
     h+='<div class="acc-body">'
       +'<div class="kv" style="margin-top:10px"><span>同步状态</span><b class="syncStatusText">'+esc(syncStatusText)+"</b></div>"
@@ -4712,7 +4953,7 @@ function viewMe(){
   /* 使用说明 */
   var helpOpen=meOpen==="help";
   h+='<section class="acc'+(helpOpen?" open":"")+'"><div class="acc-head-wrap">'
-    +accHead("me","help","使用说明","添加到主屏幕 · 呼吸原则",helpOpen)+"</div>";
+    +accHead("me","help","使用说明","添加到主屏幕 · 呼吸原则",helpOpen,"help","t-slate")+"</div>";
   if(helpOpen){
     h+='<div class="acc-body">'
       +'<p class="sub" style="margin-top:12px">添加到主屏幕：iPhone Safari 点分享 →「添加到主屏幕」；安卓 Chrome 点菜单 →「添加到主屏幕 / 安装应用」，打开更方便。</p>'
@@ -4769,8 +5010,18 @@ function boardInnerHtml(){
   if(boardLoading&&!boardRows)return '<div class="empty">正在读取朋友们的打卡…</div>';
   if(boardError&&!boardRows)return '<div class="empty">'+esc(boardError)+'<br><button type="button" class="btn-sm" style="margin-top:10px" onclick="loadBoard(true)">再试一次</button></div>';
   if(!boardRows)return '<div class="empty">正在读取朋友们的打卡…</div>';
-  if(!boardRows.length)return '<div class="empty">还没有朋友注册，把链接发给他们，注册后就会出现在这里。</div>';
-  return boardRows.map(function(r,i){
+  if(!boardRows.length)return '<div class="empty"><span class="empty-ic">'+ICONS.trophy
+    +'</span><b>领奖台还空着</b>把链接发给朋友，他们注册登录后就会出现在这里，一起比连续天数和蛋白质。</div>';
+  var podium='<div class="podium">'+[1,0,2].filter(function(i){return i<boardRows.length;}).map(function(i){
+    var r=boardRows[i];
+    return '<div class="pod p'+(i+1)+(r.me?" me":"")+'"><div class="medal m'+(i+1)+'">'+(i+1)+"</div>"
+      +'<div class="pod-name">'+esc(r.nickname)+(r.me?"（我）":"")+"</div>"
+      +'<div class="pod-sub"><span>'+(r.trainedToday?"今日已训练":r.trainingToday?"今日训练中":"今日未训练")
+      +"</span><span>连续 "+r.streak+" 天</span><span>累计 "+r.totalDays+" 天</span></div>"
+      +'<span class="pod-prot">蛋白质 '+fmtNum(r.protein)+"g</span></div>";
+  }).join("")+"</div>";
+  if(boardRows.length<=3)return podium;
+  return podium+boardRows.slice(3).map(function(r,j){var i=j+3;
     var tag=r.trainedToday?'<span class="board-tag done">今日已训练</span>'
       :r.trainingToday?'<span class="board-tag doing">今日训练中</span>'
       :'<span class="board-tag none">今日未训练</span>';
@@ -4826,8 +5077,8 @@ function loadBoard(manual){
       boardFetchedAt=Date.now();
       if(manual)toast("排行榜已刷新");
     }
-    var b=document.getElementById("boardBox");
-    if(b)b.innerHTML=boardInnerHtml();
+    if(tab==="board"&&boardRows){var y=window.scrollY;render();window.scrollTo(0,y);}
+    else{var b=document.getElementById("boardBox");if(b)b.innerHTML=boardInnerHtml();}
   }).catch(function(){
     boardLoading=false;
     boardError="排行榜读取失败，检查网络后点刷新。";
