@@ -317,7 +317,8 @@ main{padding-top:14px}
 .wgt-range{display:flex;gap:7px;margin-top:14px}
 .wgt-range .chip{flex:1;background:var(--soft);border:1.5px solid transparent;border-radius:14px;min-height:42px}
 .wgt-range .chip.on{background:var(--volt);color:var(--volt-ink);font-weight:850}
-/* —— 进入动画：只在打开页面时播放一次，点任意处跳过 —— */
+/* —— 进入动画：每次打开/从后台切回都播放，点任意处跳过 —— */
+#splash.sp-reset,#splash.sp-reset *,#splash.sp-reset *::before,#splash.sp-reset *::after{animation:none!important}
 #splash{position:fixed;inset:0;z-index:200;overflow:hidden;cursor:pointer;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   padding:32px 24px calc(32px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -386,7 +387,7 @@ main{padding-top:14px}
   background:rgba(255,255,255,.16)}
 .sp-progress i{display:block;height:100%;width:100%;border-radius:99px;transform-origin:left;
   background:linear-gradient(90deg,#8fd14f,var(--volt));box-shadow:0 0 14px rgba(200,240,75,.9);
-  animation:spProgress 1.62s cubic-bezier(.3,.7,.4,1) both}
+  animation:spProgress 1.85s cubic-bezier(.3,.7,.4,1) both}
 @keyframes spProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .sp-skip{margin-top:16px;font-size:13px;color:rgba(220,245,205,.72);letter-spacing:.12em;
   animation:spChar .5s ease .9s both}
@@ -444,29 +445,68 @@ main{padding-top:14px}
   ];
   var splash=document.getElementById("splash");
   var sloganEl=document.getElementById("spSlogan");
-  var text=slogans[Math.floor(Math.random()*slogans.length)];
-  sloganEl.textContent="";
-  text.split("").forEach(function(ch,i){
-    var s=document.createElement("span");
-    s.textContent=ch;
-    s.style.animationDelay=(0.62+i*0.045)+"s";
-    sloganEl.appendChild(s);
-  });
-  var done=false;
+  var playing=false,lastStart=0,lastSlogan=-1,dismissTimer=null,hideTimer=null;
+  function pickSlogan(){
+    var idx=Math.floor(Math.random()*slogans.length);
+    if(slogans.length>1&&idx===lastSlogan)idx=(idx+1)%slogans.length;
+    lastSlogan=idx;
+    sloganEl.textContent="";
+    slogans[idx].split("").forEach(function(ch,i){
+      var s=document.createElement("span");
+      s.textContent=ch;
+      s.style.animationDelay=(0.62+i*0.045)+"s";
+      sloganEl.appendChild(s);
+    });
+  }
+  function playSplash(){
+    var now=Date.now();
+    /* 正在播放、或与上次触发间隔太近（pageshow 与 visibilitychange 常同时来）就不叠加 */
+    if(playing||now-lastStart<900)return;
+    lastStart=now;
+    playing=true;
+    clearTimeout(dismissTimer);
+    clearTimeout(hideTimer);
+    pickSlogan();
+    splash.classList.remove("hidden","leaving");
+    /* 关掉再打开动画并强制回流，让全部 CSS 动画从头重播 */
+    splash.classList.add("sp-reset");
+    void splash.offsetWidth;
+    splash.classList.remove("sp-reset");
+    var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    dismissTimer=setTimeout(dismiss,reduced?350:2000);
+  }
   function dismiss(){
-    if(done)return;
-    done=true;
+    if(!playing)return;
+    playing=false;
+    clearTimeout(dismissTimer);
     splash.classList.add("leaving");
-    setTimeout(function(){
-      if(splash.parentNode)splash.parentNode.removeChild(splash);
+    hideTimer=setTimeout(function(){
+      splash.classList.add("hidden");
+      splash.classList.remove("leaving");
     },420);
+  }
+  /* 切到后台时先收起动画，回来时才能干净地从头播放 */
+  function parkSplash(){
+    clearTimeout(dismissTimer);
+    clearTimeout(hideTimer);
+    playing=false;
+    lastStart=0;
+    splash.classList.add("hidden");
+    splash.classList.remove("leaving");
   }
   splash.addEventListener("click",dismiss);
   document.addEventListener("keydown",function(e){
-    if(!done){e.preventDefault();dismiss();}
+    if(playing){e.preventDefault();dismiss();}
   });
-  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  setTimeout(dismiss,reduced?350:1850);
+  /* 每次打开都播放：初次加载/刷新走下面 playSplash()；
+     从后台切回前台、从缓存（bfcache）恢复时重新播放。页面内切标签不触发。 */
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible")playSplash();
+    else parkSplash();
+  });
+  window.addEventListener("pageshow",playSplash);
+  window.addEventListener("pagehide",parkSplash);
+  playSplash();
 })();
 </script>
 <main id="app"></main>
