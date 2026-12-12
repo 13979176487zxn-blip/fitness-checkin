@@ -214,6 +214,32 @@ nav button.on{color:var(--volt-ink);background:var(--volt);font-weight:850;box-s
 .quick button:hover{border-color:#9ccb3b}
 .quick b{display:block;font-size:15.5px;margin-bottom:2px}
 @media(max-width:560px){.quick{grid-template-columns:repeat(2,1fr)}}
+
+/* —— 食物小选项网格 —— */
+.food-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.food-head label{margin:0}
+.food-head span{font-size:12px;color:var(--sub);white-space:nowrap}
+.food-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(min-width:640px){.food-grid{grid-template-columns:repeat(5,1fr)}}
+.food-opt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  text-align:center;padding:11px 5px 10px;border-radius:16px;background:var(--soft);
+  border:1.5px solid transparent;min-height:76px}
+.food-opt b{font-size:15px;font-weight:750;line-height:1.3}
+.food-opt span{font-size:11.5px;color:var(--sub);line-height:1.45;font-variant-numeric:tabular-nums;white-space:nowrap}
+.food-opt:hover{border-color:#9ccb3b}
+.food-opt.on{background:var(--volt);border-color:var(--volt);color:var(--volt-ink);
+  box-shadow:0 8px 18px rgba(150,195,45,.38)}
+.food-opt.on span{color:rgba(34,51,10,.78);font-weight:650}
+.food-opt.on::after{content:"✓";position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:50%;
+  background:var(--volt-ink);color:var(--volt);font-size:11px;font-weight:900;line-height:18px;text-align:center}
+.food-opt.custom{border:1.5px dashed var(--line);background:transparent}
+.food-opt.custom.on{border:1.5px solid var(--volt);background:var(--volt)}
+.meal-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.meal-chips .chip{padding:9px 2px;min-height:44px;background:var(--soft);border:1.5px solid transparent;
+  border-radius:14px;font-size:14.5px}
+.meal-chips .chip:hover{border-color:#9ccb3b}
+.meal-chips .chip.on{background:var(--volt);color:var(--volt-ink);font-weight:850;
+  box-shadow:0 7px 16px rgba(150,195,45,.35)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);
   bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   background:#132217;color:#eaffdf;border:1px solid rgba(200,240,75,.45);
@@ -400,7 +426,7 @@ function render(){
   else if(tab==="plan")app.innerHTML=viewPlan();
   else if(tab==="diet")app.innerHTML=viewDiet();
   else app.innerHTML=viewRecord();
-  if(tab==="diet"&&document.getElementById("fFood"))foodSelChange();
+  if(tab==="diet"&&document.getElementById("fPresetBox"))foodSelChange();
 }
 function exMeta(e){
   var parts=[e.sets+" 组 × "+e.reps];
@@ -587,6 +613,7 @@ function renderLibList(){
 }
 
 var editingEntryId=null;
+var selectedFood="鸡胸肉", selectedMeal="午餐";
 function viewDiet(){
   var k=dietDate, prot=dayProtein(k), pt=proteinTarget(), kin=dayKcalIn(k), burn=dayBurn(k);
   var kt=parseInt(state.settings.kcalTarget,10)||null;
@@ -611,10 +638,17 @@ function viewDiet(){
     }).join("")+"</div>"
     +'<p class="sub small">快捷添加记到「加餐」，记错了在下面删掉重记。</p></section>';
   h+='<section class="card"><h2>'+(editingEntryId?"编辑这一条":"记一餐")+"</h2>"
-    +'<label for="fFood">食物（选库里的自动算蛋白质和热量）</label>'
-    +'<select id="fFood" onchange="foodSelChange()">'
-    +FOODS.map(function(f){return '<option value="'+esc(f.name)+'">'+esc(f.name)+"（每100g 蛋白质 "+f.proteinPer100g+"g · "+f.kcalPer100g+" 千卡）</option>";}).join("")
-    +'<option value="__custom">自定义（自己填蛋白质和热量总量）</option></select>'
+    +'<div class="food-head"><label>选食物（点一下，自动算蛋白质和热量）</label><span>每 100g</span></div>'
+    +'<div class="food-grid" role="group" aria-label="食物选择">'
+    +FOODS.map(function(f){
+      var on=f.name===selectedFood;
+      return '<button type="button" class="food-opt'+(on?" on":"")+'" data-food="'+esc(f.name)+'"'
+        +' aria-pressed="'+on+'" onclick="pickFood(\''+esc(f.name)+'\')">'
+        +"<b>"+esc(f.name)+"</b><span>蛋白质 "+f.proteinPer100g+"g</span><span>"+f.kcalPer100g+" 千卡</span></button>";
+    }).join("")
+    +'<button type="button" class="food-opt custom'+(selectedFood==="__custom"?" on":"")+'" data-food="__custom"'
+    +' aria-pressed="'+(selectedFood==="__custom")+'" onclick="pickFood(\'__custom\')">'
+    +"<b>自定义</b><span>自己填蛋白质</span><span>和热量总量</span></button></div>"
     +'<div id="fPresetBox"><div class="grid2" style="margin-top:10px">'
     +'<div><label for="fGrams">吃了多少（克）</label><input id="fGrams" type="number" inputmode="decimal" min="0" value="150" oninput="foodPreview()"></div>'
     +'<div><label for="fServings">或按份数（1 份 = <span id="fServingLabel"></span>）</label>'
@@ -624,8 +658,12 @@ function viewDiet(){
     +'<input id="fName" placeholder="如：外卖鸡腿饭"></div><div class="grid2" style="margin-top:10px">'
     +'<div><label for="fProtein">蛋白质总量（g）</label><input id="fProtein" type="number" inputmode="decimal" min="0"></div>'
     +'<div><label for="fKcal">热量总量（千卡）</label><input id="fKcal" type="number" inputmode="numeric" min="0"></div></div></div>'
-    +'<div style="margin-top:10px"><label for="fMeal">餐次</label><select id="fMeal">'
-    +MEALS.map(function(m){return '<option'+(m==="午餐"?" selected":"")+">"+m+"</option>";}).join("")+"</select></div>"
+    +'<div style="margin-top:14px"><label>餐次</label><div class="meal-chips" role="group" aria-label="餐次选择">'
+    +MEALS.map(function(m){
+      var on=m===selectedMeal;
+      return '<button type="button" class="chip'+(on?" on":"")+'" data-meal="'+m+'" aria-pressed="'+on
+        +'" onclick="pickMeal(\''+m+'\')">'+m+"</button>";
+    }).join("")+"</div></div>"
     +'<button class="btn btn-big" onclick="saveEntry()">'+(editingEntryId?"保存修改":"添加")+"</button>"
     +(editingEntryId?'<button class="btn-big" onclick="cancelEditEntry()">取消编辑</button>':"")
     +"</section>";
@@ -668,8 +706,25 @@ function trendHtml(){
 }
 function shiftDiet(n){dietDate=addDays(dietDate,n);editingEntryId=null;render();}
 function curFood(){
-  var v=document.getElementById("fFood").value;
-  return FOODS.filter(function(f){return f.name===v;})[0]||null;
+  return FOODS.filter(function(f){return f.name===selectedFood;})[0]||null;
+}
+function pickFood(name){
+  if(name===selectedFood)return;
+  selectedFood=name;
+  document.querySelectorAll(".food-opt").forEach(function(b){
+    var on=b.getAttribute("data-food")===name;
+    b.classList.toggle("on",on);
+    b.setAttribute("aria-pressed",on);
+  });
+  foodSelChange();
+}
+function pickMeal(m){
+  selectedMeal=m;
+  document.querySelectorAll(".meal-chips .chip").forEach(function(b){
+    var on=b.getAttribute("data-meal")===m;
+    b.classList.toggle("on",on);
+    b.setAttribute("aria-pressed",on);
+  });
 }
 function foodSelChange(){
   var f=curFood();
@@ -702,7 +757,7 @@ function quickAdd(name){
   save();render();toast("已添加 "+f.name);
 }
 function saveEntry(){
-  var meal=document.getElementById("fMeal").value, entry;
+  var meal=selectedMeal, entry;
   var f=curFood();
   if(f){
     var g=parseFloat(document.getElementById("fGrams").value);
@@ -730,18 +785,19 @@ function saveEntry(){
 function editEntry(id){
   var e=state.entries.filter(function(x){return x.id===id;})[0];
   if(!e)return;
-  editingEntryId=id;render();
   var isPreset=FOODS.some(function(f){return f.name===e.name;})&&e.grams;
-  document.getElementById("fFood").value=isPreset?e.name:"__custom";
-  foodSelChange();
+  editingEntryId=id;
+  selectedFood=isPreset?e.name:"__custom";
+  selectedMeal=e.meal;
+  render();
   if(isPreset)document.getElementById("fGrams").value=e.grams,foodPreview();
   else{
     document.getElementById("fName").value=e.name;
     document.getElementById("fProtein").value=e.protein;
     document.getElementById("fKcal").value=e.kcal;
   }
-  document.getElementById("fMeal").value=e.meal;
-  window.scrollTo(0,0);
+  var head=document.querySelector(".food-head");
+  if(head)head.scrollIntoView({block:"start"});
 }
 function cancelEditEntry(){editingEntryId=null;render();}
 function delEntry(id){
