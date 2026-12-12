@@ -119,13 +119,23 @@ label{font-size:13px;font-weight:600;color:var(--sub);display:block;margin:0 0 5
 @media(max-width:560px){.grid2{grid-template-columns:1fr 1fr}}
 
 /* —— 动作行 —— */
-.ex{display:flex;gap:11px;align-items:center;background:var(--soft);border:1px solid transparent;
-  border-radius:18px;padding:10px 12px;margin:8px 0}
-.ex.done{background:var(--accent-soft)}
+.ex{display:flex;flex-wrap:wrap;gap:11px;align-items:center;background:var(--soft);border:1px solid transparent;
+  border-radius:18px;padding:12px;margin:8px 0}
+.ex.done{background:var(--accent-soft);border-color:rgba(140,190,60,.45)}
 .tick{flex:0 0 auto;width:45px;height:45px;border-radius:50%;padding:0;font-size:20px;line-height:1;color:var(--sub);
-  border:2.5px solid #9ccb3b;background:var(--card)}
+  border:2.5px solid #9ccb3b;background:var(--card);display:flex;align-items:center;justify-content:center}
 .tick.on{background:var(--volt);border-color:var(--volt);color:var(--volt-ink);font-weight:900;
   box-shadow:0 6px 16px rgba(150,195,45,.40);animation:pop .25s ease}
+.ex-actions{flex:1 1 100%;display:flex;gap:9px;margin-top:2px}
+.ex-actions button{flex:1;min-height:48px;border-radius:14px;font-size:15.5px;font-weight:800;padding:10px 8px}
+.ex-act-done{background:var(--volt);border-color:transparent;color:var(--volt-ink);
+  box-shadow:0 8px 18px rgba(150,195,45,.32)}
+.ex-act-done:hover{border-color:transparent}
+.ex-act-undo{background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
+.ex-actions button:disabled{cursor:not-allowed;box-shadow:none;transform:none}
+.ex-act-done:disabled{background:var(--accent-soft);color:var(--accent);border:1.5px solid rgba(140,190,60,.55);opacity:1}
+.ex-act-undo:disabled{background:transparent;color:var(--sub);opacity:.45}
+button.teach{min-height:40px}
 @keyframes pop{0%{transform:scale(.8)}55%{transform:scale(1.14)}100%{transform:scale(1)}}
 .ex-num{flex:0 0 auto;width:36px;height:36px;border-radius:12px;background:var(--accent-soft);color:var(--accent);
   display:flex;align-items:center;justify-content:center;font-weight:850;font-size:15px;font-variant-numeric:tabular-nums}
@@ -437,15 +447,19 @@ function viewToday(){
   var planWorkout=state.workouts.filter(function(w){return w.date===k&&w.source==="plan";})[0];
   h+='<section class="card"><div class="day-head"><h2>今日动作</h2>'
     +'<span class="sub small">已完成 '+checks.length+" / "+day.exercises.length+"</span></div>"
-    +(day.exercises.length?'<p class="sub small" style="margin:2px 0 4px">点左侧圆圈完成这一项，再点一次撤销这一项。</p>':"");
+    +(day.exercises.length?'<p class="sub small" style="margin:2px 0 4px">选一项，点「完成」只完成这一项；点「撤销」只撤销这一项。</p>':"");
   if(!day.exercises.length)h+='<div class="empty">今天没有安排动作，去「计划」页添加。</div>';
   day.exercises.forEach(function(e,i){
     var on=checks.indexOf(i)>=0;
     h+='<div class="ex'+(on?" done":"")+'">'
-      +'<button class="tick'+(on?" on":"")+'" aria-pressed="'+on+'" aria-label="'+(on?"撤销 ":"完成 ")+esc(e.name)+'" onclick="toggleCheck('+i+')">'+(on?"✓":"")+"</button>"
+      +'<span class="tick'+(on?" on":"")+'" aria-hidden="true">'+(on?"✓":"")+"</span>"
       +'<button class="ex-main" onclick="openGuideByIndex('+wi+","+i+')"><b>'+esc(e.name)+'</b>'
       +'<div class="ex-meta">'+esc(exMeta(e))+(e.note?" · "+esc(e.note):"")+"</div></button>"
-      +'<span class="teach">教学 ›</span></div>';
+      +'<button class="teach" onclick="openGuideByIndex('+wi+","+i+')" aria-label="查看 '+esc(e.name)+' 教学">教学 ›</button>'
+      +'<div class="ex-actions">'
+      +'<button class="ex-act-done" '+(on?"disabled":"")+' aria-label="完成 '+esc(e.name)+'" onclick="completeCheck('+i+')">'+(on?"✓ 已完成":"完成")+"</button>"
+      +'<button class="ex-act-undo" '+(on?"":"disabled")+' aria-label="撤销 '+esc(e.name)+'" onclick="undoCheck('+i+')">撤销</button>'
+      +"</div></div>";
   });
   if(planWorkout){
     h+='<button class="btn btn-big" onclick="undoPlanWorkout()">✓ 今天已打卡（消耗约 '+planWorkout.burn+' 千卡）· 点此撤销</button>';
@@ -466,34 +480,44 @@ function viewToday(){
   return h;
 }
 function dismissNotice(){state.noticeSeen=true;save();render();}
-/* 单独完成 / 单独撤销一项：立即保存，只动这一项，其余已完成项保留 */
-function toggleCheck(i){
+/* 单独完成一项 / 单独撤销一项：两个独立按钮，立即保存，只动这一项，其余已完成项保留 */
+function hasPlanWorkout(k){
+  return state.workouts.some(function(w){return w.date===k&&w.source==="plan";});
+}
+function completeCheck(i){
   var k=todayKey(),day=state.plan[weekdayIdx(k)];
   if(i<0||i>=day.exercises.length)return;
-  var checks=validChecks(k,day),pos=checks.indexOf(i),msg="";
-  function hasPlanWorkout(){
-    return state.workouts.some(function(w){return w.date===k&&w.source==="plan";});
-  }
-  if(pos>=0){
-    checks.splice(pos,1);
-    /* 撤销一项后今日不再是全部完成：取消整日打卡记录，其他项的完成状态不动 */
-    if(hasPlanWorkout()){
-      state.workouts=state.workouts.filter(function(w){return !(w.date===k&&w.source==="plan");});
-      msg="已撤销这一项，今日打卡已取消";
-    }
-  }else{
-    checks.push(i);
-    /* 逐项点到全部完成时，自动记上今日打卡 */
-    if(day.exercises.length&&checks.length===day.exercises.length&&!hasPlanWorkout()){
-      state.workouts.push({id:uid(),date:k,type:day.title+"（"+day.type+"）",
-        durationMin:day.durationMin||0,intensity:"适中",burn:planBurn(day),source:"plan",note:""});
-      msg="全部完成，打卡成功，消耗约 "+planBurn(day)+" 千卡";
-    }
+  var checks=validChecks(k,day);
+  if(checks.indexOf(i)>=0)return; /* 已完成，不重复记 */
+  checks.push(i);
+  var msg="已完成："+day.exercises[i].name;
+  /* 逐项点到全部完成时，自动记上今日打卡 */
+  if(day.exercises.length&&checks.length===day.exercises.length&&!hasPlanWorkout(k)){
+    state.workouts.push({id:uid(),date:k,type:day.title+"（"+day.type+"）",
+      durationMin:day.durationMin||0,intensity:"适中",burn:planBurn(day),source:"plan",note:""});
+    msg="全部完成，打卡成功，消耗约 "+planBurn(day)+" 千卡";
   }
   state.checks[k]=checks;
   save();
   var y=window.scrollY;render();window.scrollTo(0,y);
-  if(msg)toast(msg);
+  toast(msg);
+}
+function undoCheck(i){
+  var k=todayKey(),day=state.plan[weekdayIdx(k)];
+  if(i<0||i>=day.exercises.length)return;
+  var checks=validChecks(k,day),pos=checks.indexOf(i);
+  if(pos<0)return; /* 未完成，无可撤销 */
+  checks.splice(pos,1);
+  var msg="已撤销："+day.exercises[i].name;
+  /* 撤销一项后今日不再是全部完成：取消整日打卡记录，其他项的完成状态不动 */
+  if(hasPlanWorkout(k)){
+    state.workouts=state.workouts.filter(function(w){return !(w.date===k&&w.source==="plan");});
+    msg="已撤销："+day.exercises[i].name+"，今日打卡已取消";
+  }
+  state.checks[k]=checks;
+  save();
+  var y=window.scrollY;render();window.scrollTo(0,y);
+  toast(msg);
 }
 function completeToday(){
   var k=todayKey(),day=state.plan[weekdayIdx(k)];
