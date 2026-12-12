@@ -1001,6 +1001,7 @@ function render(){
   else if(tab==="admin")body=viewAdmin();
   else body=viewRecord();
   app.innerHTML=accountBarHtml()+body;
+  checkAdmin(); /* 每次渲染都确保问过管理者身份（内部有节流，不会重复请求） */
   if(tab==="record")maybeLoadBoard();
   if(tab==="admin")maybeLoadAdmin();
   if(tab==="diet"&&document.getElementById("fPresetBox"))foodSelChange();
@@ -3254,20 +3255,52 @@ var boardRows=null, boardError="", boardLoading=false, boardFetchedAt=0;
 var adminRows=null, adminError="", adminLoading=false, adminFetchedAt=0;
 var adminPendingDelete=null, adminDeleting=false;
 var isAdminFlag=false, adminCheckedFor=null;
+var adminCheckInFlight=false, adminLastCheckAt=0, adminRetryTimer=null, adminRetryCount=0;
 function isAdmin(){
   return !!(isAdminFlag&&authSession&&authSession.user&&adminCheckedFor===authSession.user.id);
 }
-function checkAdmin(){
-  if(!authSession||!authSession.user)return;
-  var uid=authSession.user.id;
-  if(adminCheckedFor===uid)return;
-  authedFetch("/rest/v1/rpc/is_admin",{method:"POST",body:{}}).then(function(r){
-    if(!authSession||authSession.user.id!==uid)return; /* 已切换账号，丢弃旧结果 */
-    adminCheckedFor=uid;
-    isAdminFlag=!!(r.ok&&r.data===true);
-    if(isAdminFlag)render(); /* 管理入口出现，刷新导航 */
-  }).catch(function(){/* 问不到就当普通用户，不显示入口 */});
+function resetAdminCheck(){
+  isAdminFlag=false;adminCheckedFor=null;
+  adminCheckInFlight=false;adminLastCheckAt=0;adminRetryCount=0;
+  clearTimeout(adminRetryTimer);adminRetryTimer=null;
 }
+/* 登录后、刷新恢复登录态后都会问数据库 is_admin()（POST /rest/v1/rpc/is_admin，
+   带 apikey 和登录 token）。问失败（网络抖动、函数刚开通还没生效等）不算数，
+   自动重试；切回页面、恢复联网时也会再问，直到问到明确结果。
+   问到 false 的普通账号每分钟最多再问一次，避免频繁请求。 */
+function checkAdmin(){
+  if(!authSession||!authSession.user||adminCheckInFlight)return;
+  var uid=authSession.user.id;
+  if(adminCheckedFor===uid&&isAdminFlag)return; /* 已确认是管理者 */
+  var now=Date.now();
+  if(adminCheckedFor===uid&&now-adminLastCheckAt<60000)return; /* 刚问过是普通账号 */
+  if(adminLastCheckAt&&now-adminLastCheckAt<2500)return; /* 刚失败过，等重试定时器 */
+  adminCheckInFlight=true;adminLastCheckAt=now;
+  authedFetch("/rest/v1/rpc/is_admin",{method:"POST",body:{}}).then(function(r){
+    adminCheckInFlight=false;
+    if(!authSession||authSession.user.id!==uid)return; /* 已切换账号，丢弃旧结果 */
+    if(!r.ok){scheduleAdminRetry();return;} /* 没问到明确结果，稍后重试 */
+    adminRetryCount=0;
+    adminCheckedFor=uid;
+    isAdminFlag=r.data===true;
+    if(isAdminFlag)render(); /* 管理入口出现，刷新导航和账号区 */
+  }).catch(function(){
+    adminCheckInFlight=false;
+    if(authSession&&authSession.user.id===uid)scheduleAdminRetry();
+  });
+}
+function scheduleAdminRetry(){
+  if(adminRetryTimer||adminRetryCount>=8)return;
+  adminRetryCount++;
+  var delay=Math.min(3000*Math.pow(2,adminRetryCount-1),60000);
+  adminRetryTimer=setTimeout(function(){adminRetryTimer=null;checkAdmin();},delay);
+}
+/* 从后台/别的页面切回来、或恢复联网时再确认一次管理者身份：
+   管理权限刚开通时不用退出重登，入口会自动出现 */
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible")checkAdmin();
+});
+window.addEventListener("online",function(){checkAdmin();});
 
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
@@ -3538,7 +3571,7 @@ function enterApp(session,nicknameHint){
   document.getElementById("authPassword").value="";
   tab="today";boardRows=null;boardFetchedAt=0;
   adminRows=null;adminFetchedAt=0;adminError="";adminPendingDelete=null;
-  isAdminFlag=false;adminCheckedFor=null;
+  resetAdminCheck();
   setSyncStatus("正在同步云端数据…");
   render();
   checkAdmin();
@@ -3550,7 +3583,7 @@ function forceLogout(msg){
   authSession=null;storeSession();
   boardRows=null;boardFetchedAt=0;
   adminRows=null;adminFetchedAt=0;adminError="";adminPendingDelete=null;
-  isAdminFlag=false;adminCheckedFor=null;
+  resetAdminCheck();
   if(tab==="admin")tab="today";
   document.getElementById("modal").innerHTML="";
   document.body.style.overflow="";
@@ -3579,10 +3612,11 @@ function logout(btn){
 }
 function accountBarHtml(){
   var nick=myNickname();
+  var email=authSession&&authSession.user?authSession.user.email:"";
   return '<div class="acct"><div class="acct-ava" aria-hidden="true">'+esc(nick.slice(0,1))+"</div>"
     +'<div class="acct-main"><b>'+esc(nick)
     +(isAdmin()?'<span class="board-tag admin">管理者</span>':"")
-    +'</b><span id="syncStatus">'+esc(syncStatusText)+"</span></div>"
+    +'</b><span>'+esc(email)+'</span><span id="syncStatus">'+esc(syncStatusText)+"</span></div>"
     +'<button type="button" class="btn-sm" onclick="logout(this)">退出登录</button></div>';
 }
 
