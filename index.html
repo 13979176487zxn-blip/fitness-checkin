@@ -539,6 +539,21 @@ body.auth-locked #authGate{display:block}
 .board-tag.done{background:var(--volt);color:var(--volt-ink)}
 .board-tag.doing{background:var(--notice);color:var(--warn);border:1px solid var(--notice-line)}
 .board-tag.none{background:var(--chip);color:var(--sub)}
+.board-tag.admin{background:var(--ink);color:var(--bg)}
+/* —— 管理页（仅管理者账号可见） —— */
+.admin-row{display:flex;align-items:center;gap:11px;background:var(--soft);border:1px solid transparent;border-radius:17px;padding:11px 12px;margin:8px 0}
+.admin-row.me{border-color:#9ccb3b;background:var(--accent-soft)}
+.admin-main{flex:1;min-width:0}
+.admin-main b{font-size:16px}
+.admin-main .ex-meta{white-space:normal}
+.admin-del{flex:none;color:var(--danger);border:1px solid var(--line);background:var(--card)}
+.admin-del:hover{border-color:var(--danger)}
+.admin-del:disabled{opacity:.55;cursor:wait;transform:none}
+.admin-summary{font-size:14px;color:var(--sub);margin:2px 0 6px}
+.admin-summary b{color:var(--ink);font-variant-numeric:tabular-nums}
+.btn-delete{width:100%;padding:15px;font-size:16px;border-radius:17px;background:var(--danger);border-color:transparent;color:#fff;font-weight:800}
+.btn-delete:hover{border-color:transparent}
+.btn-delete:disabled{opacity:.6;cursor:wait;transform:none}
 
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -965,23 +980,29 @@ function accHead(page,key,title,summary,open){
     +'<span class="acc-chev" aria-hidden="true">⌄</span></button>';
 }
 var TABS=[["today","今日",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>'],["plan","计划",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>'],["diet","饮食",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 9.5c0-2 2-2.2 2-4.2M13.5 9.5c0-2 2-2.2 2-4.2"/></svg>'],["record","统计",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 20v-9M12 20V5M18.5 20v-6.5"/></svg>']];
+var ADMIN_TAB=["admin","管理",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l7 2.6v5.2c0 4.6-3 7.7-7 9.2-4-1.5-7-4.6-7-9.2V6.1z"/><path d="M9.2 11.8l2 2 3.6-3.8"/></svg>'];
 function renderNav(){
-  document.getElementById("nav").innerHTML=TABS.map(function(t){
+  /* 管理入口只给管理者账号，普通用户底部导航里没有这一项 */
+  var tabs=isAdmin()?TABS.concat([ADMIN_TAB]):TABS;
+  document.getElementById("nav").innerHTML=tabs.map(function(t){
     return '<button class="'+(tab===t[0]?"on":"")+'" onclick="go(\''+t[0]+'\')"><span class="ic">'+t[2]+"</span>"+t[1]+"</button>";
   }).join("");
 }
 function go(t){tab=t;render();window.scrollTo(0,0);}
 function render(){
   if(!authSession)return; /* 未登录只显示登录页，不渲染主页 */
+  if(tab==="admin"&&!isAdmin())tab="today"; /* 普通账号进不了管理页 */
   renderNav();
   var app=document.getElementById("app");
   var body="";
   if(tab==="today")body=viewToday();
   else if(tab==="plan")body=viewPlan();
   else if(tab==="diet")body=viewDiet();
+  else if(tab==="admin")body=viewAdmin();
   else body=viewRecord();
   app.innerHTML=accountBarHtml()+body;
   if(tab==="record")maybeLoadBoard();
+  if(tab==="admin")maybeLoadAdmin();
   if(tab==="diet"&&document.getElementById("fPresetBox"))foodSelChange();
   if(document.getElementById("muscleCanvas"))initMuscleModel();
 }
@@ -3227,6 +3248,26 @@ var authSession=null;      /* {access_token,refresh_token,expires_at,user:{id,em
 var authMode="login", authBusy=false;
 var syncStatusText="已登录", syncTimer=null, syncInFlight=false, syncQueued=false;
 var boardRows=null, boardError="", boardLoading=false, boardFetchedAt=0;
+/* 管理者账号：页面不写死管理者是谁，登录后问数据库 is_admin()，
+   只有数据库认定的管理者才显示「管理」入口。真正的权限也在数据库策略里
+   （管理者可读全部 user_data、可删行），普通账号就算改页面也读不到、删不了别人的数据。 */
+var adminRows=null, adminError="", adminLoading=false, adminFetchedAt=0;
+var adminPendingDelete=null, adminDeleting=false;
+var isAdminFlag=false, adminCheckedFor=null;
+function isAdmin(){
+  return !!(isAdminFlag&&authSession&&authSession.user&&adminCheckedFor===authSession.user.id);
+}
+function checkAdmin(){
+  if(!authSession||!authSession.user)return;
+  var uid=authSession.user.id;
+  if(adminCheckedFor===uid)return;
+  authedFetch("/rest/v1/rpc/is_admin",{method:"POST",body:{}}).then(function(r){
+    if(!authSession||authSession.user.id!==uid)return; /* 已切换账号，丢弃旧结果 */
+    adminCheckedFor=uid;
+    isAdminFlag=!!(r.ok&&r.data===true);
+    if(isAdminFlag)render(); /* 管理入口出现，刷新导航 */
+  }).catch(function(){/* 问不到就当普通用户，不显示入口 */});
+}
 
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
@@ -3496,8 +3537,11 @@ function enterApp(session,nicknameHint){
   document.body.classList.remove("auth-locked");
   document.getElementById("authPassword").value="";
   tab="today";boardRows=null;boardFetchedAt=0;
+  adminRows=null;adminFetchedAt=0;adminError="";adminPendingDelete=null;
+  isAdminFlag=false;adminCheckedFor=null;
   setSyncStatus("正在同步云端数据…");
   render();
+  checkAdmin();
   return pullCloud(nicknameHint).then(function(){
     toast("欢迎回来，"+myNickname());
   });
@@ -3505,6 +3549,9 @@ function enterApp(session,nicknameHint){
 function forceLogout(msg){
   authSession=null;storeSession();
   boardRows=null;boardFetchedAt=0;
+  adminRows=null;adminFetchedAt=0;adminError="";adminPendingDelete=null;
+  isAdminFlag=false;adminCheckedFor=null;
+  if(tab==="admin")tab="today";
   document.getElementById("modal").innerHTML="";
   document.body.style.overflow="";
   document.body.classList.add("auth-locked");
@@ -3533,7 +3580,9 @@ function logout(btn){
 function accountBarHtml(){
   var nick=myNickname();
   return '<div class="acct"><div class="acct-ava" aria-hidden="true">'+esc(nick.slice(0,1))+"</div>"
-    +'<div class="acct-main"><b>'+esc(nick)+'</b><span id="syncStatus">'+esc(syncStatusText)+"</span></div>"
+    +'<div class="acct-main"><b>'+esc(nick)
+    +(isAdmin()?'<span class="board-tag admin">管理者</span>':"")
+    +'</b><span id="syncStatus">'+esc(syncStatusText)+"</span></div>"
     +'<button type="button" class="btn-sm" onclick="logout(this)">退出登录</button></div>';
 }
 
@@ -3565,12 +3614,13 @@ function boardMetrics(row){
   var me=!!(authSession&&row.id===authSession.user.id);
   if(me){
     var mine=boardSummary();
-    return {nickname:myNickname(),me:true,trainedToday:mine.trained,
+    return {id:row.id,updatedAt:row.updated_at||"",nickname:myNickname(),me:true,trainedToday:mine.trained,
       trainingToday:mine.training,streak:mine.streak,totalDays:mine.totalDays,protein:mine.protein};
   }
   var b=row.board&&typeof row.board==="object"?row.board:{};
   var fresh=b.date===k;
   return {
+    id:row.id,updatedAt:row.updated_at||"",
     nickname:row.nickname||"未命名",
     me:false,
     trainedToday:fresh&&!!b.trained,
@@ -3614,6 +3664,137 @@ function loadBoard(manual){
   });
 }
 
+/* —— 管理页（仅管理者账号）：看全部用户、删某人的云端数据行 —— */
+function viewAdmin(){
+  return "<h1>管理</h1>"
+    +'<p class="sub">全部注册用户的打卡概况，只有你这个管理者账号能看到。</p>'
+    +'<section class="card"><div class="st-card-head"><h2>全部用户</h2>'
+    +'<button type="button" class="btn-sm" onclick="loadAdmin(true)">刷新</button></div>'
+    +'<div id="adminBox">'+adminInnerHtml()+"</div>"
+    +'<p class="sub small" style="margin-top:10px">「删除数据」删的是这个人在云端的记录（计划、打卡、饮食），账号本身还在，他下次登录会从默认计划重新开始。删了不能恢复。</p>'
+    +"</section>";
+}
+function fmtUpdatedAt(iso){
+  if(!iso)return "—";
+  var d=new Date(iso);
+  if(isNaN(d.getTime()))return "—";
+  var hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  var k=todayKey();
+  var dk=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  if(dk===k)return "今天 "+hm;
+  if(dk===addDays(k,-1))return "昨天 "+hm;
+  return (d.getMonth()+1)+"月"+d.getDate()+"日 "+hm;
+}
+function adminInnerHtml(){
+  if(adminLoading&&!adminRows)return '<div class="empty">正在读取全部用户…</div>';
+  if(adminError&&!adminRows)return '<div class="empty">'+esc(adminError)
+    +'<br><button type="button" class="btn-sm" style="margin-top:10px" onclick="loadAdmin(true)">再试一次</button></div>';
+  if(!adminRows)return '<div class="empty">正在读取全部用户…</div>';
+  if(!adminRows.length)return '<div class="empty">还没有用户数据。朋友注册并登录后会出现在这里。</div>';
+  var trained=adminRows.filter(function(r){return r.trainedToday;}).length;
+  var h='<p class="admin-summary">共 <b>'+adminRows.length+"</b> 位用户 · 今日已训练 <b>"+trained+"</b> 人</p>";
+  h+=adminRows.map(function(r){
+    var tag=r.trainedToday?'<span class="board-tag done">今日已训练</span>'
+      :r.trainingToday?'<span class="board-tag doing">今日训练中</span>'
+      :'<span class="board-tag none">今日未训练</span>';
+    var right=r.me
+      ? '<span class="board-tag admin">管理者 · 我</span>'
+      : '<button type="button" class="btn-sm admin-del" onclick="askDeleteUser(\''
+        +esc(r.id)+'\')">删除数据</button>';
+    return '<div class="admin-row'+(r.me?" me":"")+'">'
+      +'<div class="admin-main"><b>'+esc(r.nickname)+"</b>"+tag
+      +'<div class="ex-meta">连续 '+r.streak+" 天 · 累计训练 "+r.totalDays
+      +" 天 · 今日蛋白质 "+fmtNum(r.protein)+"g</div>"
+      +'<div class="ex-meta">最近更新：'+esc(fmtUpdatedAt(r.updatedAt))+"</div></div>"
+      +right+"</div>";
+  }).join("");
+  if(adminRows.length===1&&adminRows[0].me){
+    h+='<p class="sub small" style="margin-top:10px">如果已经有朋友注册、这里却只看到你自己，说明管理权限还没在数据库开通，开通后点「刷新」就能看到全部用户。</p>';
+  }
+  return h;
+}
+function maybeLoadAdmin(){
+  if(!isAdmin()||adminLoading)return;
+  if(adminRows&&Date.now()-adminFetchedAt<60000)return;
+  loadAdmin(false);
+}
+function loadAdmin(manual){
+  if(!isAdmin()||adminLoading)return;
+  adminLoading=true;adminError="";
+  var box=document.getElementById("adminBox");
+  if(box&&!adminRows)box.innerHTML=adminInnerHtml();
+  /* 只读昵称和 board 摘要，不拉别人的完整记录 */
+  authedFetch("/rest/v1/user_data?select=id,nickname,board,updated_at&order=updated_at.desc")
+  .then(function(r){
+    adminLoading=false;
+    if(r.status===401){forceLogout("登录已过期，请重新登录");return;}
+    if(!r.ok){
+      adminError=(r.status===403||r.status===404)
+        ?"管理权限待开通：数据库还没给管理者账号放行，开通后点刷新就能看全部用户。"
+        :"用户列表读取失败，检查网络后点刷新。";
+    }else{
+      adminRows=(Array.isArray(r.data)?r.data:[]).map(boardMetrics).sort(function(a,b){
+        return (b.me-a.me)||String(b.updatedAt).localeCompare(String(a.updatedAt));
+      });
+      adminFetchedAt=Date.now();
+      if(manual)toast("用户列表已刷新");
+    }
+    var b=document.getElementById("adminBox");
+    if(b)b.innerHTML=adminInnerHtml();
+  }).catch(function(){
+    adminLoading=false;
+    adminError="用户列表读取失败，检查网络后点刷新。";
+    var b=document.getElementById("adminBox");
+    if(b)b.innerHTML=adminInnerHtml();
+  });
+}
+function askDeleteUser(id){
+  if(!isAdmin()||adminDeleting)return;
+  var row=(adminRows||[]).filter(function(r){return r.id===id;})[0];
+  if(!row||row.me)return; /* 不能删自己 */
+  adminPendingDelete=row;
+  openModal(sheetHead("删除这个用户的数据？")
+    +'<p>确定要删除「<b>'+esc(row.nickname)+'</b>」在云端的全部记录吗？他的计划、打卡和饮食记录都会被删掉，<b>不能恢复</b>。</p>'
+    +'<p class="sub">账号本身不会被删，他下次登录会从默认计划重新开始；他手机上若还留着本地记录，下次打开也可能重新同步上来。</p>'
+    +'<button type="button" class="btn-delete" id="adminDeleteBtn" style="margin-top:14px" onclick="confirmDeleteUser()">确认删除「'+esc(row.nickname)+'」的数据</button>'
+    +'<button type="button" class="btn-big btn-ghost" style="margin-top:8px" onclick="adminPendingDelete=null;closeModal()">取消，不删了</button>');
+}
+function confirmDeleteUser(){
+  var row=adminPendingDelete;
+  if(!isAdmin()||!row||row.me||adminDeleting)return;
+  if(authSession&&row.id===authSession.user.id)return; /* 不能删自己 */
+  adminDeleting=true;
+  var btn=document.getElementById("adminDeleteBtn");
+  if(btn){btn.disabled=true;btn.textContent="删除中…";}
+  authedFetch("/rest/v1/user_data?id=eq."+encodeURIComponent(row.id),{
+    method:"DELETE",
+    headers:{"Prefer":"return=representation"}
+  }).then(function(r){
+    adminDeleting=false;
+    if(r.status===401){adminPendingDelete=null;closeModal();forceLogout("登录已过期，请重新登录");return;}
+    var deleted=r.ok&&Array.isArray(r.data)&&r.data.length>0;
+    if(deleted){
+      adminPendingDelete=null;
+      adminRows=(adminRows||[]).filter(function(x){return x.id!==row.id;});
+      boardRows=null;boardFetchedAt=0; /* 排行榜也跟着刷新 */
+      closeModal();
+      var b=document.getElementById("adminBox");
+      if(b)b.innerHTML=adminInnerHtml();
+      toast("已删除「"+row.nickname+"」的数据");
+      return;
+    }
+    /* 403 是数据库没放行；返回空结果是策略挡住了删除，都按待开通提示 */
+    if(btn){btn.disabled=false;btn.textContent="确认删除「"+row.nickname+"」的数据";}
+    toast((r.status===403||r.ok)
+      ?"没删掉：管理权限待开通，数据库放行后就能删。"
+      :"删除失败，检查网络后再试。");
+  }).catch(function(){
+    adminDeleting=false;
+    if(btn){btn.disabled=false;btn.textContent="确认删除「"+row.nickname+"」的数据";}
+    toast("删除失败，检查网络后再试。");
+  });
+}
+
 /* —— 启动：有登录态直接进并拉云端；没有只显示登录页 —— */
 function bootAuth(){
   authSession=loadStoredSession();
@@ -3625,6 +3806,7 @@ function bootAuth(){
   document.body.classList.remove("auth-locked");
   setSyncStatus(lsGet(PENDING_KEY)?"待同步…":"正在同步云端数据…");
   render();
+  checkAdmin();
   if(lsGet(PENDING_KEY)){
     /* 本机有没推上去的改动，先推再拉，避免被云端旧数据覆盖 */
     cloudPush().then(function(ok){if(ok)pullCloud("");});
