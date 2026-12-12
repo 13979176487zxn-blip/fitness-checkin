@@ -241,6 +241,19 @@ nav button.on{color:var(--volt-ink);background:var(--volt);font-weight:850;box-s
 .meal-chips .chip:hover{border-color:#9ccb3b}
 .meal-chips .chip.on{background:var(--volt);color:var(--volt-ink);font-weight:850;
   box-shadow:0 7px 16px rgba(150,195,45,.35)}
+.kcal-goals{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:2px}
+.kcal-goal{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  text-align:center;padding:11px 4px 10px;border-radius:16px;background:var(--soft);
+  border:1.5px solid transparent;min-height:78px}
+.kcal-goal b{font-size:16px;font-weight:800;line-height:1.3}
+.kcal-goal span{font-size:11.5px;color:var(--sub);line-height:1.45;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kcal-goal:hover{border-color:#9ccb3b}
+.kcal-goal.on{background:var(--volt);border-color:var(--volt);color:var(--volt-ink);
+  box-shadow:0 8px 18px rgba(150,195,45,.38)}
+.kcal-goal.on span{color:rgba(34,51,10,.78);font-weight:650}
+.kcal-formula{background:var(--accent-soft);border-radius:14px;padding:11px 13px;margin-top:10px;
+  font-size:14.5px;line-height:1.55;font-variant-numeric:tabular-nums}
+.kcal-formula b{font-weight:850}
 .toast{position:fixed;left:50%;transform:translateX(-50%);
   bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   background:#132217;color:#eaffdf;border:1px solid rgba(200,240,75,.45);
@@ -348,7 +361,7 @@ function defaultPlan(){
 }
 function defaultState(){
   return {plan:defaultPlan(),checks:{},workouts:[],entries:[],weights:[],
-    settings:{weightKg:"",proteinPerKg:1.8,proteinTarget:"",kcalTarget:2200},noticeSeen:false};
+    settings:{weightKg:"",proteinPerKg:1.8,proteinTarget:"",kcalTarget:"",kcalMode:"auto",kcalGoal:"maintain"},noticeSeen:false};
 }
 var state;
 /* 旧记录兼容：只补缺失字段，不改已有数据结构（checks 仍是 {日期:[动作序号]}） */
@@ -373,7 +386,23 @@ function normalizeState(){
     }
   });
   state.weights=Object.keys(wmap).sort().map(function(d){return {date:d,kg:wmap[d]};});
-  state.settings=Object.assign({weightKg:"",proteinPerKg:1.8,proteinTarget:"",kcalTarget:2200},state.settings||{});
+  /* 热量目标迁移：旧版没有 kcalMode/kcalGoal，kcalTarget 是手动值（默认 2200）。
+     非 2200 的旧值视为用户自己改过的，保留为手动目标不丢失；正好 2200 视为旧默认值，
+     改为按体重自动算（默认维持 33 千卡/kg）。新版手动值同样存在 kcalTarget 里。 */
+  var _oldSettings=(state.settings&&typeof state.settings==="object")?state.settings:{};
+  var _hadKcalMode=_oldSettings.kcalMode==="auto"||_oldSettings.kcalMode==="manual";
+  var _oldKcal=parseFloat(_oldSettings.kcalTarget);
+  state.settings=Object.assign({weightKg:"",proteinPerKg:1.8,proteinTarget:"",kcalTarget:"",kcalMode:"auto",kcalGoal:"maintain"},_oldSettings);
+  if(["cut","maintain","bulk"].indexOf(state.settings.kcalGoal)<0)state.settings.kcalGoal="maintain";
+  if(!_hadKcalMode){
+    if(_oldKcal>0&&_oldKcal!==2200){state.settings.kcalMode="manual";state.settings.kcalTarget=Math.round(_oldKcal);}
+    else{state.settings.kcalMode="auto";state.settings.kcalTarget="";}
+  }else if(state.settings.kcalMode==="manual"){
+    if(_oldKcal>0)state.settings.kcalTarget=Math.round(_oldKcal);
+    else{state.settings.kcalMode="auto";state.settings.kcalTarget="";}
+  }else{
+    state.settings.kcalTarget="";
+  }
   state.noticeSeen=!!state.noticeSeen;
   if(state.weights.length)state.settings.weightKg=state.weights[state.weights.length-1].kg;
 }
@@ -476,6 +505,44 @@ function proteinTarget(){
   var w=weightKg(),per=parseFloat(state.settings.proteinPerKg)||1.8;
   return w?Math.round(w*per):null;
 }
+/* 每日热量目标：默认按最新体重自动算（减脂 28 / 维持 33 / 增肌 38 千卡每 kg），
+   体重一变目标自动跟着变；手动填了数值则以手动为准，清空后恢复自动。 */
+var KCAL_GOALS=[
+  {key:"cut",label:"减脂",perKg:28},
+  {key:"maintain",label:"维持",perKg:33},
+  {key:"bulk",label:"增肌",perKg:38}
+];
+function kcalGoalInfo(key){
+  for(var i=0;i<KCAL_GOALS.length;i++)if(KCAL_GOALS[i].key===key)return KCAL_GOALS[i];
+  return KCAL_GOALS[1];
+}
+function autoKcalTarget(kg,goalKey){
+  var w=(kg!=null&&kg!=="")?parseFloat(kg):weightKg();
+  if(!(w>0))return null;
+  return Math.round(w*kcalGoalInfo(goalKey||state.settings.kcalGoal).perKg);
+}
+function kcalTarget(){
+  if(state.settings.kcalMode==="manual"){
+    var t=parseFloat(state.settings.kcalTarget);
+    if(t>0)return Math.round(t);
+  }
+  return autoKcalTarget();
+}
+function kcalTargetNote(kin){
+  var kt=kcalTarget();
+  if(!kt)return "记体重后，热量目标按体重自动算（减脂 28 / 维持 33 / 增肌 38 千卡每 kg）。";
+  var left=kt-(kin||0);
+  var how=state.settings.kcalMode==="manual"
+    ? "手动目标"
+    : fmtKg(weightKg())+" kg × "+kcalGoalInfo(state.settings.kcalGoal).perKg+"（"+kcalGoalInfo(state.settings.kcalGoal).label+"）";
+  return "目标按 "+how+" 算，"+(left>=0?"还可吃 "+left+" 千卡":"已超 "+(-left)+" 千卡")+"。";
+}
+function kcalFormulaHtml(kg,goalKey){
+  var g=kcalGoalInfo(goalKey||state.settings.kcalGoal);
+  var w=(kg!=null&&kg!=="")?parseFloat(kg):weightKg();
+  if(!(w>0))return "先填体重，就会按 <b>体重 × "+g.perKg+" 千卡</b>（"+g.label+"）自动算出一天需要的热量。";
+  return "一天需要约 <b>"+fmtKg(w)+" kg × "+g.perKg+" = "+Math.round(w*g.perKg)+" 千卡</b>（"+g.label+"），体重变了会自动重算。";
+}
 function streaks(){
   var days={};state.workouts.forEach(function(w){days[w.date]=1;});
   var cur=0,cursor=days[todayKey()]?todayKey():addDays(todayKey(),-1);
@@ -540,7 +607,7 @@ function viewToday(){
   var doneDays={};state.workouts.forEach(function(w){doneDays[w.date]=1;});
   var weekCount=WEEK.filter(function(_,i){return doneDays[addDays(ws,i)];}).length;
   var prot=dayProtein(k), pt=proteinTarget(), kin=dayKcalIn(k), burn=dayBurn(k);
-  var kt=parseInt(state.settings.kcalTarget,10)||null;
+  var kt=kcalTarget();
   var checks=validChecks(k,day);
   var d=new Date();
   var h='<section class="hero"><div class="hero-top"><div>'
@@ -616,7 +683,7 @@ function viewToday(){
     h+='<div class="acc-body">'
       +(wLatest?'<div class="wgt-big" style="margin-top:12px">'+fmtKg((wToday||wLatest).kg)+' <small>kg'+(wToday?" · 今天":" · "+fmtDay(wLatest.date))+"</small></div>"
         +(wPrev?'<div class="wgt-delta '+(wLatest.kg<wPrev.kg?"down":wLatest.kg>wPrev.kg?"up":"")+'">'+weightDeltaText(wLatest.kg-wPrev.kg)+"</div>":"")
-        :'<p class="sub" style="margin-top:12px">记下今天的体重，运动消耗和蛋白质目标会自动按最新体重算。</p>')
+        :'<p class="sub" style="margin-top:12px">记下今天的体重，运动消耗、蛋白质和热量目标都会自动按最新体重算。</p>')
       +'<div style="margin-top:12px"><label for="twKg">今日体重（kg）</label>'
       +'<input id="twKg" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="如 70.5" value="'+(wToday?fmtKg(wToday.kg):"")+'"></div>'
       +'<button class="btn btn-big" onclick="saveWeightFrom(\'tw\')">'+(wToday?"更新今日体重":"保存今日体重")+"</button>"
@@ -827,16 +894,17 @@ function pickCustomFood(){
 }
 function viewDiet(){
   var k=dietDate, prot=dayProtein(k), pt=proteinTarget(), kin=dayKcalIn(k), burn=dayBurn(k);
-  var kt=parseInt(state.settings.kcalTarget,10)||null;
+  var kt=kcalTarget();
   var h="<h1>饮食</h1>"
     +'<div class="datebar"><button onclick="shiftDiet(-1)" aria-label="前一天">‹</button><b>'+fmtDay(k)+"（"+k+'）</b>'
     +'<button onclick="shiftDiet(1)" aria-label="后一天">›</button></div>';
   h+='<section class="card"><div class="kv"><span>蛋白质</span><b>'+fmtNum(prot)+" g"+(pt?" / 目标 "+pt+" g":"")+"</b></div>"
     +(pt?'<div class="bar"><i style="width:'+Math.min(100,prot/pt*100)+'%"></i></div>'
         +'<p class="sub small">'+(prot>=pt?"已达标 ✓":"还差 "+fmtNum(Math.round((pt-prot)*10)/10)+" g")+"</p>"
-       :'<p class="sub small">在「今日」或「记录」页记体重后自动算蛋白质目标。</p>')
+       :'<p class="sub small">在「今日」或「记录」页记体重后，蛋白质和热量目标都按体重自动算。</p>')
     +'<div class="kv"><span>热量摄入</span><b>'+kin+" 千卡"+(kt?" / 目标 "+kt:"")+"</b></div>"
     +(kt?'<div class="bar"><i style="width:'+Math.min(100,kin/kt*100)+'%"></i></div>':"")
+    +'<p class="sub small">'+kcalTargetNote(kin)+"</p>"
     +'<div class="kv"><span>运动消耗 / 净热量</span><b>'+burn+" / "+(kin-burn)+" 千卡</b></div></section>";
   var addOpen=dietOpen==="add";
   h+='<section class="acc'+(addOpen?" open":"")+'"><div class="acc-head-wrap">'
@@ -921,15 +989,32 @@ function viewDiet(){
     +accHead("diet","more","趋势与目标","最近 7 天 · 体重与每日目标",moreOpen)
     +"</div>";
   if(moreOpen){
+    var kcalManual=state.settings.kcalMode==="manual";
     h+='<div class="acc-body"><h3>最近 7 天</h3>'+trendHtml()
       +"<h3>目标设置</h3>"
       +'<div class="grid2">'
-      +'<div><label for="sWeight">体重（kg）</label><input id="sWeight" type="number" inputmode="decimal" min="0" value="'+esc(state.settings.weightKg)+'" placeholder="如 70"></div>'
+      +'<div><label for="sWeight">体重（kg）</label><input id="sWeight" type="number" inputmode="decimal" min="0" value="'+esc(state.settings.weightKg)+'" placeholder="如 70" oninput="kcalPreview()"></div>'
       +'<div><label for="sPerKg">蛋白质（g / kg 体重）</label><input id="sPerKg" type="number" inputmode="decimal" step="0.1" min="0" value="'+esc(state.settings.proteinPerKg)+'"></div>'
+      +'</div>'
+      +'<div style="margin-top:12px"><label>每日热量目标（按体重自动算，点选目标）</label>'
+      +'<div class="kcal-goals" role="group" aria-label="热量目标类型">'
+      +KCAL_GOALS.map(function(g){
+          var on=!kcalManual&&state.settings.kcalGoal===g.key;
+          var amt=autoKcalTarget(null,g.key);
+          return '<button type="button" class="kcal-goal'+(on?" on":"")+'" data-goal="'+g.key+'" aria-pressed="'+on+'" onclick="pickKcalGoal(\''+g.key+'\')">'
+            +"<b>"+g.label+"</b><span>"+g.perKg+" 千卡 / kg</span>"
+            +'<span class="kcal-goal-amt">'+(amt?amt+" 千卡/天":"填体重后算")+"</span></button>";
+        }).join("")
+      +'</div><div class="kcal-formula" id="kcalFormula">'
+      +(kcalManual
+          ? "当前是<b>手动目标 "+kcalTarget()+" 千卡/天</b>。点上方减脂 / 维持 / 增肌，或清空下面的手动值保存，就改回按体重自动算。"
+          : kcalFormulaHtml())
+      +"</div></div>"
+      +'<div class="grid2" style="margin-top:12px">'
       +'<div><label for="sProteinTarget">蛋白质目标直接填（g，可留空）</label><input id="sProteinTarget" type="number" inputmode="numeric" min="0" value="'+esc(state.settings.proteinTarget)+'" placeholder="留空按体重算"></div>'
-      +'<div><label for="sKcalTarget">每日热量目标（千卡）</label><input id="sKcalTarget" type="number" inputmode="numeric" min="0" value="'+esc(state.settings.kcalTarget)+'"></div>'
+      +'<div><label for="sKcalTarget">热量手动填（千卡，可留空）</label><input id="sKcalTarget" type="number" inputmode="numeric" min="0" value="'+(kcalManual?esc(state.settings.kcalTarget):"")+'" placeholder="留空按体重算" oninput="kcalPreview()"></div>'
       +'</div><button class="btn btn-big" onclick="saveSettings()">保存目标</button>'
-      +'<p class="sub small">这里改体重会记为今日体重；最新体重用于估算运动消耗和蛋白质目标，没记时按 70kg 估算消耗。历史体重在「记录」页的「每日体重」里看。食物数值是常见参考值，包装食品以标签为准。</p></div>';
+      +'<p class="sub small">热量和蛋白质目标都按最新体重自动算，体重变了目标自动更新；手动填了数值就以手动为准，清空保存恢复自动。这里改体重会记为今日体重，没记体重时运动消耗按 70kg 估算。历史体重在「记录」页的「每日体重」里看。食物数值是常见参考值，包装食品以标签为准。</p></div>';
   }
   h+="</section>";
   return h;
@@ -1046,13 +1131,45 @@ function delEntry(id){
   if(editingEntryId===id)editingEntryId=null;
   save();render();toast("已删除");
 }
+/* 点减脂/维持/增肌立即生效并保存（不清掉表单里其他未保存的输入，只更新公式区） */
+function pickKcalGoal(key){
+  state.settings.kcalGoal=kcalGoalInfo(key).key;
+  state.settings.kcalMode="auto";
+  state.settings.kcalTarget="";
+  var manualEl=document.getElementById("sKcalTarget");
+  if(manualEl)manualEl.value="";
+  save();kcalPreview();
+}
+/* 改体重或手动热量时实时预览：三档金额和公式跟着变，保存后正式生效 */
+function kcalPreview(){
+  var wEl=document.getElementById("sWeight");
+  var w=wEl?parseFloat(wEl.value):NaN;
+  if(!(w>0))w=weightKg();
+  var manualEl=document.getElementById("sKcalTarget");
+  var manual=manualEl?parseFloat(manualEl.value):NaN;
+  document.querySelectorAll(".kcal-goal").forEach(function(b){
+    var g=kcalGoalInfo(b.getAttribute("data-goal"));
+    var amt=b.querySelector(".kcal-goal-amt");
+    if(amt)amt.textContent=w>0?Math.round(w*g.perKg)+" 千卡/天":"填体重后算";
+    var on=!(manual>0)&&state.settings.kcalGoal===g.key;
+    b.classList.toggle("on",on);
+    b.setAttribute("aria-pressed",on);
+  });
+  var f=document.getElementById("kcalFormula");
+  if(!f)return;
+  f.innerHTML=manual>0
+    ? "当前是<b>手动目标 "+Math.round(manual)+" 千卡/天</b>。点上方减脂 / 维持 / 增肌，或清空手动值保存，就改回按体重自动算。"
+    : kcalFormulaHtml(w>0?w:null);
+}
 function saveSettings(){
   var sw=parseFloat(document.getElementById("sWeight").value);
   if(sw>0)upsertWeight(todayKey(),sw);
   else if(!latestWeight())state.settings.weightKg="";
   state.settings.proteinPerKg=document.getElementById("sPerKg").value;
   state.settings.proteinTarget=document.getElementById("sProteinTarget").value;
-  state.settings.kcalTarget=document.getElementById("sKcalTarget").value;
+  var manualKcal=parseFloat(document.getElementById("sKcalTarget").value);
+  if(manualKcal>0){state.settings.kcalMode="manual";state.settings.kcalTarget=Math.round(manualKcal);}
+  else{state.settings.kcalMode="auto";state.settings.kcalTarget="";}
   save();render();toast("目标已保存");
 }
 function viewRecord(){
@@ -1239,7 +1356,7 @@ function weightSectionHtml(){
       +'<div class="kv"><span>近 30 天变化</span><b>'+(c30?((c30.diff>0?"+":"")+fmtKg(c30.diff)+" kg"):"—")+"</b></div>"
       +"</div>";
   }else{
-    h+='<p class="sub" style="margin-top:12px">每天记一次体重，看变化趋势。最新体重会自动用于运动消耗估算和蛋白质目标计算。</p>';
+    h+='<p class="sub" style="margin-top:12px">每天记一次体重，看变化趋势。最新体重会自动用于运动消耗估算，以及蛋白质和热量目标计算。</p>';
   }
   h+='<div class="grid2" style="margin-top:12px">'
     +'<div><label for="rwDate">日期</label><input id="rwDate" type="date" aria-label="体重日期" max="'+todayKey()+'" value="'+formDate+'" onchange="weightDateChange(this.value)"></div>'
