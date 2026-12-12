@@ -514,6 +514,19 @@ body.auth-locked #authGate{display:block}
 .auth-note{color:#a9cbb2;font-size:13.5px;line-height:1.7;text-align:center;margin:16px 6px 0}
 .auth-submit{margin-top:4px}
 .auth-submit:disabled{opacity:.6;cursor:wait;transform:none}
+.auth-submit:disabled.captcha-wait{cursor:not-allowed}
+.auth-hint{font-size:12.5px;color:var(--sub);margin-top:5px}
+/* 人机验证：算术题点选答案，答对才能提交，防机器人批量注册/撞库 */
+.captcha-q{font-size:16px;font-weight:800;margin:2px 0 9px;font-variant-numeric:tabular-nums}
+.captcha-q .captcha-ok{color:var(--accent);font-size:13.5px;font-weight:750;margin-left:8px}
+.captcha-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.captcha-opt{min-height:50px;font-size:17px;font-weight:800;border-radius:14px;font-variant-numeric:tabular-nums}
+.captcha-opt.ok{background:var(--volt);border-color:transparent;color:var(--volt-ink)}
+.captcha-opt.bad{background:#fdecec;border-color:#f3c2c2;color:#a11f1f;animation:captchaShake .35s ease}
+@media (prefers-color-scheme: dark){.captcha-opt.bad{background:#3a1717;border-color:#5c2626;color:#fca5a5}}
+@keyframes captchaShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion: reduce){.captcha-opt.bad{animation:none}}
+.hp-field{position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
 .acct{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);
   border-radius:20px;padding:10px 12px;margin:2px 0 12px;box-shadow:var(--shadow)}
 .acct-ava{flex:none;width:42px;height:42px;border-radius:50%;background:var(--volt);color:var(--volt-ink);
@@ -698,6 +711,16 @@ nav button .ic svg{width:22px;height:22px}
 .profile-main b{display:block;font-size:22px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .profile-main span{display:block;font-size:13px;color:#b9d6c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .profile-main .syncStatusText{color:#dff3d8;font-size:12.5px}
+/* 顶部同步状态条：所有页面都能看到同步中 / 已同步时间，数据以账号云端为准 */
+main{padding-top:4px}
+.sync-bar{max-width:880px;margin:0 auto;padding:10px 18px 0;display:flex;align-items:center;
+  justify-content:flex-end;gap:7px;font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+body.auth-locked .sync-bar{display:none}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#65b32e;flex:none}
+.sync-bar.syncing .sync-dot{background:#f2c230;animation:syncPulse 1s ease-in-out infinite}
+.sync-bar.warn .sync-dot{background:var(--danger)}
+@keyframes syncPulse{50%{opacity:.3}}
+@media (prefers-reduced-motion: reduce){.sync-bar.syncing .sync-dot{animation:none}}
 .menu-btn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);
   border:1px solid var(--line);border-radius:24px;padding:17px;margin:12px 0;box-shadow:var(--shadow)}
 .menu-btn .grow{flex:1;min-width:0}
@@ -1006,19 +1029,29 @@ nav button.on .ic svg{transform:scale(1.14)}
       </div>
       <form id="authForm" onsubmit="return authSubmit(event)">
         <div class="auth-field hidden" id="authNickField">
-          <label for="authNickname">昵称（朋友排行榜上显示这个名字）</label>
-          <input id="authNickname" type="text" maxlength="16" autocomplete="nickname" placeholder="如：小明">
+          <label for="authNickname">昵称（朋友排行榜上显示这个名字，1–12 个字）</label>
+          <input id="authNickname" type="text" maxlength="12" autocomplete="nickname" placeholder="如：小明">
         </div>
         <div class="auth-field">
           <label for="authEmail">邮箱</label>
-          <input id="authEmail" type="email" autocomplete="username" inputmode="email" placeholder="如：xiaoming@qq.com" required>
+          <input id="authEmail" type="email" maxlength="254" autocomplete="username" inputmode="email" placeholder="如：xiaoming@qq.com" required>
         </div>
         <div class="auth-field">
           <label for="authPassword">密码</label>
-          <input id="authPassword" type="password" autocomplete="current-password" placeholder="至少 6 位" required>
+          <input id="authPassword" type="password" maxlength="72" autocomplete="current-password" placeholder="输入你的密码" required>
+          <div class="auth-hint hidden" id="authPwHint">至少 8 位，要同时有字母和数字，如 fitness2026</div>
+        </div>
+        <!-- 蜜罐：真人看不见也不会填，机器人自动填表会中招 -->
+        <div class="hp-field" aria-hidden="true">
+          <label>网站<input id="authWebsite" type="text" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <div class="auth-field" id="captchaField">
+          <label id="captchaLabel">人机验证：点一下正确答案</label>
+          <div class="captcha-q" id="captchaQ"></div>
+          <div class="captcha-opts" id="captchaOpts" role="group" aria-labelledby="captchaLabel"></div>
         </div>
         <div class="auth-err" id="authErr" role="alert"></div>
-        <button class="btn btn-big auth-submit" id="authSubmitBtn" type="submit">登录</button>
+        <button class="btn btn-big auth-submit captcha-wait" id="authSubmitBtn" type="submit" disabled>先完成人机验证</button>
       </form>
     </div>
     <div class="auth-feats" aria-hidden="true">
@@ -1026,9 +1059,10 @@ nav button.on .ic svg{transform:scale(1.14)}
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M12 14v3M8.5 20.5h7"/></svg>朋友排行榜</span>
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>连续打卡火焰</span>
     </div>
-    <p class="auth-note">第一次来点「注册新账号」，填昵称、邮箱和密码就能进，不用去邮箱点确认。注册后先回答几个小问题（想减脂还是增肌、身高体重、每周练几天），智能推荐你的一周计划，也可以自己改。<br>换手机时登录同一账号，计划、打卡和饮食记录都在。</p>
+    <p class="auth-note">第一次来点「注册新账号」，填昵称、邮箱和密码（至少 8 位含字母数字），点一下算术题答案就能进，不用去邮箱点确认。注册后先回答几个小问题（想减脂还是增肌、身高体重、每周练几天），智能推荐你的一周计划，也可以自己改。<br>换手机时登录同一账号，计划、打卡和饮食记录都在。</p>
   </div>
 </div>
+<div id="syncBar" class="sync-bar" role="status" aria-live="polite"><span class="sync-dot" aria-hidden="true"></span><span class="syncStatusText">已登录</span></div>
 <main id="app"></main>
 <nav id="nav" aria-label="主导航"></nav>
 <div id="modal"></div>
@@ -3468,6 +3502,11 @@ function closeModal(){
   editDraft=null;
   /* 向导打开期间暂停的待同步改动，关掉后继续推 */
   if(wasWiz&&authSession&&lsGet(PENDING_KEY))cloudPush();
+  /* 编辑期间云端有更新先记着，关掉弹窗再拉最新覆盖 */
+  else if(cloudRefreshDeferred&&authSession){
+    cloudRefreshDeferred=false;
+    setTimeout(function(){refreshFromCloud("deferred");},60);
+  }
 }
 function sheetHead(title){
   return '<div class="sheet-head"><h2>'+esc(title)+'</h2>'
@@ -4441,9 +4480,13 @@ function quizFreeModify(){
 var SB_URL="https://oklfzxfbbttvxssngvum.supabase.co";
 var SB_KEY="sb_publishable_0qk5JbdBrTrAYoN5I-NADg_xXB1YULy";
 var AUTH_KEY="fitness-auth-v1", OWNER_KEY="fitness-owner-v1", PENDING_KEY="fitness-pending-sync-v1";
+var CLOUD_AT_KEY="fitness-cloud-updated-v1"; /* 本机缓存对应的云端 updated_at，判断云端有没有更新 */
 var authSession=null;      /* {access_token,refresh_token,expires_at,user:{id,email},nickname} */
 var authMode="login", authBusy=false;
 var syncStatusText="已登录", syncTimer=null, syncInFlight=false, syncQueued=false;
+var syncRetryTimer=null, localRev=0;         /* localRev：本机改动计数，推送完成时判断期间有没有新改动 */
+var lastCloudAt=0;                           /* 已知云端版本时间（ms），云端比它新就以云端为准 */
+var pullInFlight=false, lastAutoPullAt=0, cloudRefreshDeferred=false;
 var boardRows=null, boardError="", boardLoading=false, boardFetchedAt=0;
 /* 管理者账号：页面不写死管理者是谁，登录后问数据库 is_admin()，
    只有数据库认定的管理者才显示「管理」入口。真正的权限也在数据库策略里
@@ -4519,6 +4562,37 @@ function loadStoredSession(){
 function setSyncStatus(t){
   syncStatusText=t;
   document.querySelectorAll(".syncStatusText").forEach(function(el){el.textContent=t;});
+  var bar=document.getElementById("syncBar");
+  if(bar){
+    var kind=/同步中|待同步|正在/.test(t)?"syncing":/失败|离线|待开通|过期|没同步/.test(t)?"warn":"";
+    bar.className="sync-bar"+(kind?" "+kind:"");
+  }
+}
+function fmtClock(d){
+  return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")
+    +":"+String(d.getSeconds()).padStart(2,"0");
+}
+function cloudAtMs(iso){var t=Date.parse(iso||"");return isNaN(t)?0:t;}
+function rememberCloudAt(iso){
+  var ms=typeof iso==="number"?iso:cloudAtMs(iso);
+  if(ms>0){
+    lastCloudAt=ms;
+    lsSet(CLOUD_AT_KEY,JSON.stringify({uid:authSession?authSession.user.id:"",at:ms}));
+  }
+}
+function loadCloudAt(uid){
+  try{
+    var o=JSON.parse(lsGet(CLOUD_AT_KEY)||"null");
+    if(o&&o.uid===uid&&o.at>0)return o.at;
+  }catch(e){}
+  return 0;
+}
+/* 本机只作缓存：退出登录（或云端记录被清空）时清掉这台设备上的账号数据，
+   换人用同一台手机也看不到上一个人的记录；重新登录从云端拉回全部。 */
+function clearLocalCache(){
+  lsSet(LS_KEY,null);lsSet(OWNER_KEY,null);lsSet(PENDING_KEY,null);lsSet(CLOUD_AT_KEY,null);
+  lastCloudAt=0;syncQueued=false;cloudRefreshDeferred=false;
+  clearTimeout(syncTimer);clearTimeout(syncRetryTimer);
 }
 function sbHeaders(token,extra){
   var h={"apikey":SB_KEY,"Content-Type":"application/json"};
@@ -4588,13 +4662,24 @@ function authedFetch(path,opts){
   });
 }
 
-/* —— 云同步：本地保存后防抖 1 秒上传整份数据 —— */
+/* ============================================================
+   数据以账号云端为准，跟着账号走，本机只作缓存：
+   - 登录/打开页面：从 Supabase user_data 拉取，覆盖本机显示；
+     本机有没推上去的改动且云端没更新时，先推本机改动不丢失。
+   - 每次修改：防抖 300ms 立即同步云端，顶部状态条显示同步中/已同步时间。
+   - 切回页面、窗口聚焦、恢复联网：自动拉云端最新，按 updated_at 判断，
+     云端更新就刷新页面数据；冲突（本机有未同步改动、云端也更新）以云端
+     最新为准，并弹窗提示本机改动已放弃。
+   - 换手机登录同一账号：本机无缓存也从云端拉回全部记录。
+   - 退出登录：清除本机该账号缓存（见 clearLocalCache / logout）。
+   ============================================================ */
 function scheduleCloudSync(){
   if(!authSession||wizOpen||quizOpen)return; /* 向导/测评没选完前不上传，避免默认计划占位 */
+  localRev++;
   lsSet(PENDING_KEY,"1");
   setSyncStatus("待同步…");
   clearTimeout(syncTimer);
-  syncTimer=setTimeout(function(){cloudPush();},1000);
+  syncTimer=setTimeout(function(){cloudPush();},300);
 }
 /* 排行榜摘要：只含朋友能看的四项，随每次同步一起上传 */
 function boardSummary(){
@@ -4611,6 +4696,12 @@ function boardSummary(){
     protein:dayProtein(k)
   };
 }
+function scheduleSyncRetry(){
+  clearTimeout(syncRetryTimer);
+  syncRetryTimer=setTimeout(function(){
+    if(authSession&&lsGet(PENDING_KEY)&&lsGet(OWNER_KEY)===authSession.user.id)cloudPush();
+  },20000);
+}
 function cloudPush(opts){
   opts=opts||{};
   if(!authSession||wizOpen||quizOpen)return Promise.resolve(false);
@@ -4620,13 +4711,15 @@ function cloudPush(opts){
   if(lsGet(OWNER_KEY)!==authSession.user.id)return Promise.resolve(false);
   if(syncInFlight&&!opts.keepalive){syncQueued=true;return Promise.resolve(false);}
   syncInFlight=true;
+  clearTimeout(syncTimer);clearTimeout(syncRetryTimer);
   setSyncStatus("同步中…");
-  var payload={id:authSession.user.id,nickname:myNickname(),data:state,
+  var uid=authSession.user.id, revAtStart=localRev;
+  var payload={id:uid,nickname:myNickname(),data:state,
     board:boardSummary(),updated_at:new Date().toISOString()};
   var send=function(body){
-    return authedFetch("/rest/v1/user_data",{
+    return authedFetch("/rest/v1/user_data?select=updated_at",{
       method:"POST",
-      headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
+      headers:{"Prefer":"resolution=merge-duplicates,return=representation"},
       keepalive:opts.keepalive,body:body});
   };
   return send(payload).then(function(r){
@@ -4638,20 +4731,26 @@ function cloudPush(opts){
     return r;
   }).then(function(r){
     syncInFlight=false;
+    if(!authSession||authSession.user.id!==uid)return false; /* 已退出/换号，丢弃旧结果 */
     if(r.ok){
-      lsSet(PENDING_KEY,null);
-      var d=new Date();
-      setSyncStatus("已同步到云端 "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"));
-      if(syncQueued){syncQueued=false;scheduleCloudSync();}
+      var rowAt=Array.isArray(r.data)&&r.data.length?r.data[0].updated_at:null;
+      rememberCloudAt(rowAt||payload.updated_at);
+      if(localRev===revAtStart&&!syncQueued)lsSet(PENDING_KEY,null);
+      setSyncStatus("已同步到云端 "+fmtClock(new Date()));
+      if(syncQueued||localRev!==revAtStart){syncQueued=false;scheduleCloudSync();}
+      else if(cloudRefreshDeferred){cloudRefreshDeferred=false;refreshFromCloud("deferred");}
       return true;
     }
     if(r.status===401){forceLogout("登录已过期，请重新登录");return false;}
     if(r.status===403)setSyncStatus("云同步待开通（数据库还差一步授权）");
-    else setSyncStatus("同步失败，稍后自动重试");
+    else{setSyncStatus("同步失败，稍后自动重试");scheduleSyncRetry();}
     return false;
   }).catch(function(){
     syncInFlight=false;
-    setSyncStatus("离线中，联网后自动同步");
+    if(authSession&&authSession.user.id===uid){
+      setSyncStatus("离线中，联网后自动同步");
+      scheduleSyncRetry();
+    }
     return false;
   });
 }
@@ -4661,65 +4760,217 @@ function cloudPush(opts){
 function prepareStateForUser(uid){
   if(lsGet(OWNER_KEY)!==uid){state=defaultState();normalizeState();}
 }
-/* 登录后拉云端，判定只看云端：
-   云端 user_data 有这个账号的数据 → 用云端，不弹向导；
-   云端为空（新注册账号，或还没完成首次定制）→ 必须先弹定制向导，
-   不管本机有没有旧数据，本机旧数据也不自动迁移给新账号
-   （同一手机上朋友注册不能继承别人的计划和记录）。
-   向导保存/用默认计划后才记归属、存本机并同步云端；
-   中途退出下次进来云端仍为空，还会再弹，不会被默认计划占位。 */
-function pullCloud(nicknameHint){
+function fetchCloudRow(){
   return authedFetch("/rest/v1/user_data?id=eq."+encodeURIComponent(authSession.user.id)
       +"&select=nickname,data,updated_at").then(function(r){
-    if(r.status===401){forceLogout("登录已过期，请重新登录");return false;}
-    if(!r.ok){
-      if(r.status===403)setSyncStatus("云同步待开通（数据库还差一步授权）");
-      else setSyncStatus("云端读取失败，先用本机数据");
-      return false;
-    }
+    if(r.status===401)return {authExpired:true};
+    if(!r.ok)return {error:r.status};
     var row=Array.isArray(r.data)&&r.data.length?r.data[0]:null;
     var cloud=row&&row.data;
-    var hasCloud=cloud&&typeof cloud==="object"&&Array.isArray(cloud.plan)&&cloud.plan.length===7;
-    if(hasCloud){
-      state=Object.assign(defaultState(),cloud);
-      normalizeState();saveLocal();
-      if(row.nickname)authSession.nickname=row.nickname;
-      lsSet(OWNER_KEY,authSession.user.id);storeSession();
-      setSyncStatus("已从云端同步");
-      render();
-      return true;
+    var hasCloud=!!(cloud&&typeof cloud==="object"&&Array.isArray(cloud.plan)&&cloud.plan.length===7);
+    return {row:row,hasCloud:hasCloud,cloudAt:hasCloud?cloudAtMs(row.updated_at):0};
+  });
+}
+/* 用云端数据覆盖本机显示（本机只留一份缓存），刷新页面 */
+function applyCloudRow(row,keepScroll){
+  var y=window.scrollY;
+  state=Object.assign(defaultState(),row.data);
+  normalizeState();saveLocal();
+  if(row.nickname)authSession.nickname=row.nickname;
+  lsSet(OWNER_KEY,authSession.user.id);storeSession();
+  lsSet(PENDING_KEY,null);
+  rememberCloudAt(row.updated_at);
+  boardRows=null;boardFetchedAt=0;   /* 排行榜/管理列表按新数据重读 */
+  adminRows=null;adminFetchedAt=0;
+  render();
+  if(keepScroll)window.scrollTo(0,y);
+}
+/* 云端为空 = 新账号（或记录被管理者清空）：清掉本机缓存、重置为全新状态，
+   必须先答问答测评智能推荐计划，不继承本机任何旧数据；
+   答完采用计划后才记归属、存缓存并同步云端，中途退出下次进来还会再弹。 */
+function startAsNewAccount(row,nicknameHint){
+  clearLocalCache();
+  state=defaultState();normalizeState();
+  if(nicknameHint)authSession.nickname=nicknameHint;
+  else if(row&&row.nickname)authSession.nickname=row.nickname;
+  storeSession();
+  setSyncStatus("先回答几个问题，智能推荐你的计划");
+  tab="today";
+  render(); /* 测评后面的主页也是全新账号的默认页，测评锁定覆盖，答完采用计划才进 */
+  openQuiz(true);
+}
+/* 登录后/打开页面时拉云端，判定只看云端：
+   云端有数据 → 以云端覆盖本机；本机有未同步改动且云端没更新 → 先推本机；
+   本机有未同步改动但云端已更新（冲突）→ 以云端为准并提示；
+   云端为空 → 新账号必答测评。换手机登录走的也是这条路，全部记录拉回。 */
+function pullCloud(nicknameHint){
+  if(pullInFlight)return Promise.resolve(false);
+  pullInFlight=true;
+  var uid=authSession.user.id;
+  var hadPendingMine=!!lsGet(PENDING_KEY)&&lsGet(OWNER_KEY)===uid;
+  return fetchCloudRow().then(function(res){
+    pullInFlight=false;
+    if(!authSession||authSession.user.id!==uid)return false;
+    if(res.authExpired){forceLogout("登录已过期，请重新登录");return false;}
+    if(res.error){
+      if(res.error===403)setSyncStatus("云同步待开通（数据库还差一步授权）");
+      else setSyncStatus("云端读取失败，先用本机缓存");
+      return false;
     }
-    /* 云端为空 = 新账号：重置为全新状态（不继承本机任何旧数据），必弹定制向导 */
-    state=defaultState();normalizeState();
-    if(nicknameHint)authSession.nickname=nicknameHint;
-    else if(row&&row.nickname)authSession.nickname=row.nickname;
-    storeSession();
-    setSyncStatus("先回答几个问题，智能推荐你的计划");
-    tab="today";
-    render(); /* 测评后面的主页也是全新账号的默认页，测评锁定覆盖，答完采用计划才进 */
-    openQuiz(true);
+    if(!res.hasCloud){startAsNewAccount(res.row,nicknameHint);return true;}
+    if(hadPendingMine&&res.cloudAt<=lastCloudAt&&lastCloudAt>0){
+      /* 云端没比本机缓存新，本机改动是最新，先推上去不丢失 */
+      return cloudPush();
+    }
+    var conflict=hadPendingMine&&lastCloudAt>0&&res.cloudAt>lastCloudAt;
+    applyCloudRow(res.row,false);
+    setSyncStatus("已从云端同步 "+fmtClock(new Date()));
+    if(conflict)toast("云端有更新的记录，已以云端为准，本机未同步的改动已放弃");
     return true;
   }).catch(function(){
-    setSyncStatus("离线中，先用本机数据");
+    pullInFlight=false;
+    if(authSession&&authSession.user.id===uid)setSyncStatus("离线中，先用本机缓存，联网后自动同步");
     return false;
   });
 }
-window.addEventListener("online",function(){
-  if(authSession&&lsGet(PENDING_KEY))cloudPush();
+/* 正在编辑时不打断：弹窗/向导/测评打开或输入框聚焦中，先记下待刷新，
+   关弹窗、输入框失焦后再拉，避免把正在填的内容冲掉 */
+function editingNow(){
+  if(wizOpen||quizOpen)return true;
+  var m=document.getElementById("modal");
+  if(m&&m.innerHTML)return true;
+  var a=document.activeElement;
+  return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+}
+/* 切回页面/恢复联网时自动拉云端最新：updated_at 比已知版本新才覆盖刷新；
+   云端没更新但本机有未同步改动时改推本机；冲突以云端为准并提示。 */
+function refreshFromCloud(reason,force){
+  if(!authSession||wizOpen||quizOpen)return Promise.resolve(false);
+  if(lsGet(OWNER_KEY)!==authSession.user.id)return Promise.resolve(false);
+  if(pullInFlight||syncInFlight){cloudRefreshDeferred=true;return Promise.resolve(false);}
+  var now=Date.now();
+  if(!force&&now-lastAutoPullAt<5000)return Promise.resolve(false); /* 切回+聚焦连发只拉一次 */
+  if(editingNow()){cloudRefreshDeferred=true;return Promise.resolve(false);}
+  lastAutoPullAt=now;
+  pullInFlight=true;
+  var uid=authSession.user.id;
+  var hadPending=!!lsGet(PENDING_KEY);
+  return fetchCloudRow().then(function(res){
+    pullInFlight=false;
+    if(!authSession||authSession.user.id!==uid)return false;
+    if(res.authExpired){forceLogout("登录已过期，请重新登录");return false;}
+    if(res.error){
+      if(res.error===403)setSyncStatus("云同步待开通（数据库还差一步授权）");
+      else if(navigator.onLine===false)setSyncStatus("离线中，联网后自动同步");
+      return false;
+    }
+    if(!res.hasCloud){
+      if(lastCloudAt>0){
+        /* 云端记录被清空（管理者删除）：本机缓存跟着清，重新定制 */
+        startAsNewAccount(res.row,"");
+        toast("云端记录已被清空，请重新定制你的计划");
+        return true;
+      }
+      return false;
+    }
+    if(res.cloudAt>lastCloudAt){
+      if(editingNow()){cloudRefreshDeferred=true;return false;}
+      applyCloudRow(res.row,true);
+      setSyncStatus("已从云端同步 "+fmtClock(new Date()));
+      toast(hadPending
+        ?"另一台设备有更新，已以云端记录为准，本机未同步的改动已放弃"
+        :"已同步另一台设备的最新记录");
+      return true;
+    }
+    /* 云端没更新：本机有改动就推上去，没有就确认已是最新 */
+    if(hadPending)return cloudPush();
+    if(/离线|失败/.test(syncStatusText))
+      setSyncStatus("已同步到云端 "+fmtClock(new Date(lastCloudAt||Date.now())));
+    return true;
+  }).catch(function(){
+    pullInFlight=false;
+    if(authSession&&authSession.user.id===uid&&navigator.onLine===false)
+      setSyncStatus("离线中，联网后自动同步");
+    return false;
+  });
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible")refreshFromCloud("visible");
+});
+window.addEventListener("focus",function(){refreshFromCloud("focus");});
+window.addEventListener("pageshow",function(e){if(e.persisted)refreshFromCloud("pageshow");});
+window.addEventListener("online",function(){refreshFromCloud("online",true);});
+document.addEventListener("focusout",function(){
+  if(cloudRefreshDeferred)setTimeout(function(){
+    if(cloudRefreshDeferred&&!editingNow()){cloudRefreshDeferred=false;refreshFromCloud("deferred");}
+  },350);
 });
 window.addEventListener("pagehide",function(){
   if(authSession&&lsGet(PENDING_KEY))cloudPush({keepalive:true});
 });
 
-/* —— 登录门 —— */
+/* —— 登录门 + 防机器人 ——
+   人机验证（算术题点选，答对才能提交）、蜜罐字段、同一设备注册冷却、
+   登录失败节流、注册密码至少 8 位含字母数字、昵称 1–12 字。
+   都是前端拦截，挡批量脚本；正常用户点一下答案就能进，老账号旧密码照常登录。 */
+var REG_LOG_KEY="fitness-reg-log-v1", LOGIN_FAIL_KEY="fitness-login-fail-v1";
+var captchaAnswer=null, captchaOk=false;
+function authSubmitLabel(){return authMode==="register"?"注册并进入":"登录";}
+function refreshAuthSubmitBtn(){
+  var btn=document.getElementById("authSubmitBtn");
+  if(!btn||authBusy)return;
+  btn.disabled=!captchaOk;
+  btn.className="btn btn-big auth-submit"+(captchaOk?"":" captcha-wait");
+  btn.textContent=captchaOk?authSubmitLabel():"先完成人机验证";
+}
+/* 出一道小算术题：加/减/乘，四个选项点选；答错换新题，答对才启用提交 */
+function resetCaptcha(){
+  captchaOk=false;
+  var ops=["+","-","×"], op=ops[Math.floor(Math.random()*ops.length)];
+  var a,b,ans;
+  if(op==="+"){a=2+Math.floor(Math.random()*18);b=2+Math.floor(Math.random()*18);ans=a+b;}
+  else if(op==="-"){a=5+Math.floor(Math.random()*20);b=1+Math.floor(Math.random()*(a-1));ans=a-b;}
+  else{a=2+Math.floor(Math.random()*8);b=2+Math.floor(Math.random()*8);ans=a*b;}
+  captchaAnswer=ans;
+  var opts=[ans];
+  while(opts.length<4){
+    var d=ans+[-3,-2,-1,1,2,3,5,-5][Math.floor(Math.random()*8)];
+    if(d>=0&&opts.indexOf(d)<0)opts.push(d);
+  }
+  opts.sort(function(){return Math.random()-.5;});
+  var q=document.getElementById("captchaQ"), box=document.getElementById("captchaOpts");
+  if(q)q.textContent=a+" "+op+" "+b+" = ?";
+  if(box)box.innerHTML=opts.map(function(n){
+    return '<button type="button" class="captcha-opt" onclick="captchaPick(this,'+n+')">'+n+"</button>";
+  }).join("");
+  refreshAuthSubmitBtn();
+}
+function captchaPick(btn,n){
+  if(captchaOk||authBusy)return;
+  if(n===captchaAnswer){
+    captchaOk=true;
+    btn.className="captcha-opt ok";btn.textContent=n+" ✓";
+    var q=document.getElementById("captchaQ");
+    if(q)q.innerHTML=q.textContent+'<span class="captcha-ok">验证通过</span>';
+    showAuthError("");
+    refreshAuthSubmitBtn();
+  }else{
+    btn.className="captcha-opt bad";
+    showAuthError("算错了，再试一道新的。");
+    setTimeout(resetCaptcha,450);
+  }
+}
 function setAuthMode(mode){
   authMode=mode;
   document.getElementById("authTabLogin").className=mode==="login"?"on":"";
   document.getElementById("authTabRegister").className=mode==="register"?"on":"";
   document.getElementById("authNickField").className="auth-field"+(mode==="register"?"":" hidden");
-  document.getElementById("authSubmitBtn").textContent=mode==="register"?"注册并进入":"登录";
-  document.getElementById("authPassword").setAttribute("autocomplete",mode==="register"?"new-password":"current-password");
+  var pw=document.getElementById("authPassword");
+  pw.setAttribute("autocomplete",mode==="register"?"new-password":"current-password");
+  pw.placeholder=mode==="register"?"至少 8 位，含字母和数字":"输入你的密码";
+  document.getElementById("authPwHint").className="auth-hint"+(mode==="register"?"":" hidden");
   showAuthError("");
+  resetCaptcha(); /* 切换登录/注册换一道题，旧验证不沿用 */
 }
 function showAuthError(msg){
   var el=document.getElementById("authErr");
@@ -4731,33 +4982,99 @@ function authErrorText(r){
   var msg=(d.msg||d.message||d.error_description||d.error||"")+"";
   if(/invalid login credentials/i.test(msg))return "邮箱或密码不对，再检查一下。没注册过的话点上面「注册新账号」。";
   if(/already registered|already exists/i.test(msg))return "这个邮箱已经注册过了，点上面「登录」直接进。";
-  if(/password.*at least|weak password/i.test(msg))return "密码太短了，至少 6 位。";
+  if(/password.*at least|weak password/i.test(msg))return "密码太弱了，至少 8 位并同时有字母和数字。";
   if(/invalid email|unable to validate email/i.test(msg))return "邮箱格式不对，检查一下有没有打错。";
   if(/rate limit|too many/i.test(msg))return "尝试太频繁了，等一分钟再试。";
   if(/signups not allowed|signup.*disabled/i.test(msg))return "暂时不能注册，联系管理员看看。";
   return msg?("没成功："+msg):"没成功，检查网络后再试一次。";
 }
+/* 同一设备注册冷却：两次注册至少隔 60 秒，1 小时最多 3 个，24 小时最多 5 个。
+   只记成功注册的时间，正常用户注册一次不受影响，帮朋友注册等一分钟即可。 */
+function readTimeLog(key){
+  try{
+    var arr=JSON.parse(lsGet(key)||"[]");
+    if(Array.isArray(arr))return arr.filter(function(t){return typeof t==="number";});
+  }catch(e){}
+  return [];
+}
+function regCooldownLeftSec(){
+  var now=Date.now(), log=readTimeLog(REG_LOG_KEY).filter(function(t){return now-t<86400000;});
+  lsSet(REG_LOG_KEY,JSON.stringify(log));
+  if(!log.length)return 0;
+  var last=log[log.length-1];
+  if(now-last<60000)return Math.ceil((60000-(now-last))/1000);
+  var inHour=log.filter(function(t){return now-t<3600000;});
+  if(inHour.length>=3)return Math.ceil((3600000-(now-inHour[0]))/1000);
+  if(log.length>=5)return Math.ceil((86400000-(now-log[0]))/1000);
+  return 0;
+}
+function recordRegistration(){
+  var log=readTimeLog(REG_LOG_KEY);log.push(Date.now());
+  lsSet(REG_LOG_KEY,JSON.stringify(log.slice(-20)));
+}
+/* 登录失败节流：10 分钟内错 8 次，冷却 2 分钟再试（防撞库），输错几次不受影响 */
+function loginCooldownLeftSec(){
+  var now=Date.now(), log=readTimeLog(LOGIN_FAIL_KEY).filter(function(t){return now-t<600000;});
+  if(log.length<8)return 0;
+  var left=120000-(now-log[log.length-1]);
+  return left>0?Math.ceil(left/1000):0;
+}
+function recordLoginFail(){
+  var log=readTimeLog(LOGIN_FAIL_KEY);log.push(Date.now());
+  lsSet(LOGIN_FAIL_KEY,JSON.stringify(log.slice(-20)));
+}
+function fmtWait(sec){
+  if(sec<60)return sec+" 秒";
+  var m=Math.ceil(sec/60);
+  return m>=60?Math.ceil(m/60)+" 小时":m+" 分钟";
+}
 function authSubmit(ev){
   ev.preventDefault();
   if(authBusy)return false;
+  /* 蜜罐被填 = 自动填表脚本，直接拦下不发请求 */
+  if(document.getElementById("authWebsite").value){
+    showAuthError("验证没通过，刷新页面再试一次。");
+    resetCaptcha();
+    return false;
+  }
+  if(!captchaOk){showAuthError("先点一下人机验证的正确答案。");return false;}
   var email=document.getElementById("authEmail").value.trim().toLowerCase();
   var password=document.getElementById("authPassword").value;
-  var nickname=document.getElementById("authNickname").value.trim();
-  if(authMode==="register"&&!nickname){showAuthError("先填个昵称，朋友排行榜上显示这个名字。");return false;}
+  var nickname=document.getElementById("authNickname").value.trim().replace(/\s+/g," ");
+  if(authMode==="register"){
+    if(!nickname){showAuthError("先填个昵称，朋友排行榜上显示这个名字。");return false;}
+    if(nickname.length>12){showAuthError("昵称太长了，最多 12 个字。");return false;}
+    if(/[<>&"'\\]/.test(nickname)){showAuthError("昵称里别带 < > 等符号，换个名字试试。");return false;}
+    var wait=regCooldownLeftSec();
+    if(wait>0){showAuthError("这台设备刚注册过账号，为防机器人批量注册，请等 "+fmtWait(wait)+" 再注册新账号。已经有账号的话直接点上面「登录」。");return false;}
+  }else{
+    var lwait=loginCooldownLeftSec();
+    if(lwait>0){showAuthError("登录失败次数有点多，请等 "+fmtWait(lwait)+" 再试。");return false;}
+  }
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){showAuthError("邮箱格式不对，检查一下有没有打错。");return false;}
-  if(password.length<6){showAuthError("密码至少 6 位。");return false;}
+  if(authMode==="register"){
+    if(password.length<8||!/[A-Za-z]/.test(password)||!/\d/.test(password)){
+      showAuthError("密码至少 8 位，要同时有字母和数字，如 fitness2026。");return false;
+    }
+  }else if(!password){
+    showAuthError("先填密码。");return false;
+  }
+  /* 老账号旧密码（6 位等）照常登录，新规则只管新注册 */
   authBusy=true;
   var btn=document.getElementById("authSubmitBtn");
   btn.disabled=true;btn.textContent=authMode==="register"?"注册中…":"登录中…";
   showAuthError("");
-  var req=authMode==="register"
+  var mode=authMode;
+  var req=mode==="register"
     ? sbFetch("/auth/v1/signup",{method:"POST",body:{email:email,password:password,data:{nickname:nickname}}})
     : sbFetch("/auth/v1/token?grant_type=password",{method:"POST",body:{email:email,password:password}});
   req.then(function(r){
     if(r.ok&&r.data&&r.data.access_token){
+      if(mode==="register")recordRegistration();else lsSet(LOGIN_FAIL_KEY,null);
       return enterApp(sessionFromAuth(r.data,nickname),nickname);
     }
-    if(r.ok&&authMode==="register"){
+    if(r.ok&&mode==="register"){
+      recordRegistration();
       /* 注册成功但没直接给登录态时，立刻用刚填的账号登录 */
       return sbFetch("/auth/v1/token?grant_type=password",{method:"POST",body:{email:email,password:password}})
         .then(function(r2){
@@ -4766,18 +5083,21 @@ function authSubmit(ev){
           setAuthMode("login");
         });
     }
+    if(mode==="login")recordLoginFail();
     showAuthError(authErrorText(r));
   }).catch(function(){
     showAuthError("连不上服务器，检查网络后再试一次。");
   }).then(function(){
-    authBusy=false;btn.disabled=false;
-    btn.textContent=authMode==="register"?"注册并进入":"登录";
+    authBusy=false;
+    resetCaptcha(); /* 每次提交后换新题，下次登录/注册重新验证 */
   });
   return false;
 }
+resetCaptcha();
 function enterApp(session,nicknameHint){
   authSession=session;
   storeSession();
+  lastCloudAt=loadCloudAt(session.user.id);
   prepareStateForUser(session.user.id); /* 本机是别人的数据时先隔离，拉云端后再判定 */
   document.body.classList.remove("auth-locked");
   document.getElementById("authPassword").value="";
@@ -4791,8 +5111,13 @@ function enterApp(session,nicknameHint){
     if(!wizOpen&&!quizOpen)toast("欢迎回来，"+myNickname());
   });
 }
-function forceLogout(msg){
+function forceLogout(msg,clearCache){
   authSession=null;storeSession();
+  clearTimeout(syncTimer);clearTimeout(syncRetryTimer);
+  syncQueued=false;cloudRefreshDeferred=false;
+  /* 主动退出登录清本机缓存；登录过期被动退出保留缓存，
+     同一账号重新登录时未同步改动还能先推上去（云端更新则以云端为准）。 */
+  if(clearCache){clearLocalCache();state=defaultState();normalizeState();}
   wizOpen=false;wiz=null;wizSaveArmed=false;
   quizOpen=false;quiz=null;
   var qg=document.getElementById("quizGate");
@@ -4818,10 +5143,14 @@ function logout(btn){
   }
   logoutArmed=false;clearTimeout(logoutTimer);
   var token=authSession?authSession.access_token:"";
-  var finish=function(){forceLogout("");toast("已退出登录");};
-  /* 退出前把还没同步的改动推上去 */
+  /* 退出前把还没同步的改动推上去，然后清除本机该账号缓存——
+     记录都在云端账号里，重新登录（任何手机）自动拉回。 */
   var pushFirst=lsGet(PENDING_KEY)?cloudPush():Promise.resolve(true);
-  pushFirst.then(function(){
+  pushFirst.then(function(pushed){
+    var finish=function(){
+      forceLogout("",true);
+      toast(pushed?"已退出登录，本机记录已清除":"已退出登录；有改动没同步上，本机记录已清除");
+    };
     if(token)sbFetch("/auth/v1/logout",{method:"POST",token:token,body:{}}).then(finish,finish);
     else finish();
   });
@@ -4852,7 +5181,7 @@ function viewMe(){
   if(infoOpen){
     h+='<div class="acc-body">'
       +'<div style="margin-top:12px"><label for="meNickname">昵称（朋友排行榜上显示这个名字）</label>'
-      +'<div class="row"><input id="meNickname" type="text" maxlength="16" autocomplete="nickname" value="'+esc(nick)+'" placeholder="如：小明">'
+      +'<div class="row"><input id="meNickname" type="text" maxlength="12" autocomplete="nickname" value="'+esc(nick)+'" placeholder="如：小明">'
       +'<button type="button" class="btn narrow" onclick="saveNickname()">保存昵称</button></div></div>'
       +'<div class="kv" style="margin-top:8px"><span>登录邮箱</span><b>'+esc(email)+"</b></div>"
       +'<div class="kv"><span>账号身份</span><b>'+(isAdmin()?"管理者":"普通用户")+"</b></div>"
@@ -4941,8 +5270,8 @@ function viewMe(){
   if(dataOpen){
     h+='<div class="acc-body">'
       +'<div class="kv" style="margin-top:10px"><span>同步状态</span><b class="syncStatusText">'+esc(syncStatusText)+"</b></div>"
-      +'<button class="btn btn-big" id="syncNowBtn" onclick="syncNow(this)">立即同步到云端</button>'
-      +'<p class="sub" style="margin-top:12px">你的计划、打卡、饮食和体重数据保存在<b>你的账号云端</b>，换手机登录同一账号自动同步。朋友在排行榜里只能看到你的昵称、今天练没练、连续天数和今日蛋白质，改不了你的数据。也可以导出备份文件留底，之后可导入恢复。</p>'
+      +'<button class="btn btn-big" id="syncNowBtn" onclick="syncNow(this)">立即同步（拉取云端最新）</button>'
+      +'<p class="sub" style="margin-top:12px">你的计划、打卡、饮食和体重数据以<b>账号云端</b>为准，跟着账号走：每次修改立刻同步，切回页面或恢复联网自动拉取最新，换手机登录同一账号全部记录都在；这台手机只留缓存，退出登录会自动清除。朋友在排行榜里只能看到你的昵称、今天练没练、连续天数和今日蛋白质，改不了你的数据。也可以导出备份文件留底，之后可导入恢复。</p>'
       +'<div class="row"><button onclick="exportData()">导出备份</button>'
       +'<button onclick="document.getElementById(\'importFile\').click()">导入备份</button></div>'
       +'<input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(this)">'
@@ -4968,7 +5297,7 @@ function saveNickname(){
   var inp=document.getElementById("meNickname");
   var nick=inp?inp.value.trim():"";
   if(!nick){toast("昵称不能为空");if(inp)inp.focus();return;}
-  if(nick.length>16)nick=nick.slice(0,16);
+  if(nick.length>12)nick=nick.slice(0,12);
   if(!authSession)return;
   authSession.nickname=nick;
   storeSession();
@@ -4981,10 +5310,16 @@ function saveNickname(){
 }
 function syncNow(btn){
   if(btn){btn.disabled=true;btn.textContent="同步中…";}
-  cloudPush().then(function(ok){
+  /* 手动同步也以云端为准：云端更新先拉下来覆盖，本机有改动且云端没更新才推上去 */
+  var done=function(ok){
     render();
-    toast(ok?"已同步到云端":"同步没完成，看上面的同步状态，稍后会自动重试");
-  });
+    toast(ok?"已和云端同步":"同步没完成，看上面的同步状态，稍后会自动重试");
+  };
+  if(lsGet(OWNER_KEY)===authSession.user.id&&lastCloudAt>0){
+    refreshFromCloud("manual",true).then(done,done);
+  }else{
+    pullCloud("").then(done,done);
+  }
 }
 
 /* —— 朋友排行榜（独立页面，只读） —— */
@@ -5179,7 +5514,7 @@ function askDeleteUser(id){
   adminPendingDelete=row;
   openModal(sheetHead("删除这个用户的数据？")
     +'<p>确定要删除「<b>'+esc(row.nickname)+'</b>」在云端的全部记录吗？他的计划、打卡和饮食记录都会被删掉，<b>不能恢复</b>。</p>'
-    +'<p class="sub">账号本身不会被删，他下次登录会从默认计划重新开始；他手机上若还留着本地记录，下次打开也可能重新同步上来。</p>'
+    +'<p class="sub">账号本身不会被删，他下次打开会看到云端已清空、重新定制计划；他手机上的缓存会被云端覆盖清除，不会再同步上来。</p>'
     +'<button type="button" class="btn-delete" id="adminDeleteBtn" style="margin-top:14px" onclick="confirmDeleteUser()">确认删除「'+esc(row.nickname)+'」的数据</button>'
     +'<button type="button" class="btn-big btn-ghost" style="margin-top:8px" onclick="adminPendingDelete=null;closeModal()">取消，不删了</button>');
 }
@@ -5228,18 +5563,14 @@ function bootAuth(){
     return;
   }
   document.body.classList.remove("auth-locked");
+  lastCloudAt=loadCloudAt(authSession.user.id);
   prepareStateForUser(authSession.user.id); /* 本机是别人的数据时先隔离，拉云端后再判定 */
-  var minePending=lsGet(PENDING_KEY)&&lsGet(OWNER_KEY)===authSession.user.id;
-  setSyncStatus(minePending?"待同步…":"正在同步云端数据…");
+  setSyncStatus("正在同步云端数据…");
   render();
   checkAdmin();
-  if(minePending){
-    /* 本账号有没推上去的改动，先推再拉，避免被云端旧数据覆盖；
-       归属不是本账号的待同步标记不推（防串号），直接拉云端判定 */
-    cloudPush().then(function(ok){if(ok)pullCloud("");else pullCloud("");});
-  }else{
-    pullCloud("");
-  }
+  /* 以云端为准拉取覆盖本机缓存；本机有未同步改动且云端没更新时
+     pullCloud 会先推本机，云端已更新（冲突）则以云端为准并提示 */
+  pullCloud("");
 }
 
 bootAuth();
