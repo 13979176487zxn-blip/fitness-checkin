@@ -3,8 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#0c1f14">
+<meta name="color-scheme" id="metaColorScheme" content="light">
+<meta name="theme-color" id="metaThemeColor" content="#f5f7fa">
+<script>
+/* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
+   想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
+(function(){
+  var t="light";
+  try{if(localStorage.getItem("fitness-theme-v1")==="dark")t="dark";}catch(e){}
+  document.documentElement.setAttribute("data-theme",t);
+  if(t==="dark"){
+    document.getElementById("metaColorScheme").setAttribute("content","dark");
+    document.getElementById("metaThemeColor").setAttribute("content","#0f1210");
+  }
+})();
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -22,15 +35,13 @@
   --shadow:0 10px 28px rgba(18,38,24,.07),0 2px 6px rgba(18,38,24,.05);
   --shadow-lg:0 18px 44px rgba(12,31,20,.22);
 }
-@media (prefers-color-scheme: dark){
-  :root{
+  html[data-theme="dark"]{
     --bg:#090d0a; --card:#141a15; --soft:#1a211b; --ink:#eef5ec; --sub:#9aa89d; --line:#263028;
     --accent:#b9e95c; --volt:#c8f04b; --volt-ink:#22330a; --accent-soft:#22331a;
     --hero:#0d2417; --hero2:#08130c; --warn:#fbbf24; --danger:#f87171;
     --chip:#1e2820; --input:#0f1510; --notice:#2a2210; --notice-line:#4a3d1a;
     --navbg:rgba(20,26,21,.92); --shadow:none; --shadow-lg:0 18px 44px rgba(0,0,0,.55);
   }
-}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);
@@ -509,7 +520,7 @@ body.auth-locked #authGate{display:block}
 .auth-tabs button.on{background:var(--volt);color:var(--volt-ink);font-weight:850;box-shadow:0 6px 16px rgba(150,195,45,.35)}
 .auth-field{margin-bottom:12px}
 .auth-err{display:none;background:#fdecec;color:#a11f1f;border:1px solid #f3c2c2;border-radius:14px;padding:11px 13px;font-size:14px;margin-bottom:12px;line-height:1.55}
-@media (prefers-color-scheme: dark){.auth-err{background:#3a1717;color:#fca5a5;border-color:#5c2626}}
+html[data-theme="dark"] .auth-err{background:#3a1717;color:#fca5a5;border-color:#5c2626}
 .auth-err.show{display:block}
 .auth-note{color:#a9cbb2;font-size:13.5px;line-height:1.7;text-align:center;margin:16px 6px 0}
 .auth-submit{margin-top:4px}
@@ -523,7 +534,7 @@ body.auth-locked #authGate{display:block}
 .captcha-opt{min-height:50px;font-size:17px;font-weight:800;border-radius:14px;font-variant-numeric:tabular-nums}
 .captcha-opt.ok{background:var(--volt);border-color:transparent;color:var(--volt-ink)}
 .captcha-opt.bad{background:#fdecec;border-color:#f3c2c2;color:#a11f1f;animation:captchaShake .35s ease}
-@media (prefers-color-scheme: dark){.captcha-opt.bad{background:#3a1717;border-color:#5c2626;color:#fca5a5}}
+html[data-theme="dark"] .captcha-opt.bad{background:#3a1717;border-color:#5c2626;color:#fca5a5}
 @keyframes captchaShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @media (prefers-reduced-motion: reduce){.captcha-opt.bad{animation:none}}
 .hp-field{position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -839,7 +850,7 @@ nav button.on .ic svg{transform:scale(1.14)}
   background:linear-gradient(180deg,var(--card),var(--soft));border:1px solid var(--line)}
 .pod.p1{padding-top:22px;padding-bottom:19px;border-color:rgba(217,164,32,.65);
   background:linear-gradient(180deg,#fff8dd,var(--card) 75%);box-shadow:0 14px 30px rgba(217,164,32,.22)}
-@media (prefers-color-scheme: dark){.pod.p1{background:linear-gradient(180deg,#3a3112,var(--card) 78%)}}
+html[data-theme="dark"] .pod.p1{background:linear-gradient(180deg,#3a3112,var(--card) 78%)}
 .pod.me{outline:2.5px solid #9ccb3b;outline-offset:-2.5px}
 .medal{z-index:1;width:52px;height:52px;margin:14px auto 7px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   color:#fff;font-weight:900;font-size:21px;position:relative;
@@ -904,14 +915,12 @@ nav button.on .ic svg{transform:scale(1.14)}
   --shadow:0 1px 3px rgba(20,32,22,.05);
   --shadow-lg:0 10px 28px rgba(12,31,20,.13);
 }
-@media (prefers-color-scheme: dark){
-  :root{
+  html[data-theme="dark"]{
     --bg:#0f1210; --card:#171c18; --soft:#1d231e; --ink:#edf2ec; --sub:#98a29a; --line:#262e28;
     --accent:#a8dd6a; --accent-soft:#20301e; --chip:#1d231e; --input:#121613;
     --notice:#2a2412; --notice-line:#453a1c; --navbg:rgba(23,28,24,.94);
     --shadow:none; --shadow-lg:0 10px 28px rgba(0,0,0,.45);
   }
-}
 body{background:var(--bg);background-image:none;font-size:15.5px;line-height:1.6}
 main{max-width:860px;padding:16px 16px 14px}
 .sync-bar{font-size:11.5px;padding:12px 20px 0;opacity:.9}
@@ -1227,26 +1236,22 @@ nav button{min-height:50px;border-radius:16px}
   --rose:#e11d63; --rose-soft:#fde8f0;
   --page:#3f9e4d; --page-deep:#166534; --page-soft:#e9f6e3; --page-tint:rgba(101,179,46,.13);
 }
-@media (prefers-color-scheme: dark){
-  :root{
+  html[data-theme="dark"]{
     --orange:#fbbf24; --orange-soft:#33270f; --sky:#38bdf8; --sky-soft:#0f2a3d;
     --violet:#a78bfa; --violet-soft:#271b45; --teal:#2dd4bf; --teal-soft:#0d2f2b;
     --rose:#fb7185; --rose-soft:#38141f;
     --page:#a8dd6a; --page-deep:#a8dd6a; --page-soft:#20301e; --page-tint:rgba(168,221,106,.10);
   }
-}
 body[data-tab="plan"]{--page:#0d9488;--page-deep:#0f766e;--page-soft:#e0f4f1;--page-tint:rgba(13,148,136,.13)}
 body[data-tab="diet"]{--page:#ea7a12;--page-deep:#c2410c;--page-soft:#fdf0e0;--page-tint:rgba(249,115,22,.14)}
 body[data-tab="record"]{--page:#0284c7;--page-deep:#0369a1;--page-soft:#e3f2fb;--page-tint:rgba(2,132,199,.13)}
 body[data-tab="board"]{--page:#7c3aed;--page-deep:#6d28d9;--page-soft:#f0eafd;--page-tint:rgba(124,58,237,.13)}
 body[data-tab="me"],body[data-tab="admin"]{--page:#e11d63;--page-deep:#be185d;--page-soft:#fde8f0;--page-tint:rgba(225,29,99,.11)}
-@media (prefers-color-scheme: dark){
-  body[data-tab="plan"]{--page:#2dd4bf;--page-deep:#2dd4bf;--page-soft:#0d2f2b;--page-tint:rgba(45,212,191,.10)}
-  body[data-tab="diet"]{--page:#fb923c;--page-deep:#fb923c;--page-soft:#33200f;--page-tint:rgba(251,146,60,.11)}
-  body[data-tab="record"]{--page:#38bdf8;--page-deep:#38bdf8;--page-soft:#0f2a3d;--page-tint:rgba(56,189,248,.10)}
-  body[data-tab="board"]{--page:#a78bfa;--page-deep:#a78bfa;--page-soft:#271b45;--page-tint:rgba(167,139,250,.11)}
-  body[data-tab="me"],body[data-tab="admin"]{--page:#fb7185;--page-deep:#fb7185;--page-soft:#38141f;--page-tint:rgba(251,113,133,.10)}
-}
+  html[data-theme="dark"] body[data-tab="plan"]{--page:#2dd4bf;--page-deep:#2dd4bf;--page-soft:#0d2f2b;--page-tint:rgba(45,212,191,.10)}
+  html[data-theme="dark"] body[data-tab="diet"]{--page:#fb923c;--page-deep:#fb923c;--page-soft:#33200f;--page-tint:rgba(251,146,60,.11)}
+  html[data-theme="dark"] body[data-tab="record"]{--page:#38bdf8;--page-deep:#38bdf8;--page-soft:#0f2a3d;--page-tint:rgba(56,189,248,.10)}
+  html[data-theme="dark"] body[data-tab="board"]{--page:#a78bfa;--page-deep:#a78bfa;--page-soft:#271b45;--page-tint:rgba(167,139,250,.11)}
+  html[data-theme="dark"] body[data-tab="me"],html[data-theme="dark"] body[data-tab="admin"]{--page:#fb7185;--page-deep:#fb7185;--page-soft:#38141f;--page-tint:rgba(251,113,133,.10)}
 /* 页面底色带一层主题色光晕，翻页能感知到换了区 */
 body{background-image:
   radial-gradient(560px 320px at 92% -60px,var(--page-tint),transparent 68%),
@@ -1275,14 +1280,12 @@ nav button:nth-child(3).on{background:#fdf0e0;color:#c2410c}nav button:nth-child
 nav button:nth-child(4).on{background:#e3f2fb;color:#0369a1}nav button:nth-child(4).on .ic{color:#0284c7}
 nav button:nth-child(5).on{background:#f0eafd;color:#6d28d9}nav button:nth-child(5).on .ic{color:#7c3aed}
 nav button:nth-child(6).on{background:#fde8f0;color:#be185d}nav button:nth-child(6).on .ic{color:#e11d63}
-@media (prefers-color-scheme: dark){
-  nav button:nth-child(1).on{background:#20301e;color:#d8f3c8}nav button:nth-child(1).on .ic{color:#a8dd6a}
-  nav button:nth-child(2).on{background:#0d2f2b;color:#c9f5ee}nav button:nth-child(2).on .ic{color:#2dd4bf}
-  nav button:nth-child(3).on{background:#33200f;color:#ffe3c2}nav button:nth-child(3).on .ic{color:#fb923c}
-  nav button:nth-child(4).on{background:#0f2a3d;color:#d2ecfd}nav button:nth-child(4).on .ic{color:#38bdf8}
-  nav button:nth-child(5).on{background:#271b45;color:#e6dcfd}nav button:nth-child(5).on .ic{color:#a78bfa}
-  nav button:nth-child(6).on{background:#38141f;color:#ffd7e2}nav button:nth-child(6).on .ic{color:#fb7185}
-}
+  html[data-theme="dark"] nav button:nth-child(1).on{background:#20301e;color:#d8f3c8}html[data-theme="dark"] nav button:nth-child(1).on .ic{color:#a8dd6a}
+  html[data-theme="dark"] nav button:nth-child(2).on{background:#0d2f2b;color:#c9f5ee}html[data-theme="dark"] nav button:nth-child(2).on .ic{color:#2dd4bf}
+  html[data-theme="dark"] nav button:nth-child(3).on{background:#33200f;color:#ffe3c2}html[data-theme="dark"] nav button:nth-child(3).on .ic{color:#fb923c}
+  html[data-theme="dark"] nav button:nth-child(4).on{background:#0f2a3d;color:#d2ecfd}html[data-theme="dark"] nav button:nth-child(4).on .ic{color:#38bdf8}
+  html[data-theme="dark"] nav button:nth-child(5).on{background:#271b45;color:#e6dcfd}html[data-theme="dark"] nav button:nth-child(5).on .ic{color:#a78bfa}
+  html[data-theme="dark"] nav button:nth-child(6).on{background:#38141f;color:#ffd7e2}html[data-theme="dark"] nav button:nth-child(6).on .ic{color:#fb7185}
 /* 今日 hero：深绿渐变里透一点青，连续打卡火焰用暖橙 */
 .hero{background:linear-gradient(150deg,#1d5c38 0%,var(--hero) 52%,#0a2e2a 130%)}
 .hero::before{background:
@@ -1311,16 +1314,14 @@ nav button:nth-child(6).on{background:#fde8f0;color:#be185d}nav button:nth-child
 .cat-tag[data-cat="臀"]{background:#fdeadd;color:#c24914}
 .cat-tag[data-cat="核心"]{background:#fff3d6;color:#92600a}
 .cat-tag[data-cat="有氧"]{background:#e0f4f1;color:#0f766e}
-@media (prefers-color-scheme: dark){
-  .cat-tag[data-cat="胸"]{background:#38141f;color:#fb7185}
-  .cat-tag[data-cat="背"]{background:#0f2a3d;color:#38bdf8}
-  .cat-tag[data-cat="肩"]{background:#271b45;color:#a78bfa}
-  .cat-tag[data-cat="手臂"]{background:#33200f;color:#fb923c}
-  .cat-tag[data-cat="腿"]{background:#20301e;color:#a8dd6a}
-  .cat-tag[data-cat="臀"]{background:#33200f;color:#fdba74}
-  .cat-tag[data-cat="核心"]{background:#33270f;color:#fbbf24}
-  .cat-tag[data-cat="有氧"]{background:#0d2f2b;color:#2dd4bf}
-}
+  html[data-theme="dark"] .cat-tag[data-cat="胸"]{background:#38141f;color:#fb7185}
+  html[data-theme="dark"] .cat-tag[data-cat="背"]{background:#0f2a3d;color:#38bdf8}
+  html[data-theme="dark"] .cat-tag[data-cat="肩"]{background:#271b45;color:#a78bfa}
+  html[data-theme="dark"] .cat-tag[data-cat="手臂"]{background:#33200f;color:#fb923c}
+  html[data-theme="dark"] .cat-tag[data-cat="腿"]{background:#20301e;color:#a8dd6a}
+  html[data-theme="dark"] .cat-tag[data-cat="臀"]{background:#33200f;color:#fdba74}
+  html[data-theme="dark"] .cat-tag[data-cat="核心"]{background:#33270f;color:#fbbf24}
+  html[data-theme="dark"] .cat-tag[data-cat="有氧"]{background:#0d2f2b;color:#2dd4bf}
 .ex.next{border-color:#9ccb3b;box-shadow:0 0 0 3px rgba(156,203,59,.22),var(--shadow);
   background:linear-gradient(120deg,var(--accent-soft) -30%,var(--card) 55%)}
 .next-tag{flex:none;font-size:11px;font-weight:850;line-height:1;padding:4px 8px;border-radius:99px;
@@ -1428,11 +1429,9 @@ nav button:nth-child(6).on{background:#fde8f0;color:#be185d}nav button:nth-child
 .pod.p1{background:linear-gradient(180deg,#fff6da,var(--card) 72%);border-color:#f0d98c}
 .pod.p2{background:linear-gradient(180deg,#eef3f6,var(--card) 72%)}
 .pod.p3{background:linear-gradient(180deg,#fbeedd,var(--card) 72%)}
-@media (prefers-color-scheme: dark){
-  .pod.p1{background:linear-gradient(180deg,#38300f,var(--card) 72%);border-color:#5c4d14}
-  .pod.p2{background:linear-gradient(180deg,#232a2e,var(--card) 72%)}
-  .pod.p3{background:linear-gradient(180deg,#36250f,var(--card) 72%)}
-}
+  html[data-theme="dark"] .pod.p1{background:linear-gradient(180deg,#38300f,var(--card) 72%);border-color:#5c4d14}
+  html[data-theme="dark"] .pod.p2{background:linear-gradient(180deg,#232a2e,var(--card) 72%)}
+  html[data-theme="dark"] .pod.p3{background:linear-gradient(180deg,#36250f,var(--card) 72%)}
 /* 我的页：头像卡玫红紫渐变 */
 .profile{background:linear-gradient(150deg,#7c3aed 0%,#4c1d95 55%,#831843 135%)}
 .profile .acct-ava{background:linear-gradient(140deg,#ffb03a,#f2620f);color:#fff;
@@ -1487,10 +1486,8 @@ nav button:nth-child(6).on{background:#fde8f0;color:#be185d}nav button:nth-child
 .heat-cell.lv3{background:#3f9e4d}.heat-cell.lv4{background:#166534}
 .heat-cell.future{opacity:.35}
 .heat-cell.today{outline:2px solid var(--orange);outline-offset:1px}
-@media (prefers-color-scheme: dark){
-  .heat-cell.lv1{background:#2c4a22}.heat-cell.lv2{background:#3f7a2e}
-  .heat-cell.lv3{background:#65b32e}.heat-cell.lv4{background:#a8dd6a}
-}
+  html[data-theme="dark"] .heat-cell.lv1{background:#2c4a22}html[data-theme="dark"] .heat-cell.lv2{background:#3f7a2e}
+  html[data-theme="dark"] .heat-cell.lv3{background:#65b32e}html[data-theme="dark"] .heat-cell.lv4{background:#a8dd6a}
 .heat-legend{display:flex;align-items:center;gap:5px;margin-top:11px;font-size:12px;color:var(--sub)}
 .heat-legend i{width:13px;height:13px;border-radius:4px;background:var(--chip);display:inline-block}
 .heat-legend i.lv1{background:#bfe39a}.heat-legend i.lv2{background:#7cc24a}
@@ -1665,18 +1662,14 @@ body[data-tab="record"] .btn:hover{box-shadow:0 8px 20px rgba(15,92,54,.34)}
 .gh-cell.lv3{background:#3f9e4d}.gh-cell.lv4{background:#14532d}
 .gh-cell.future{opacity:.3}
 .gh-cell.today{outline:2px solid var(--orange);outline-offset:1px}
-@media (prefers-color-scheme: dark){
-  .gh-cell.lv1{background:#2c4a22}.gh-cell.lv2{background:#3f7a2e}
-  .gh-cell.lv3{background:#65b32e}.gh-cell.lv4{background:#c8f04b}
-}
+  html[data-theme="dark"] .gh-cell.lv1{background:#2c4a22}html[data-theme="dark"] .gh-cell.lv2{background:#3f7a2e}
+  html[data-theme="dark"] .gh-cell.lv3{background:#65b32e}html[data-theme="dark"] .gh-cell.lv4{background:#c8f04b}
 .gh-legend{display:flex;align-items:center;gap:5px;margin-top:12px;font-size:12px;color:var(--sub);flex-wrap:wrap}
 .gh-legend i{width:13px;height:13px;border-radius:3.5px;background:var(--chip);display:inline-block}
 .gh-legend i.lv1{background:#bfe39a}.gh-legend i.lv2{background:#7cc24a}
 .gh-legend i.lv3{background:#3f9e4d}.gh-legend i.lv4{background:#14532d}
-@media (prefers-color-scheme: dark){
-  .gh-legend i.lv1{background:#2c4a22}.gh-legend i.lv2{background:#3f7a2e}
-  .gh-legend i.lv3{background:#65b32e}.gh-legend i.lv4{background:#c8f04b}
-}
+  html[data-theme="dark"] .gh-legend i.lv1{background:#2c4a22}html[data-theme="dark"] .gh-legend i.lv2{background:#3f7a2e}
+  html[data-theme="dark"] .gh-legend i.lv3{background:#65b32e}html[data-theme="dark"] .gh-legend i.lv4{background:#c8f04b}
 .gh-legend .gh-sum{margin-left:auto;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
 .gh-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
 .gh-stats>div{background:var(--soft);border-radius:15px;padding:10px 6px 8px;text-align:center;min-width:0}
@@ -1693,17 +1686,15 @@ body[data-tab="record"] .btn:hover{box-shadow:0 8px 20px rgba(15,92,54,.34)}
   .gh-stats{gap:6px}.gh-stats b{font-size:16px}
   .muscle-legend .ml-row{grid-template-columns:12px 38px 1fr 68px}
 }
-/* —— 今日动作 v24：白底动作卡 + 浅灰底（#F5F7FA），深绿品牌保留在
+/* —— 今日动作 v25：白底动作卡 + 浅灰底（#F5F7FA），深绿品牌保留在
    hero/主按钮，亮橙只用于「下一个」、打卡完成态与休息秒数高亮。
    教学收成右侧小图标钮，撤销只在完成后以轻量文字钮出现，
    负重改加减步进器，左侧打卡圆圈放大加粗成为卡片主点击区 —— */
 body[data-tab="today"]{--bg:#F5F7FA;--soft:#eef2f6;--line:#e3e9ef;--sub:#5b6b7a;
   --today-orange:#f2620f;--today-orange-deep:#c2410c;--today-orange-soft:#fff1e6;
   background-image:none}
-@media (prefers-color-scheme: dark){
-  body[data-tab="today"]{--bg:#101418;--soft:#1b2129;--line:#2a333f;--sub:#a7b4c2;
+  html[data-theme="dark"] body[data-tab="today"]{--bg:#101418;--soft:#1b2129;--line:#2a333f;--sub:#a7b4c2;
     --today-orange:#fb923c;--today-orange-deep:#fdba74;--today-orange-soft:#33200f}
-}
 /* 列表区不再套大白卡：标题直接落在浅灰底上，每项动作是独立白卡 */
 .today-ex-card{background:transparent!important;border:none;box-shadow:none;
   padding:2px 0 0;margin:16px 0 12px}
@@ -1758,11 +1749,9 @@ body[data-tab="today"]{--bg:#F5F7FA;--soft:#eef2f6;--line:#e3e9ef;--sub:#5b6b7a;
   color:#0a4527;background:#e7f4e4;border:1.5px solid #9ccb8f;white-space:nowrap}
 .today-ex .teach svg{width:15px;height:15px;flex:none}
 .today-ex .teach:hover{border-color:#0f5c36;background:#d9eed2}
-@media (prefers-color-scheme: dark){
-  .today-ex .teach{color:#cdeeb9;background:#1e3320;border-color:#3f6b35}
-  .today-ex .teach:hover{border-color:#65b32e;background:#27402a}
-  .today-ex .tick{border-color:#65b32e}
-}
+  html[data-theme="dark"] .today-ex .teach{color:#cdeeb9;background:#1e3320;border-color:#3f6b35}
+  html[data-theme="dark"] .today-ex .teach:hover{border-color:#65b32e;background:#27402a}
+  html[data-theme="dark"] .today-ex .tick{border-color:#65b32e}
 .today-ex .ex-undo{min-width:0;min-height:34px;padding:4px 10px;border:none;background:transparent;
   font-size:13px;font-weight:750;color:var(--today-orange-deep);
   text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
@@ -1805,13 +1794,11 @@ nav button{color:#5b6b7a;font-weight:650}
 nav button:nth-child(1).on{background:linear-gradient(145deg,#ffb03a,#f2620f 62%,#d94f04);
   color:#fff;font-weight:850;box-shadow:0 8px 20px rgba(242,98,15,.42)}
 nav button:nth-child(1).on .ic{color:#fff}
-@media (prefers-color-scheme: dark){
-  nav{background:rgba(23,28,24,.82);border-color:rgba(255,255,255,.10);
+  html[data-theme="dark"] nav{background:rgba(23,28,24,.82);border-color:rgba(255,255,255,.10);
     box-shadow:0 16px 38px rgba(0,0,0,.55)}
-  nav button{color:#a7b4c2}
-  nav button:nth-child(1).on{background:linear-gradient(145deg,#ffb03a,#f2620f 62%,#d94f04);color:#fff}
-  nav button:nth-child(1).on .ic{color:#fff}
-}
+  html[data-theme="dark"] nav button{color:#a7b4c2}
+  html[data-theme="dark"] nav button:nth-child(1).on{background:linear-gradient(145deg,#ffb03a,#f2620f 62%,#d94f04);color:#fff}
+  html[data-theme="dark"] nav button:nth-child(1).on .ic{color:#fff}
 @media(max-width:430px){
   .today-ex{grid-template-columns:50px minmax(0,1fr) auto;gap:10px;padding:13px 11px}
   .today-ex .tick{width:50px;height:50px;min-height:50px;font-size:24px}
@@ -1823,6 +1810,19 @@ nav button:nth-child(1).on .ic{color:#fff}
   .today-ex .ex-load .load-step input{width:44px}
   .today-ex .last-load{font-size:12px;padding:5px 9px}
 }
+/* —— 主题 v25：默认浅色（白卡 + 浅灰底），不跟随系统深色模式；
+   深色样式全部挂在 html[data-theme="dark"] 下，「我的 → 外观」可切换 —— */
+:root{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
+.theme-card{background:var(--card);border:1px solid var(--line);border-radius:24px;
+  padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.theme-card .theme-row{display:flex;align-items:center;gap:12px}
+.theme-card .theme-row .grow{flex:1;min-width:0}
+.theme-card .theme-row b{display:block;font-size:16.5px;font-weight:750}
+.theme-card .theme-row .sub{display:block;font-size:12.5px;margin-top:1px}
+.theme-seg{margin:14px 0 2px}
+.theme-seg button{display:flex;align-items:center;justify-content:center;gap:7px;font-size:15.5px}
+.theme-seg button svg{width:19px;height:19px;flex:none}
 </style>
 </head>
 <body class="auth-locked">
@@ -2274,6 +2274,8 @@ var ICONS={
   chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5.5 20v-9M12 20V5M18.5 20v-6.5"/></svg>',
   list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5 5l1.6 1.6M17.4 17.4L19 19M19 5l-1.6 1.6M6.6 17.4L5 19"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>'
 };
 function accHead(page,key,title,summary,open,icon,tone){
@@ -2388,10 +2390,10 @@ function viewToday(){
     h+='<div class="notice-slim"><span>数据已同步到你的账号，换手机登录同一账号就能看到；朋友排行榜在底部「排行榜」。</span>'
       +'<button class="btn-sm btn-ghost narrow" onclick="dismissNotice()">知道了</button></div>';
   }
-  /* 2) 今日动作 v24：白卡列表，每卡 大圆圈 | 名称+参数+负重步进器 | 教学图标钮，
+  /* 2) 今日动作 v25：白卡列表，每卡 大圆圈 | 名称+参数+负重步进器 | 教学图标钮，
      撤销只在打卡后以轻量文字钮出现 */
   h+='<section class="card today-ex-card"><div class="sec-head"><h2>今日动作</h2>'
-    +'<span class="today-head-r"><span class="today-ver">今日 v24</span>'
+    +'<span class="today-head-r"><span class="today-ver">今日 v25</span>'
     +'<span class="sec-meta">'+checks.length+" / "+total+" 项</span></span></div>";
   if(!total){
     h+='<div class="empty"><span class="empty-ic">'+ICONS.calendar+'</span><b>今天是休息日</b>想加练的话去「计划」页添加动作。<br><button type="button" class="btn btn-sm" style="margin-top:11px" onclick="go(\'plan\')">去看一周计划</button></div>';
@@ -5946,6 +5948,18 @@ window.addEventListener("online",function(){checkAdmin();});
 
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
+/* 主题：默认浅色，不跟随系统深色；「我的 → 外观」切换后记在这台手机上（退出登录不清） */
+var THEME_KEY="fitness-theme-v1";
+function currentTheme(){return document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light";}
+function setTheme(t){
+  t=t==="dark"?"dark":"light";
+  document.documentElement.setAttribute("data-theme",t);
+  lsSet(THEME_KEY,t);
+  var cs=document.getElementById("metaColorScheme"),tc=document.getElementById("metaThemeColor");
+  if(cs)cs.setAttribute("content",t);
+  if(tc)tc.setAttribute("content",t==="dark"?"#0f1210":"#f5f7fa");
+  render();
+}
 function myNickname(){
   if(authSession&&authSession.nickname)return authSession.nickname;
   var em=authSession&&authSession.user?authSession.user.email:"";
@@ -6668,6 +6682,16 @@ function viewMe(){
       +'<p class="sub small">周一到周日每天自由选部位和动作，会按你现在的计划预填，改完保存即可，之前的打卡记录不受影响。单改某一天去「计划」页点那天的「编辑」。</p></div>';
   }
   h+="</section>";
+  /* 外观：默认浅色，不跟随手机系统深色模式，想用深色在这里切换 */
+  var theme=currentTheme();
+  h+='<p class="group-label">外观</p>'
+    +'<section class="theme-card"><div class="theme-row">'
+    +'<span class="acc-ic t-amber" aria-hidden="true">'+(theme==="dark"?ICONS.moon:ICONS.sun)+"</span>"
+    +'<span class="grow"><b>外观主题</b><span class="sub">默认浅色，不跟随手机的深色模式；选择记在这台手机上</span></span></div>'
+    +'<div class="st-seg theme-seg" role="group" aria-label="外观主题">'
+    +'<button type="button" class="'+(theme==="light"?"on":"")+'" aria-pressed="'+(theme==="light")+'" onclick="setTheme(\'light\')">'+ICONS.sun+"浅色</button>"
+    +'<button type="button" class="'+(theme==="dark"?"on":"")+'" aria-pressed="'+(theme==="dark")+'" onclick="setTheme(\'dark\')">'+ICONS.moon+"深色</button>"
+    +"</div></section>";
   h+='<p class="group-label">数据与帮助</p>';
   /* 数据与同步 */
   var dataOpen=meOpen==="data";
