@@ -2833,31 +2833,91 @@ function copyYesterday(){
   save();render();
   toast("已复制"+fmtDay(from)+"的 "+added+" 条饮食");
 }
-/* 训练热力图：最近 12 周，一列一周、一格一天，颜色深浅按当天训练时长 */
+/* —— 热力图数据矩阵（唯一数据源：统计页 15 周 / 今日页 12 周共用）——
+   彻底放弃按「月」切分与均分标签，只按真实周数（列）× 真实星期（行）
+   渲染。原生 Date 本地时间逐日推进，30/31 天、跨月、跨年、闰年全部
+   交给真实日历，不用数组下标推算日期：
+   1) 今天所在周的周一往前推 (weeks-1) 周 = 第一列周一 startDate；
+   2) 双层循环 weeks 列 × 7 行（周一→周日），游标每格真实 +1 天，
+      生成 weeks*7 个真实 Date 对象，本地格式化 YYYY-MM-DD
+      （不用 toISOString，避免 UTC 时区偏移把日期挪一天）；
+   3) 格子 key 与本地今天 key 字符串相等即「今天」，必然落在最后一列
+      的对应星期行（如今天周日 = 最后一列第 7 行）；
+   4) 月份标签逐列动态生成：该周含某月 1 号，或该周周一是当月第一个
+      周一，就在该列顶部标该月；同一月只标最早一列，两个标签相距
+      不足 2 列时隐藏靠前的一个防重叠。跨月的日子按真实日历连续
+      排列在所在的周内，永不断开。 */
+function buildHeatmapMatrix(weeks,now){
+  var base=now||new Date();
+  var today=new Date(base.getFullYear(),base.getMonth(),base.getDate());
+  var todayKeyStr=toKey(today);
+  var todayRow=(today.getDay()+6)%7; /* 周一=0 … 周日=6 */
+  var thisMonday=new Date(today.getFullYear(),today.getMonth(),today.getDate()-todayRow);
+  var startDate=new Date(thisMonday.getFullYear(),thisMonday.getMonth(),
+    thisMonday.getDate()-(weeks-1)*7);
+  var cursor=new Date(startDate.getFullYear(),startDate.getMonth(),startDate.getDate());
+  var columns=[],candidates=[];
+  for(var col=0;col<weeks;col++){
+    var cells=[];
+    for(var row=0;row<7;row++){
+      var date=new Date(cursor.getFullYear(),cursor.getMonth(),cursor.getDate());
+      var key=toKey(date);
+      cells.push({date:date,key:key,col:col,row:row,
+        isToday:key===todayKeyStr,isFuture:key>todayKeyStr});
+      cursor.setDate(cursor.getDate()+1); /* 真实日历逐日 +1 天 */
+    }
+    columns.push(cells);
+    var cand=null;
+    for(var i=0;i<7;i++){
+      if(cells[i].date.getDate()===1){
+        cand={col:col,ym:cells[i].date.getFullYear()+"-"+cells[i].date.getMonth(),
+          label:(cells[i].date.getMonth()+1)+"月"};
+        break;
+      }
+    }
+    if(!cand&&cells[0].date.getDate()<=7){ /* 该周周一是当月第一个周一 */
+      cand={col:col,ym:cells[0].date.getFullYear()+"-"+cells[0].date.getMonth(),
+        label:(cells[0].date.getMonth()+1)+"月"};
+    }
+    if(cand)candidates.push(cand);
+  }
+  var seen={},kept=[];
+  candidates.forEach(function(c){
+    if(seen[c.ym])return; /* 同一月只保留最早一列 */
+    seen[c.ym]=1;
+    while(kept.length&&c.col-kept[kept.length-1].col<2)kept.pop(); /* 太近隐藏靠前 */
+    kept.push(c);
+  });
+  var monthLabels=[];
+  for(var c2=0;c2<weeks;c2++)monthLabels[c2]="";
+  kept.forEach(function(c){monthLabels[c.col]=c.label;});
+  return {weeks:weeks,today:today,todayKey:todayKeyStr,todayRow:todayRow,
+    startDate:startDate,columns:columns,monthLabels:monthLabels};
+}
+/* 今日页训练热力图：最近 12 周，一列一周、一格一天，颜色深浅按当天训练时长 */
 function heatmapHtml(){
-  /* 一列一周（周一在上、周日在下），最后一列是本周，今天在最后一列的
-     对应星期行；未来格子不显示。今天格和每月 1 号格标日期数字防数错 */
-  var k=todayKey(),start=addDays(weekStart(k),-77);
+  var weeks=12,matrix=buildHeatmapMatrix(weeks),k=matrix.todayKey;
   var mins={};
   state.workouts.forEach(function(w){if(w.date<=k)mins[w.date]=(mins[w.date]||0)+(w.durationMin||30);});
   var trained=0,cols="";
-  for(var c=0;c<12;c++){
+  matrix.columns.forEach(function(cells){
     cols+='<div class="heat-col">';
-    for(var r=0;r<7;r++){
-      var d=addDays(start,c*7+r),m=mins[d]||0,dt=parseKey(d);
-      if(m>0&&d<=k)trained++;
-      var lv=d>k?0:m<=0?0:m<25?1:m<45?2:m<70?3:4;
-      cols+='<div class="heat-cell'+(lv?" lv"+lv:"")+(d>k?" future":"")+(d===k?" today":"")
-        +'"'+(d>k?' aria-hidden="true"':' title="'+d+(d===k?" · 今天":"")+(m>0?" · 训练约 "+Math.round(m)+" 分钟":"")+'"')
+    cells.forEach(function(cell){
+      var m=mins[cell.key]||0;
+      if(m>0&&!cell.isFuture)trained++;
+      var lv=cell.isFuture?0:m<=0?0:m<25?1:m<45?2:m<70?3:4;
+      cols+='<div class="heat-cell'+(lv?" lv"+lv:"")+(cell.isFuture?" future":"")+(cell.isToday?" today":"")
+        +'" data-date="'+cell.key+'"'
+        +(cell.isFuture?' aria-hidden="true"':' title="'+cell.key+(cell.isToday?" · 今天":"")+(m>0?" · 训练约 "+Math.round(m)+" 分钟":"")+'"')
         +'></div>';
-    }
+    });
     cols+="</div>";
-  }
-  var st=streaks(),kd=parseKey(k);
+  });
+  var st=streaks(),kd=matrix.today;
   return '<section class="card heat-card"><div class="sec-head"><h2>训练热力图</h2>'
-    +'<span class="sec-meta">最近 12 周</span></div>'
-    +'<div class="heat-grid" role="img" aria-label="最近 12 周训练热力图，今天是 '+(kd.getMonth()+1)+'月'+kd.getDate()+'日周'+WEEK[weekdayIdx(k)]+'，在最后一列，共训练 '+trained+' 天">'+cols+"</div>"
-    +'<div class="heat-legend"><span class="heat-sum">12 周练了 '+trained+' 天 · 连续 '+st.cur+' 天</span>'
+    +'<span class="sec-meta">最近 '+weeks+' 周</span></div>'
+    +'<div class="heat-grid" role="img" aria-label="最近 '+weeks+' 周训练热力图，今天是 '+(kd.getMonth()+1)+'月'+kd.getDate()+'日周'+WEEK[matrix.todayRow]+'，在最后一列，共训练 '+trained+' 天">'+cols+"</div>"
+    +'<div class="heat-legend"><span class="heat-sum">'+weeks+' 周练了 '+trained+' 天 · 连续 '+st.cur+' 天</span>'
     +'<span>少</span><i></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><span>多</span></div></section>';
 }
 function dismissNotice(){state.noticeSeen=true;save();render();}
@@ -4753,38 +4813,37 @@ function muscleSectionHtml(stats,rangeLabel){
   h+="</section>";
   return h;
 }
-/* GitHub 式打卡热力图：最近 15 周，一格一天，练得越久颜色越深 */
+/* GitHub 式打卡热力图：最近 15 周 × 7 天绝对矩阵（buildHeatmapMatrix
+   按真实周/星期逐日生成），一格一天，练得越久颜色越深 */
 function statsHeatmapHtml(){
   var st=streaks();
-  var k=todayKey(),weeks=15,start=addDays(weekStart(k),-(weeks-1)*7);
-  var mins={},checksCount={};
-  state.workouts.forEach(function(w){if(w.date<=k)mins[w.date]=(mins[w.date]||0)+(w.durationMin||30);});
-  Object.keys(state.checks||{}).forEach(function(date){
-    if(date>k)return;
-    var day=state.plan[weekdayIdx(date)];
-    if(day)checksCount[date]=validChecks(date,day).length;
+  var weeks=15,matrix=buildHeatmapMatrix(weeks),k=matrix.todayKey;
+  var mins={},doneDays={};
+  state.workouts.forEach(function(w){
+    if(w.date<=k){mins[w.date]=(mins[w.date]||0)+(w.durationMin||30);doneDays[w.date]=1;}
   });
-  /* 月份标签按真实日期算：只标在包含该月 1 号的那一周列上方。
-     起始周若只剩上月月末一两天（如 8 月 31 日），不给那个月贴标签，
-     15 周就只显示真实跨过的月份，不再均分出 5 个月。 */
-  var trained=0,monthLabels=[],cells=[];
-  for(var c=0;c<weeks;c++){
-    monthLabels[c]="";cells[c]=[];
-    for(var r=0;r<7;r++){
-      var d=addDays(start,c*7+r),m=mins[d]||0,ck=checksCount[d]||0;
-      var dt=parseKey(d);
-      if(dt.getDate()===1)monthLabels[c]=(dt.getMonth()+1)+"月";
+  var trained=0,cells=[];
+  matrix.columns.forEach(function(colCells,c){
+    cells[c]=[];
+    colCells.forEach(function(cell){
+      var m=mins[cell.key]||0,ck=0;
+      if(!cell.isFuture){
+        var day=state.plan[cell.row]; /* 行号即真实星期：周一=0 … 周日=6 */
+        if(day)ck=validChecks(cell.key,day).length;
+      }
       var score=m+ck*9;
-      if(score>0&&d<=k)trained++;
-      var lv=d>k?0:score<=0?0:score<=22?1:score<=42?2:score<=68?3:4;
-      /* 格子里不放数字（GitHub 式纯色块）；日期信息只在 title/aria 里 */
-      cells[c][r]='<div class="gh-cell'+(lv?" lv"+lv:"")+(d>k?" future":"")+(d===k?" today":"")
-        +'"'+(d>k?' aria-hidden="true"':' title="'+d+(d===k?" · 今天":"")+(m>0?" · 训练约 "+Math.round(m)+" 分钟":ck>0?" · 完成了 "+ck+" 个动作":"")+'"')
+      if(score>0&&!cell.isFuture)trained++;
+      var lv=cell.isFuture?0:score<=0?0:score<=22?1:score<=42?2:score<=68?3:4;
+      /* 格子里不放数字（GitHub 式纯色块）；真实日期在 data-date/title 里 */
+      cells[c][cell.row]='<div class="gh-cell'+(lv?" lv"+lv:"")+(cell.isFuture?" future":"")+(cell.isToday?" today":"")
+        +'" data-date="'+cell.key+'"'
+        +(cell.isFuture?' aria-hidden="true"':' title="'+cell.key+(cell.isToday?" · 今天":"")+(m>0?" · 训练约 "+Math.round(m)+" 分钟":ck>0?" · 完成了 "+ck+" 个动作":"")+'"')
         +'></div>';
-    }
-  }
-  /* 月份行 + 星期列 + 格子排进同一个网格（行优先输出），标签与格子严格对齐 */
-  var board="<span></span>"+monthLabels.map(function(t,c){
+    });
+  });
+  /* 月份行 + 星期列 + 格子排进同一个网格（行优先输出），标签与格子严格对齐；
+     月份标签由矩阵逐列动态生成，不写死、不均分 */
+  var board="<span></span>"+matrix.monthLabels.map(function(t,c){
     return '<span class="gh-month'+(t&&c===weeks-1?" end":"")+'">'+t+"</span>";
   }).join("");
   var wds=["一","","三","","五","",""]; /* 只标一、三、五，其余行空标签占位保对齐 */
@@ -4792,16 +4851,15 @@ function statsHeatmapHtml(){
     board+='<span class="gh-wd">'+wds[r2]+"</span>";
     for(var c2=0;c2<weeks;c2++)board+=cells[c2][r2];
   }
-  var ws=weekStart(k),doneDays={};
-  state.workouts.forEach(function(w){if(w.date<=k)doneDays[w.date]=1;});
-  var weekCount=WEEK.filter(function(_,i){return doneDays[addDays(ws,i)];}).length;
+  /* 本周已练 = 最后一列（本周周一→周日）里有打卡记录的格子数 */
+  var weekCount=matrix.columns[weeks-1].filter(function(cell){return doneDays[cell.key];}).length;
   var totalMin=state.workouts.reduce(function(s,w){return s+(w.date<=k?(w.durationMin||0):0);},0);
-  var kd=parseKey(k);
+  var kd=matrix.today;
   var h='<section class="st-card"><div class="st-card-head2">'
     +'<span class="st-ic i-green" aria-hidden="true">'+ICONS.calendar+"</span>"
     +'<div class="st-card-t"><h2>打卡热力图</h2><p>最近 '+weeks+' 周</p></div></div>'
     +'<div class="gh-board" role="img" aria-label="最近 '
-    +weeks+' 周打卡热力图，今天是 '+(kd.getMonth()+1)+'月'+kd.getDate()+'日周'+WEEK[weekdayIdx(k)]+'，在最后一列，共训练 '+trained+" 天，连续打卡 "+st.cur+' 天">'+board+"</div>"
+    +weeks+' 周打卡热力图，今天是 '+(kd.getMonth()+1)+'月'+kd.getDate()+'日周'+WEEK[matrix.todayRow]+'，在最后一列，共训练 '+trained+" 天，连续打卡 "+st.cur+' 天">'+board+"</div>"
     +'<div class="gh-foot"><span class="gh-stats-line">连续 <b>'+st.cur+'</b> 天 · 最长 <b>'+st.best+'</b> 天 · 本周 <b>'+weekCount+'/7</b> 天 · 累计 <b>'+st.totalDays+'</b> 天'
     +(totalMin?' · 共 <b>'+totalMin+'</b> 分钟':"")+"</span>"
     +'<span class="gh-legend"><span>少</span><i></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><span>多</span></span></div>'
