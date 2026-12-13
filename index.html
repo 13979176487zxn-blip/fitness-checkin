@@ -1453,12 +1453,19 @@ nav button:nth-child(6).on{background:#fde8f0;color:#be185d}nav button:nth-child
 .heat-card{background:linear-gradient(180deg,var(--accent-soft) -46%,var(--card) 44%)}
 .heat-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:6px;padding-top:4px}
 .heat-col{display:grid;grid-template-rows:repeat(7,1fr);gap:4px}
-.heat-cell{aspect-ratio:1;border-radius:4px;background:var(--chip);box-sizing:border-box}
-/* 今天：浅橙底 + 2px 内嵌描边，尺寸与其余格子完全一致，不凸出网格 */
-.heat-cell.today{background:var(--orange-soft);box-shadow:inset 0 0 0 2px var(--orange)}
+.heat-cell{aspect-ratio:1;border-radius:4px;background:var(--chip);box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:750;color:var(--sub);font-variant-numeric:tabular-nums;line-height:1}
+/* 今天：浅橙底 + 2px 内嵌描边 + 日期数字，尺寸与其余格子完全一致，不凸出网格。
+   每月 1 号格也标数字，月份位置一眼可数，不会把今天数差一天 */
+.heat-cell.today{background:var(--orange-soft);box-shadow:inset 0 0 0 2px var(--orange);
+  color:#c2410c;font-weight:900}
 .heat-cell.lv1{background:#bfe39a}.heat-cell.lv2{background:#7cc24a}
 .heat-cell.lv3{background:#3f9e4d}.heat-cell.lv4{background:#166534}
-.heat-cell.future{opacity:.35}
+.heat-cell.lv3,.heat-cell.lv4{color:#fff}
+.heat-cell.today.lv1,.heat-cell.today.lv2,.heat-cell.today.lv3,.heat-cell.today.lv4{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+/* 未来日期不显示（占位保网格），不染色、不可点 */
+.heat-cell.future{background:transparent;box-shadow:none;color:transparent;pointer-events:none}
   html[data-theme="dark"] .heat-cell.lv1{background:#2c4a22}html[data-theme="dark"] .heat-cell.lv2{background:#3f7a2e}
   html[data-theme="dark"] .heat-cell.lv3{background:#65b32e}html[data-theme="dark"] .heat-cell.lv4{background:#a8dd6a}
 .heat-legend{display:flex;align-items:center;gap:5px;margin-top:11px;font-size:12px;color:var(--sub)}
@@ -1636,12 +1643,20 @@ body[data-tab="record"] .btn:hover{box-shadow:0 8px 20px rgba(15,92,54,.34)}
 .gh-month.end{justify-self:end}
 .gh-wd{display:flex;align-items:center;justify-content:center;min-width:0;
   font-size:10.5px;line-height:1;color:var(--sub)}
-.gh-cell{aspect-ratio:1;border-radius:4px;background:var(--chip);min-width:0;min-height:0;width:100%;box-sizing:border-box}
-/* 今天：浅橙底 + 2px 内嵌描边（已练则保留绿色底），尺寸与其余格子完全一致 */
-.gh-cell.today{background:var(--orange-soft);box-shadow:inset 0 0 0 2px var(--orange)}
+.gh-cell{aspect-ratio:1;border-radius:4px;background:var(--chip);min-width:0;min-height:0;width:100%;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9.5px;font-weight:750;color:var(--sub);font-variant-numeric:tabular-nums;line-height:1}
+/* 今天：浅橙底 + 2px 内嵌描边 + 日期数字（已练则保留绿色底），尺寸与其余格子完全一致。
+   每月 1 号格也标「1」：月份标签在包含 1 号的那一列上方，1 号不在周一行时
+   （如 2026 年 12 月 1 日是周二）也能对准，不会把今天数成差一天 */
+.gh-cell.today{background:var(--orange-soft);box-shadow:inset 0 0 0 2px var(--orange);
+  color:#c2410c;font-weight:900}
 .gh-cell.lv1{background:#bfe39a}.gh-cell.lv2{background:#7cc24a}
 .gh-cell.lv3{background:#3f9e4d}.gh-cell.lv4{background:#14532d}
-.gh-cell.future{opacity:.3}
+.gh-cell.lv3,.gh-cell.lv4{color:#fff}
+.gh-cell.today.lv1,.gh-cell.today.lv2,.gh-cell.today.lv3,.gh-cell.today.lv4{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+/* 未来日期不显示（占位保网格），不染色、不可点 */
+.gh-cell.future{background:transparent;box-shadow:none;color:transparent;pointer-events:none}
   html[data-theme="dark"] .gh-cell.lv1{background:#2c4a22}html[data-theme="dark"] .gh-cell.lv2{background:#3f7a2e}
   html[data-theme="dark"] .gh-cell.lv3{background:#65b32e}html[data-theme="dark"] .gh-cell.lv4{background:#c8f04b}
 .gh-legend{display:flex;align-items:center;gap:5px;margin-top:12px;font-size:12px;color:var(--sub);flex-wrap:wrap}
@@ -2289,6 +2304,7 @@ function normalizeState(){
   /* 负重记录 loads：{日期:{动作序号:kg}}，旧数据没有时补空对象，只保留有效值 */
   if(!state.loads||typeof state.loads!=="object"||Array.isArray(state.loads))state.loads={};
   Object.keys(state.loads).forEach(function(d){
+    if(!_dateOk(d)){delete state.loads[d];return;}
     var dayLoads=state.loads[d],clean={};
     if(dayLoads&&typeof dayLoads==="object"&&!Array.isArray(dayLoads)){
       Object.keys(dayLoads).forEach(function(i){
@@ -2364,7 +2380,9 @@ function normalizeState(){
       var n=parseFloat(_p[f]);_p[f]=isFinite(n)?n:null;});
     if(!_p.goalLabel&&!_p.goal)state.profile=null;
   }
-  if(state.weights.length)state.settings.weightKg=state.weights[state.weights.length-1].kg;
+  /* 设置里的当前体重只取今天及以前的最新一条，未来日期的体重不提前生效 */
+  var _pastW=state.weights.filter(function(w){return w.date<=todayKey();});
+  if(_pastW.length)state.settings.weightKg=_pastW[_pastW.length-1].kg;
 }
 try{
   var raw=localStorage.getItem(LS_KEY);
@@ -2389,7 +2407,9 @@ function fmtDay(k){
 }
 function fmtNum(n){n=parseFloat(n);if(!isFinite(n))return "0";return Number.isInteger(n)?String(n):n.toFixed(1);}
 function sortedWeights(){return (state.weights||[]).slice().sort(function(a,b){return a.date<b.date?-1:1;});}
-function latestWeight(){var ws=sortedWeights();return ws.length?ws[ws.length-1]:null;}
+/* 最新体重只看今天及以前：未来日期的记录（导入/跨时区）不提前影响目标与消耗 */
+function latestWeight(){var ws=sortedWeights().filter(function(w){return w.date<=todayKey();});
+  return ws.length?ws[ws.length-1]:null;}
 function weightOn(k){var ws=sortedWeights();for(var i=0;i<ws.length;i++)if(ws[i].date===k)return ws[i];return null;}
 function fmtKg(kg){return (Math.round(kg*10)/10).toFixed(1).replace(/\.0$/,"");}
 function weightDeltaText(d){
@@ -2505,7 +2525,9 @@ function kcalFormulaHtml(kg,goalKey){
   return "一天需要约 <b>"+fmtKg(w)+" kg × "+g.perKg+" = "+Math.round(w*g.perKg)+" 千卡</b>（"+g.label+"），体重变了会自动重算。";
 }
 function streaks(){
-  var days={};state.workouts.forEach(function(w){days[w.date]=1;});
+  /* 只数今天及以前：未来日期的记录不计入连续/最长/累计 */
+  var days={},tk=todayKey();
+  state.workouts.forEach(function(w){if(w.date<=tk)days[w.date]=1;});
   var cur=0,cursor=days[todayKey()]?todayKey():addDays(todayKey(),-1);
   while(days[cursor]){cur++;cursor=addDays(cursor,-1);}
   var sorted=Object.keys(days).sort(),best=0,run=0,prev=null;
@@ -2595,6 +2617,7 @@ function renderNav(){
 function go(t){tab=t;render();window.scrollTo(0,0);}
 function render(){
   if(!authSession)return; /* 未登录只显示登录页，不渲染主页 */
+  if(dietDate>todayKey())dietDate=todayKey(); /* 系统日期回拨时饮食页不落到未来 */
   if(tab==="admin"&&!isAdmin())tab="today"; /* 普通账号进不了管理页 */
   document.body.setAttribute("data-tab",tab); /* 每页一个主题色，CSS 按 data-tab 换色 */
   renderNav();
@@ -2628,7 +2651,7 @@ function exMetaHtml(e){
 function viewToday(){
   var k=todayKey(), wi=weekdayIdx(k), day=state.plan[wi];
   var st=streaks(), ws=weekStart(k);
-  var doneDays={};state.workouts.forEach(function(w){doneDays[w.date]=1;});
+  var doneDays={};state.workouts.forEach(function(w){if(w.date<=k)doneDays[w.date]=1;});
   var weekCount=WEEK.filter(function(_,i){return doneDays[addDays(ws,i)];}).length;
   var prot=dayProtein(k), pt=proteinTarget(), kin=dayKcalIn(k), burn=dayBurn(k);
   var kt=kcalTarget();
@@ -2744,7 +2767,7 @@ function viewToday(){
   /* 4) 体重：一行输入直接记，趋势入口在右侧 */
   var wToday=weightOn(k), wLatest=latestWeight();
   var wPrev=null;
-  if(wLatest){var _ws=sortedWeights();if(_ws.length>1)wPrev=_ws[_ws.length-2];}
+  if(wLatest){var _ws=sortedWeights().filter(function(w){return w.date<=k;});if(_ws.length>1)wPrev=_ws[_ws.length-2];}
   var wSummary=wToday?("今日 "+fmtKg(wToday.kg)+" kg"+(wPrev&&wLatest.date===k?" · "+weightDeltaText(wToday.kg-wPrev.kg):""))
     :(wLatest?("今日还没记 · 最近 "+fmtDay(wLatest.date)+" "+fmtKg(wLatest.kg)+" kg"):"还没记录，记下今日体重");
   h+='<section class="card today-weight-card"><div class="sec-head"><h2>今日体重</h2>'
@@ -2806,6 +2829,7 @@ function toggleTodayGuide(i){
 }
 /* 一键复制昨天的饮食到当前查看的这一天（追加，不覆盖已记的） */
 function copyYesterday(){
+  if(dietDate>todayKey()){toast("不能记未来的饮食");return;}
   var from=addDays(dietDate,-1);
   var src=dayEntries(from);
   if(!src.length){toast(fmtDay(from)+"还没有饮食记录");return;}
@@ -2824,25 +2848,29 @@ function copyYesterday(){
 }
 /* 训练热力图：最近 12 周，一列一周、一格一天，颜色深浅按当天训练时长 */
 function heatmapHtml(){
+  /* 一列一周（周一在上、周日在下），最后一列是本周，今天在最后一列的
+     对应星期行；未来格子不显示。今天格和每月 1 号格标日期数字防数错 */
   var k=todayKey(),start=addDays(weekStart(k),-77);
   var mins={};
-  state.workouts.forEach(function(w){mins[w.date]=(mins[w.date]||0)+(w.durationMin||30);});
+  state.workouts.forEach(function(w){if(w.date<=k)mins[w.date]=(mins[w.date]||0)+(w.durationMin||30);});
   var trained=0,cols="";
   for(var c=0;c<12;c++){
     cols+='<div class="heat-col">';
     for(var r=0;r<7;r++){
-      var d=addDays(start,c*7+r),m=mins[d]||0;
+      var d=addDays(start,c*7+r),m=mins[d]||0,dt=parseKey(d);
       if(m>0&&d<=k)trained++;
-      var lv=m<=0?0:m<25?1:m<45?2:m<70?3:4;
+      var lv=d>k?0:m<=0?0:m<25?1:m<45?2:m<70?3:4;
+      var num=d>k?"":(d===k||dt.getDate()===1)?String(dt.getDate()):"";
       cols+='<div class="heat-cell'+(lv?" lv"+lv:"")+(d>k?" future":"")+(d===k?" today":"")
-        +'" title="'+d+(m>0?" · 训练约 "+Math.round(m)+" 分钟":"")+'"></div>';
+        +'"'+(d>k?' aria-hidden="true"':' title="'+d+(d===k?" · 今天":"")+(m>0?" · 训练约 "+Math.round(m)+" 分钟":"")+'"')
+        +'>'+num+'</div>';
     }
     cols+="</div>";
   }
-  var st=streaks();
+  var st=streaks(),kd=parseKey(k);
   return '<section class="card heat-card"><div class="sec-head"><h2>训练热力图</h2>'
-    +'<span class="sec-meta">最近 12 周</span></div>'
-    +'<div class="heat-grid" role="img" aria-label="最近 12 周训练热力图，共训练 '+trained+' 天">'+cols+"</div>"
+    +'<span class="sec-meta">最近 12 周 · 橙框是今天 '+(kd.getMonth()+1)+'月'+kd.getDate()+'日周'+WEEK[weekdayIdx(k)]+'</span></div>'
+    +'<div class="heat-grid" role="img" aria-label="最近 12 周训练热力图，今天是 '+(kd.getMonth()+1)+'月'+kd.getDate()+'日周'+WEEK[weekdayIdx(k)]+'，在最后一列，共训练 '+trained+' 天">'+cols+"</div>"
     +'<div class="heat-legend"><span>少</span><i></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><span>多</span>'
     +'<span class="heat-sum">12 周练了 '+trained+' 天 · 连续 '+st.cur+' 天</span></div></section>';
 }
@@ -3232,6 +3260,7 @@ function foodPreview(){
   document.getElementById("fPreview").textContent="自动计算：蛋白质 "+fmtNum(p)+"g · 热量 "+c+" 千卡";
 }
 function quickAdd(name){
+  if(dietDate>todayKey()){toast("不能记未来的饮食");return;}
   var f=FOODS.filter(function(x){return x.name===name;})[0];
   if(!f){toast("没找到这个食物");return;}
   state.entries.push({id:uid(),date:dietDate,meal:"加餐",name:f.name,grams:f.servingG,
@@ -3240,6 +3269,7 @@ function quickAdd(name){
   save();render();toast("已添加 "+f.name);
 }
 function saveEntry(){
+  if(!editingEntryId&&dietDate>todayKey()){toast("不能记未来的饮食");return;}
   var meal=selectedMeal, entry;
   var f=curFood();
   if(f){
@@ -3459,8 +3489,9 @@ function statRange(period,offset){
 }
 function completedInRange(start,end){
   var out=[];
+  var tk=todayKey();
   Object.keys(state.checks).sort().forEach(function(date){
-    if(date<start||date>end)return;
+    if(date<start||date>end||date>tk)return; /* 本期还没到的日子不提前计入 */
     var day=state.plan[weekdayIdx(date)];
     validChecks(date,day).forEach(function(idx){
       var e=day.exercises[idx],kg=loadFor(date,idx,e);
@@ -3474,7 +3505,7 @@ function completedInRange(start,end){
 function periodStats(range){
   var entries=completedInRange(range.start,range.end);
   var workouts=state.workouts.filter(function(w){
-    return w&&typeof w.date==="string"&&w.date>=range.start&&w.date<=range.end;
+    return w&&typeof w.date==="string"&&w.date>=range.start&&w.date<=range.end&&w.date<=todayKey();
   });
   var checkDates={},workoutDates={},dateDuration={};
   entries.forEach(function(e){checkDates[e.date]=(checkDates[e.date]||0)+1;});
@@ -4741,8 +4772,9 @@ function statsHeatmapHtml(){
   var st=streaks();
   var k=todayKey(),weeks=15,start=addDays(weekStart(k),-(weeks-1)*7);
   var mins={},checksCount={};
-  state.workouts.forEach(function(w){mins[w.date]=(mins[w.date]||0)+(w.durationMin||30);});
+  state.workouts.forEach(function(w){if(w.date<=k)mins[w.date]=(mins[w.date]||0)+(w.durationMin||30);});
   Object.keys(state.checks||{}).forEach(function(date){
+    if(date>k)return;
     var day=state.plan[weekdayIdx(date)];
     if(day)checksCount[date]=validChecks(date,day).length;
   });
@@ -4758,29 +4790,33 @@ function statsHeatmapHtml(){
       if(dt.getDate()===1)monthLabels[c]=(dt.getMonth()+1)+"月";
       var score=m+ck*9;
       if(score>0&&d<=k)trained++;
-      var lv=score<=0?0:score<=22?1:score<=42?2:score<=68?3:4;
+      var lv=d>k?0:score<=0?0:score<=22?1:score<=42?2:score<=68?3:4;
+      /* 今天格标日期、每月 1 号格标「1」，和月份标签互相锚定，防数差一天 */
+      var num=d>k?"":(d===k||dt.getDate()===1)?String(dt.getDate()):"";
       cells[c][r]='<div class="gh-cell'+(lv?" lv"+lv:"")+(d>k?" future":"")+(d===k?" today":"")
-        +'" title="'+d+(d===k?" · 今天":"")+(m>0?" · 训练约 "+Math.round(m)+" 分钟":ck>0?" · 完成了 "+ck+" 个动作":"")+'"></div>';
+        +'"'+(d>k?' aria-hidden="true"':' title="'+d+(d===k?" · 今天":"")+(m>0?" · 训练约 "+Math.round(m)+" 分钟":ck>0?" · 完成了 "+ck+" 个动作":"")+'"')
+        +'>'+num+'</div>';
     }
   }
   /* 月份行 + 星期列 + 格子排进同一个网格（行优先输出），标签与格子严格对齐 */
   var board="<span></span>"+monthLabels.map(function(t,c){
     return '<span class="gh-month'+(t&&c===weeks-1?" end":"")+'">'+t+"</span>";
   }).join("");
-  var wds=["一","","三","","五","",""];
+  var wds=WEEK; /* 一到日全标：周日行有「日」，今天在周日时一眼对准最底行 */
   for(var r2=0;r2<7;r2++){
     board+='<span class="gh-wd">'+wds[r2]+"</span>";
     for(var c2=0;c2<weeks;c2++)board+=cells[c2][r2];
   }
   var ws=weekStart(k),doneDays={};
-  state.workouts.forEach(function(w){doneDays[w.date]=1;});
+  state.workouts.forEach(function(w){if(w.date<=k)doneDays[w.date]=1;});
   var weekCount=WEEK.filter(function(_,i){return doneDays[addDays(ws,i)];}).length;
-  var totalMin=state.workouts.reduce(function(s,w){return s+(w.durationMin||0);},0);
+  var totalMin=state.workouts.reduce(function(s,w){return s+(w.date<=k?(w.durationMin||0):0);},0);
+  var kd=parseKey(k);
   var h='<section class="st-card"><div class="st-card-head2">'
     +'<span class="st-ic i-green" aria-hidden="true">'+ICONS.calendar+"</span>"
-    +'<div class="st-card-t"><h2>打卡热力图</h2><p>最近 '+weeks+" 周 · 每一格都是一天的努力</p></div></div>"
+    +'<div class="st-card-t"><h2>打卡热力图</h2><p>最近 '+weeks+' 周 · 橙框是今天 '+(kd.getMonth()+1)+'月'+kd.getDate()+'日周'+WEEK[weekdayIdx(k)]+'</p></div></div>'
     +'<div class="gh-board" role="img" aria-label="最近 '
-    +weeks+" 周打卡热力图，共训练 "+trained+" 天，连续打卡 "+st.cur+' 天">'+board+"</div>"
+    +weeks+' 周打卡热力图，今天是 '+(kd.getMonth()+1)+'月'+kd.getDate()+'日周'+WEEK[weekdayIdx(k)]+'，在最后一列，共训练 '+trained+" 天，连续打卡 "+st.cur+' 天">'+board+"</div>"
     +'<div class="gh-legend"><span>少</span><i></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><span>多</span>'
     +'<span class="gh-sum">'+(trained?"这 "+weeks+" 周练了 "+trained+" 天":"第一格绿色，等你点亮")+"</span></div>"
     +'<div class="gh-stats">'
@@ -4802,7 +4838,8 @@ function statsHtml(){
   var st=streaks();
   var periods=[["week","周"],["month","月"],["quarter","季"],["year","年"]];
   var emptyPeriod=!cur.days;
-  var never=!st.totalDays&&!Object.keys(state.checks||{}).length;
+  var never=!st.totalDays&&!Object.keys(state.checks||{}).some(function(d){
+    return d<=todayKey()&&state.checks[d]&&state.checks[d].length;});
   var byCatSets=muscleByCat(cur);
   var topMuscle=Object.keys(byCatSets).sort(function(a,b){return byCatSets[b]-byCatSets[a];})[0];
   /* —— 顶部 hero：休息的哑铃 + 鼓励文案，空状态先给成就感的入口 —— */
@@ -4958,7 +4995,7 @@ function viewRecord(){
     +"</div>";
   if(addOpen){
     h+='<div class="acc-body"><div class="grid2" style="margin-top:12px">'
-      +'<div><label for="wDate">日期</label><input id="wDate" type="date" value="'+todayKey()+'"></div>'
+      +'<div><label for="wDate">日期</label><input id="wDate" type="date" max="'+todayKey()+'" value="'+todayKey()+'"></div>'
       +'<div><label for="wType">类型</label><select id="wType">'
       +TYPES.concat(["爬楼机","跑步"]).map(function(t){return "<option>"+t+"</option>";}).join("")+"</select></div>"
       +'<div><label for="wDur">时长（分钟）</label><input id="wDur" type="number" inputmode="numeric" min="1" value="60"></div>'
@@ -5002,7 +5039,7 @@ function saveWeightFrom(prefix){
   var dateEl=document.getElementById(prefix+"Date");
   var date=dateEl?dateEl.value:todayKey();
   var kg=parseFloat(document.getElementById(prefix+"Kg").value);
-  if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date)){toast("先选日期");return;}
+  if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date)||toKey(parseKey(date))!==date){toast("先选一个真实的日期");return;}
   if(date>todayKey()){toast("不能记未来的体重");return;}
   if(!(kg>=20&&kg<=300)){toast("体重填 20–300 kg 之间，如 70.5");return;}
   var existed=!!weightOn(date);
@@ -5032,7 +5069,7 @@ function delWeight(date){
 }
 function setWeightRange(n){weightRange=n;var y=window.scrollY;render();window.scrollTo(0,y);}
 function weightChangeIn(days){
-  var ws=sortedWeights();
+  var ws=sortedWeights().filter(function(w){return w.date<=todayKey();});
   if(ws.length<2)return null;
   var latest=ws[ws.length-1], cutoff=addDays(latest.date,-days), base=null;
   ws.forEach(function(w){if(w.date<=cutoff)base=w;});
@@ -5075,7 +5112,8 @@ function weightChartHtml(){
 }
 function weightSectionHtml(){
   var ws=sortedWeights(), lw=latestWeight(), tw=weightOn(todayKey());
-  var prev=ws.length>1?ws[ws.length-2]:null;
+  var pastWs=ws.filter(function(w){return w.date<=todayKey();});
+  var prev=pastWs.length>1?pastWs[pastWs.length-2]:null;
   var summary=tw?("今日 "+fmtKg(tw.kg)+" kg"+(prev&&lw.date===todayKey()?" · "+weightDeltaText(tw.kg-prev.kg):""))
     :(lw?("今日还没记 · 最近 "+fmtDay(lw.date)+" "+fmtKg(lw.kg)+" kg"):"还没记录，点开记今日体重");
   var open=recordOpen==="weight";
@@ -5124,6 +5162,7 @@ function addWorkout(){
   var type=document.getElementById("wType").value;
   var dur=parseInt(document.getElementById("wDur").value,10)||0;
   var inten=document.getElementById("wInt").value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||toKey(parseKey(date))!==date){toast("先选一个真实的日期");return;}
   if(date>todayKey()){toast("不能补记未来的训练");return;}
   if(dur<=0){toast("先填时长");return;}
   if(dur>600){toast("时长太长了，最多填 600 分钟");return;}
@@ -6377,7 +6416,7 @@ function scheduleCloudSync(){
 /* 排行榜摘要：只含朋友能看的四项，随每次同步一起上传 */
 function boardSummary(){
   var k=todayKey(),days={};
-  state.workouts.forEach(function(w){if(w&&w.date)days[w.date]=1;});
+  state.workouts.forEach(function(w){if(w&&w.date&&w.date<=k)days[w.date]=1;});
   var st=streaks();
   return {
     date:k,
@@ -6587,11 +6626,37 @@ function refreshFromCloud(reason,force){
     return false;
   });
 }
+/* 跨零点：页面开着过午夜、或后台放一夜再回来时，自动切到新的一天。
+   饮食页/体重表单若停在「旧今天」就跟到新今天；停在更早日期（在看历史）不动。
+   正在输入时不打断，等切回前台/聚焦时再切。 */
+var lastKnownDay=todayKey(), dayRolloverTimer=null;
+function checkDayRollover(){
+  var now=todayKey();
+  if(now===lastKnownDay)return;
+  if(typeof editingNow==="function"&&editingNow())return;
+  var prev=lastKnownDay;lastKnownDay=now;
+  if(dietDate===prev)dietDate=now;
+  if(typeof weightFormDate!=="undefined"&&weightFormDate===prev)weightFormDate=now;
+  if(dietDate>now)dietDate=now;
+  render();
+}
+function scheduleDayRollover(){
+  clearTimeout(dayRolloverTimer);
+  var n=new Date(), next=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,2);
+  dayRolloverTimer=setTimeout(function(){
+    checkDayRollover();
+    /* 正在输入被推迟时一分钟后再试，不等到下一个午夜 */
+    if(lastKnownDay!==todayKey())dayRolloverTimer=setTimeout(function(){
+      checkDayRollover();scheduleDayRollover();},60000);
+    else scheduleDayRollover();
+  },Math.max(1000,next-n));
+}
+scheduleDayRollover();
 document.addEventListener("visibilitychange",function(){
-  if(document.visibilityState==="visible")refreshFromCloud("visible");
+  if(document.visibilityState==="visible"){checkDayRollover();refreshFromCloud("visible");}
 });
-window.addEventListener("focus",function(){refreshFromCloud("focus");});
-window.addEventListener("pageshow",function(e){if(e.persisted)refreshFromCloud("pageshow");});
+window.addEventListener("focus",function(){checkDayRollover();refreshFromCloud("focus");});
+window.addEventListener("pageshow",function(e){checkDayRollover();if(e.persisted)refreshFromCloud("pageshow");});
 window.addEventListener("online",function(){refreshFromCloud("online",true);});
 document.addEventListener("focusout",function(){
   if(cloudRefreshDeferred)setTimeout(function(){
