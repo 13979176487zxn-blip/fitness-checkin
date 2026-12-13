@@ -1452,11 +1452,17 @@ nav button:nth-child(6).on{background:#fde8f0;color:#be185d}nav button:nth-child
 /* 训练热力图（GitHub 贡献图式）：14px 小格、3px 间距、2px 小圆角，
    格子里不放任何数字；整块网格居中，不撑满卡片 */
 .heat-card{background:linear-gradient(180deg,var(--accent-soft) -46%,var(--card) 44%)}
-.heat-grid{display:grid;grid-template-columns:repeat(12,14px);gap:3px;justify-content:center;
-  margin-top:10px;padding-top:2px}
-.heat-col{display:grid;grid-template-rows:repeat(7,14px);gap:3px}
-.heat-cell{width:14px;height:14px;border-radius:2px;background:var(--chip);box-sizing:border-box;
-  border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.heat-grid{display:grid;grid-template-columns:repeat(12,14px);
+  grid-template-rows:116px;gap:3px;justify-content:center;height:116px;
+  margin-top:10px;padding-top:2px;box-sizing:content-box;overflow:hidden}
+.heat-col{display:grid;grid-template-rows:repeat(7,14px);gap:3px;height:116px}
+/* 格子是 <button>，必须重置全局 button 的 min-height:44px/padding，
+   否则 min-height 会盖过 height:14px，把小方格拉成长条溢出卡片 */
+.heat-cell{width:14px;height:14px;min-width:14px;min-height:14px;max-width:14px;max-height:14px;
+  flex:none;align-self:start;justify-self:start;
+  border-radius:2px;background:var(--chip);box-sizing:border-box;
+  border:0;padding:0;margin:0;font-size:0;line-height:0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
 /* 今天：只加 1px 深灰内描边，尺寸与其余格子完全一致，不破坏网格 */
 .heat-cell.today{box-shadow:inset 0 0 0 1px #374151}
   html[data-theme="dark"] .heat-cell.today{box-shadow:inset 0 0 0 1px #e5e7eb}
@@ -1633,16 +1639,21 @@ body[data-tab="record"] .btn:hover{box-shadow:0 8px 20px rgba(15,92,54,.34)}
    最后一周的未来日期也以透明占位格保留，网格永不缩水。
    顶部不显示月份标签，日期靠点格子看 */
 .gh-wrap{width:100%;max-width:480px;margin:10px auto 0;box-sizing:border-box}
-.gh-main{display:grid;grid-template-columns:14px 1fr;gap:3px}
-.gh-wds{display:grid;grid-template-rows:repeat(7,1fr);gap:3px;height:102px}
+.gh-main{display:grid;grid-template-columns:14px minmax(0,1fr);gap:3px;height:102px}
+/* 行高固定 12px + 3px 间距：总高 7×12+6×3=102px，容器高度锁死不撑开 */
+.gh-wds{display:grid;grid-template-rows:repeat(7,12px);gap:3px;height:102px}
 /* 星期只标一、三、五，其余行留空（JS 输出空标签占位保对齐） */
 .gh-wd{display:flex;align-items:center;justify-content:center;min-width:0;
-  font-size:9px;line-height:1;color:var(--sub)}
-.gh-grid{display:grid;grid-template-columns:repeat(15,1fr);
-  grid-template-rows:repeat(7,1fr);gap:3px;height:102px;min-width:0}
-.gh-cell{width:12px;height:12px;border-radius:2px;background:var(--chip);
+  height:12px;font-size:9px;line-height:1;color:var(--sub)}
+.gh-grid{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));
+  grid-template-rows:repeat(7,12px);gap:3px;height:102px;min-width:0;overflow:hidden}
+/* 格子是 <button>，必须重置全局 button 的 min-height:44px/padding/margin，
+   否则 min-height 会盖过 height:12px，把小方格拉成长条溢出卡片 */
+.gh-cell{width:12px;height:12px;min-width:12px;min-height:12px;max-width:12px;max-height:12px;
+  flex:none;border-radius:2px;background:var(--chip);
   box-sizing:border-box;justify-self:center;align-self:center;
-  border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  border:0;padding:0;margin:0;font-size:0;line-height:0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
 /* 点选格子：橙色外圈（2px 落在 3px 间距内，不撑网格），下方一行显示真实日期 */
 .gh-cell.picked,.heat-cell.picked{box-shadow:0 0 0 2px #f2620f}
 .heat-pick{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--ink);
