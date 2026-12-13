@@ -1693,6 +1693,136 @@ body[data-tab="record"] .btn:hover{box-shadow:0 8px 20px rgba(15,92,54,.34)}
   .gh-stats{gap:6px}.gh-stats b{font-size:16px}
   .muscle-legend .ml-row{grid-template-columns:12px 38px 1fr 68px}
 }
+/* —— 今日动作 v24：白底动作卡 + 浅灰底（#F5F7FA），深绿品牌保留在
+   hero/主按钮，亮橙只用于「下一个」、打卡完成态与休息秒数高亮。
+   教学收成右侧小图标钮，撤销只在完成后以轻量文字钮出现，
+   负重改加减步进器，左侧打卡圆圈放大加粗成为卡片主点击区 —— */
+body[data-tab="today"]{--bg:#F5F7FA;--soft:#eef2f6;--line:#e3e9ef;--sub:#5b6b7a;
+  --today-orange:#f2620f;--today-orange-deep:#c2410c;--today-orange-soft:#fff1e6;
+  background-image:none}
+@media (prefers-color-scheme: dark){
+  body[data-tab="today"]{--bg:#101418;--soft:#1b2129;--line:#2a333f;--sub:#a7b4c2;
+    --today-orange:#fb923c;--today-orange-deep:#fdba74;--today-orange-soft:#33200f}
+}
+/* 列表区不再套大白卡：标题直接落在浅灰底上，每项动作是独立白卡 */
+.today-ex-card{background:transparent!important;border:none;box-shadow:none;
+  padding:2px 0 0;margin:16px 0 12px}
+.today-ex-card .sec-head{margin:0 2px 6px}
+.today-ex-card .sec-head h2{font-size:20px;font-weight:850;color:var(--ink)}
+.today-ex-card .sec-head h2::before{background:linear-gradient(180deg,var(--today-orange),#ffb03a)}
+.today-head-r{display:flex;align-items:center;gap:8px;flex:none}
+.today-ver{font-size:11.5px;font-weight:850;letter-spacing:.04em;color:var(--today-orange-deep);
+  background:var(--today-orange-soft);border:1px solid rgba(242,98,15,.35);
+  border-radius:99px;padding:3px 10px;white-space:nowrap}
+.today-ex-card .sec-meta{color:var(--sub)}
+.today-ex-card .ex-hint{margin:0 2px 10px;color:var(--sub);font-size:12.5px;line-height:1.55}
+.today-ex-card .empty{background:var(--card)}
+/* 动作白卡：圆圈 | 名称/参数/负重 | 教学图标（+完成后的撤销文字） */
+.today-ex{grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;
+  background:var(--card);border:1.5px solid var(--line);border-radius:20px;
+  padding:14px 13px;margin:10px 0;
+  box-shadow:0 6px 18px rgba(23,43,66,.06),0 1px 3px rgba(23,43,66,.05)}
+.today-ex.next{border-color:rgba(242,98,15,.65);
+  background:linear-gradient(120deg,var(--today-orange-soft) -55%,var(--card) 52%);
+  box-shadow:0 0 0 3px rgba(242,98,15,.16),0 10px 24px rgba(242,98,15,.13)}
+.today-ex.done{border-color:rgba(242,98,15,.45);
+  background:linear-gradient(120deg,var(--today-orange-soft),var(--card) 135%)}
+/* 左侧打卡圆圈：放大、粗边框、带阴影，整卡最醒目的点击区 */
+.today-ex .tick{width:54px;height:54px;min-height:54px;border-radius:50%;
+  border:3.5px solid #0f5c36;background:var(--card);color:#fff;font-size:26px;font-weight:900;
+  box-shadow:0 6px 16px rgba(15,92,54,.22),inset 0 0 0 5px rgba(15,92,54,.07)}
+.today-ex .tick:hover{border-color:#0a4527;background:#eef7ee}
+.today-ex.next .tick{border-color:var(--today-orange);
+  box-shadow:0 8px 20px rgba(242,98,15,.35),0 0 0 5px rgba(242,98,15,.14),inset 0 0 0 5px rgba(242,98,15,.08)}
+.today-ex.next .tick:hover{background:var(--today-orange-soft);border-color:var(--today-orange-deep)}
+.today-ex .tick.on{background:linear-gradient(145deg,#ffb03a,var(--today-orange) 60%,#d94f04);
+  border-color:transparent;color:#fff;cursor:default;
+  box-shadow:0 8px 20px rgba(242,98,15,.42)}
+.today-ex .tick.on:hover{background:linear-gradient(145deg,#ffb03a,var(--today-orange) 60%,#d94f04);border-color:transparent}
+.today-ex .tick:focus-visible,.today-ex .teach:focus-visible,
+.today-ex .ex-undo:focus-visible,.load-step button:focus-visible{
+  outline:3px solid rgba(242,98,15,.55);outline-offset:2px}
+/* 名称放大加粗，参数浅灰、休息秒数橙色高亮 */
+.today-ex .ex-main b{font-size:18.5px;font-weight:850;letter-spacing:-.01em;color:var(--ink);gap:7px}
+.today-ex.done .ex-main b{color:var(--sub);text-decoration-color:rgba(242,98,15,.65)}
+.today-ex .next-tag{background:linear-gradient(120deg,#ffb03a,var(--today-orange));color:#fff;
+  box-shadow:0 4px 10px rgba(242,98,15,.35)}
+.today-ex .ex-meta{margin-top:3px;font-size:13px;line-height:1.55;color:var(--sub);
+  font-variant-numeric:tabular-nums}
+.today-ex .ex-meta .rest-hl{font-style:normal;font-weight:850;color:var(--today-orange-deep);
+  background:var(--today-orange-soft);border-radius:99px;padding:1px 8px;white-space:nowrap}
+/* 右侧：教学小图标钮（播放标+文字，对比度拉满）；撤销仅完成时出现 */
+.today-ex .ex-side{align-items:center;gap:4px}
+.today-ex .teach{display:inline-flex;align-items:center;gap:5px;min-width:0;min-height:42px;
+  padding:7px 12px;border-radius:99px;font-size:13.5px;font-weight:850;
+  color:#0a4527;background:#e7f4e4;border:1.5px solid #9ccb8f;white-space:nowrap}
+.today-ex .teach svg{width:15px;height:15px;flex:none}
+.today-ex .teach:hover{border-color:#0f5c36;background:#d9eed2}
+@media (prefers-color-scheme: dark){
+  .today-ex .teach{color:#cdeeb9;background:#1e3320;border-color:#3f6b35}
+  .today-ex .teach:hover{border-color:#65b32e;background:#27402a}
+  .today-ex .tick{border-color:#65b32e}
+}
+.today-ex .ex-undo{min-width:0;min-height:34px;padding:4px 10px;border:none;background:transparent;
+  font-size:13px;font-weight:750;color:var(--today-orange-deep);
+  text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.today-ex .ex-undo:hover{color:var(--today-orange)}
+/* 负重步进器：− 输入 kg + 一体框，一眼看出能填数字 */
+.today-ex .ex-load{margin-top:9px;gap:8px;align-items:center}
+.today-ex .ex-load>label{font-size:13px;font-weight:750;color:var(--sub);white-space:nowrap}
+.load-step{display:inline-flex;align-items:stretch;flex:none;height:44px;
+  border:1.5px solid #c9d4de;border-radius:14px;background:var(--card);overflow:hidden;
+  box-shadow:inset 0 1px 3px rgba(23,43,66,.06)}
+.load-step:focus-within{border-color:var(--today-orange);
+  box-shadow:0 0 0 3px rgba(242,98,15,.22)}
+.load-step button{flex:none;width:36px;min-height:0;padding:0;border:none;border-radius:0;
+  background:var(--soft);color:var(--ink);font-size:20px;font-weight:800;line-height:1}
+.load-step button:hover{background:var(--today-orange-soft);color:var(--today-orange-deep);border-color:transparent}
+.load-step button:active{transform:none;background:var(--today-orange-soft)}
+.load-step .load-field{display:flex;align-items:center;gap:2px;padding:0 4px 0 8px;
+  border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.today-ex .ex-load .load-step input{width:48px;min-height:0;height:100%;padding:0;border:none;
+  border-radius:0;background:transparent;text-align:right;font-size:17px;font-weight:850;
+  font-variant-numeric:tabular-nums;color:var(--ink);box-shadow:none;
+  -moz-appearance:textfield;appearance:textfield}
+.today-ex .ex-load .load-step input::-webkit-outer-spin-button,
+.today-ex .ex-load .load-step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.today-ex .ex-load .load-step input:focus{border:none;box-shadow:none;outline:none}
+.load-step .load-unit{font-size:13px;font-weight:750;color:var(--sub);padding-right:3px}
+.today-ex .last-load{min-height:36px;background:var(--sky-soft);color:var(--sky)}
+.today-ex .ex-load .ex-load-vol{color:var(--today-orange-deep);font-weight:800;font-size:12.5px}
+/* 今日主按钮：深绿品牌；已打卡态用亮橙 */
+.today-ex-card .today-cta{background:linear-gradient(140deg,#1e8a4c,#0c4a2a);color:#fff;
+  box-shadow:0 10px 24px rgba(12,74,42,.30);border-radius:18px}
+.today-ex-card .today-cta:hover{box-shadow:0 12px 28px rgba(12,74,42,.38)}
+.today-ex-card .today-cta.is-done{background:linear-gradient(140deg,#ffb03a,var(--today-orange) 60%,#d94f04);
+  box-shadow:0 10px 24px rgba(242,98,15,.35)}
+/* 底部导航：毛玻璃悬浮条 + 明显阴影；选中的「今日」亮橙填充 */
+nav{background:rgba(255,255,255,.82);border:1px solid rgba(23,43,66,.10);border-radius:24px;
+  box-shadow:0 16px 38px rgba(15,40,25,.22),0 3px 10px rgba(15,40,25,.12);
+  backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)}
+nav button{color:#5b6b7a;font-weight:650}
+nav button:nth-child(1).on{background:linear-gradient(145deg,#ffb03a,#f2620f 62%,#d94f04);
+  color:#fff;font-weight:850;box-shadow:0 8px 20px rgba(242,98,15,.42)}
+nav button:nth-child(1).on .ic{color:#fff}
+@media (prefers-color-scheme: dark){
+  nav{background:rgba(23,28,24,.82);border-color:rgba(255,255,255,.10);
+    box-shadow:0 16px 38px rgba(0,0,0,.55)}
+  nav button{color:#a7b4c2}
+  nav button:nth-child(1).on{background:linear-gradient(145deg,#ffb03a,#f2620f 62%,#d94f04);color:#fff}
+  nav button:nth-child(1).on .ic{color:#fff}
+}
+@media(max-width:430px){
+  .today-ex{grid-template-columns:50px minmax(0,1fr) auto;gap:10px;padding:13px 11px}
+  .today-ex .tick{width:50px;height:50px;min-height:50px;font-size:24px}
+  .today-ex .ex-main b{font-size:17.5px}
+  .today-ex .teach{padding:7px 10px;font-size:13px}
+  .today-ex .ex-load{gap:6px}
+  .load-step button{width:34px}
+  .load-step .load-field{padding:0 3px 0 6px}
+  .today-ex .ex-load .load-step input{width:44px}
+  .today-ex .last-load{font-size:12px;padding:5px 9px}
+}
 </style>
 </head>
 <body class="auth-locked">
@@ -2211,6 +2341,13 @@ function exMeta(e){
   if(e.restSec)parts.push("组间休息 "+e.restSec+" 秒");
   return parts.join(" · ");
 }
+/* 今日卡参数行：同 exMeta，但休息秒数橙色高亮成小胶囊 */
+function exMetaHtml(e){
+  var parts=[esc(e.sets+" 组 × "+e.reps)];
+  if(e.weight)parts.push(esc(e.weight));
+  if(e.restSec)parts.push('组间休息 <em class="rest-hl">'+esc(e.restSec)+" 秒</em>");
+  return parts.join(" · ");
+}
 function viewToday(){
   var k=todayKey(), wi=weekdayIdx(k), day=state.plan[wi];
   var st=streaks(), ws=weekStart(k);
@@ -2251,13 +2388,15 @@ function viewToday(){
     h+='<div class="notice-slim"><span>数据已同步到你的账号，换手机登录同一账号就能看到；朋友排行榜在底部「排行榜」。</span>'
       +'<button class="btn-sm btn-ghost narrow" onclick="dismissNotice()">知道了</button></div>';
   }
-  /* 2) 今日动作：核心区常开，不折叠；每行 圆圈 | 名称+组次+负重 | 教学/撤销 对齐成列 */
+  /* 2) 今日动作 v24：白卡列表，每卡 大圆圈 | 名称+参数+负重步进器 | 教学图标钮，
+     撤销只在打卡后以轻量文字钮出现 */
   h+='<section class="card today-ex-card"><div class="sec-head"><h2>今日动作</h2>'
-    +'<span class="sec-meta">'+checks.length+" / "+total+" 项</span></div>";
+    +'<span class="today-head-r"><span class="today-ver">今日 v24</span>'
+    +'<span class="sec-meta">'+checks.length+" / "+total+" 项</span></span></div>";
   if(!total){
     h+='<div class="empty"><span class="empty-ic">'+ICONS.calendar+'</span><b>今天是休息日</b>想加练的话去「计划」页添加动作。<br><button type="button" class="btn btn-sm" style="margin-top:11px" onclick="go(\'plan\')">去看一周计划</button></div>';
   }else{
-    h+='<p class="sub small ex-hint">点左侧圆圈完成这一项；负重可选填（总重量，哑铃填两只合计），填了会在「统计」页算训练容量。</p>';
+    h+='<p class="sub small ex-hint">点左侧大圆圈完成这一项；负重填总重量（哑铃两只合计），填了会在「统计」页算训练容量。</p>';
     var nextIdx=-1;
     for(var ni=0;ni<total;ni++){if(checks.indexOf(ni)<0){nextIdx=ni;break;}}
     day.exercises.forEach(function(e,i){
@@ -2273,24 +2412,29 @@ function viewToday(){
         +'<div class="ex-body"><button class="ex-main" onclick="openGuideByIndex('+wi+","+i+')"><b>'+esc(e.name)
         +'<span class="cat-tag" data-cat="'+esc(cat)+'">'+esc(cat)+"</span>"
         +(i===nextIdx?'<span class="next-tag">下一个</span>':"")+"</b>"
-        +'<span class="ex-meta">'+esc(exMeta(e))+(e.note?" · "+esc(e.note):"")+"</span></button>";
+        +'<span class="ex-meta">'+exMetaHtml(e)+(e.note?" · "+esc(e.note):"")+"</span></button>";
       if(showLoad){
         h+='<div class="ex-load"><label for="load-'+i+'">负重</label>'
-          +'<input id="load-'+i+'" type="number" inputmode="decimal" min="0" step="2.5" placeholder="可选"'
+          +'<span class="load-step">'
+          +'<button type="button" aria-label="'+esc(e.name)+' 负重减少 2.5 kg" onclick="stepLoad('+i+',-2.5)">−</button>'
+          +'<span class="load-field"><input id="load-'+i+'" type="number" inputmode="decimal" min="0" step="2.5" placeholder="0"'
           +' value="'+(loadVal?fmtKg(loadVal):"")+'" aria-label="'+esc(e.name)+' 负重（kg）"'
-          +' onchange="setLoad('+i+',this.value)"><span>kg</span>'
+          +' onchange="setLoad('+i+',this.value)"><span class="load-unit">kg</span></span>'
+          +'<button type="button" aria-label="'+esc(e.name)+' 负重增加 2.5 kg" onclick="stepLoad('+i+',2.5)">+</button>'
+          +"</span>"
           +(last?'<button type="button" class="last-load" onclick="fillLastLoad('+i+","+last.kg+')" title="点一下填入">上次 '+fmtKg(last.kg)+" kg · "+fmtDay(last.date)+"</button>":"")
           +'<span class="ex-load-vol" id="loadVol-'+i+'">'+loadVolText(e,loadVal)+"</span></div>";
       }
       h+='</div><div class="ex-side">'
-        +'<button class="teach" onclick="openGuideByIndex('+wi+","+i+')" aria-label="查看 '+esc(e.name)+' 教学">教学 ›</button>'
-        +'<button class="ex-undo" '+(on?"":"disabled")+' aria-label="撤销 '+esc(e.name)+'" onclick="undoCheck('+i+')">撤销</button>'
+        +'<button class="teach" onclick="openGuideByIndex('+wi+","+i+')" aria-label="查看 '+esc(e.name)+' 教学">'
+        +'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>教学</button>'
+        +(on?'<button class="ex-undo" aria-label="撤销 '+esc(e.name)+'" onclick="undoCheck('+i+')">撤销</button>':"")
         +"</div></div>";
     });
     if(planWorkout){
-      h+='<button class="btn btn-big" onclick="undoPlanWorkout()">✓ 今天已打卡（消耗约 '+planWorkout.burn+' 千卡）· 点此撤销</button>';
+      h+='<button class="btn btn-big today-cta is-done" onclick="undoPlanWorkout()">✓ 今天已打卡（消耗约 '+planWorkout.burn+' 千卡）· 点此撤销</button>';
     }else{
-      h+='<button class="btn btn-big" onclick="completeToday()">完成今日训练 · 打卡</button>'
+      h+='<button class="btn btn-big today-cta" onclick="completeToday()">完成今日训练 · 打卡</button>'
         +'<p class="sub small" style="text-align:center;margin-bottom:0">'+planBurnText(day)+"</p>";
     }
   }
@@ -2343,6 +2487,15 @@ function fillLastLoad(i,kg){
   if(inp)inp.value=fmtKg(kg);
   setLoad(i,kg);
   toast("已填上次负重 "+fmtKg(kg)+" kg");
+}
+/* 负重步进器：±2.5kg 一步，减到 0 就清空；保存走 setLoad（容量文案同步更新） */
+function stepLoad(i,delta){
+  var inp=document.getElementById("load-"+i);
+  if(!inp)return;
+  var cur=parseLoadKg(inp.value)||0;
+  var next=Math.max(0,Math.round((cur+delta)*2)/2);
+  inp.value=next?fmtKg(next):"";
+  setLoad(i,next||"");
 }
 /* 一键复制昨天的饮食到当前查看的这一天（追加，不覆盖已记的） */
 function copyYesterday(){
