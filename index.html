@@ -1854,6 +1854,94 @@ nav button:nth-child(1).on .ic{color:#fff}
   .today-ex .ex-load .load-step input{width:32px}
   .today-ex .last-load{font-size:11px;padding:3px 7px}
 }
+/* —— 今日动作 v27：终极紧凑横向列表。去掉绿色播放钮，点动作名/参数文字
+   手风琴展开教学（默认全折叠）；行 = 大圆圈 | 名称+参数 | 步进器+小箭头，
+   极细浅灰线分隔，单行约 54px，一屏可看 6-7 个动作。
+   完成态只实心对勾+灰删除线，下一个只橙色名称+Next 小标签，无大边框 —— */
+.today-ex-card{margin-top:8px}
+.today-ex-card .ex-hint{font-size:12px;line-height:1.45;margin:0 2px 8px}
+.today-ex-list{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  overflow:hidden;box-shadow:0 4px 14px rgba(23,43,66,.05)}
+.today-ex{display:block;background:var(--card);border:0;border-bottom:1px solid var(--line);
+  border-radius:0;padding:0;margin:0;box-shadow:none}
+.today-ex:last-child{border-bottom:0}
+.today-ex.next,.today-ex.done{background:var(--card);border-bottom:1px solid var(--line);
+  box-shadow:none}
+.today-ex:last-child.next,.today-ex:last-child.done{border-bottom:0}
+.today-ex .ex-row{display:flex;align-items:center;gap:8px;padding:7px 10px;min-height:54px}
+.today-ex .tick{flex:none;width:40px;height:40px;min-height:40px;border-width:2.5px;
+  font-size:20px;box-shadow:none}
+.today-ex.next .tick{border-color:var(--today-orange);box-shadow:none}
+.today-ex .tick.on{box-shadow:none}
+.today-ex .ex-text{flex:1;min-width:0}
+.today-ex .ex-name-row,.today-ex .ex-meta-row{display:flex;align-items:center;gap:6px;min-width:0}
+.today-ex .ex-meta-row{margin-top:1px}
+.today-ex .ex-name{display:flex;align-items:center;gap:6px;min-width:0;min-height:0;
+  padding:1px 0;border:none;background:none;border-radius:6px;text-align:left;
+  font-size:15.5px;font-weight:800;line-height:1.25;color:var(--ink);cursor:pointer}
+.today-ex .ex-name-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.today-ex.next .ex-name{color:var(--today-orange-deep)}
+.today-ex.done .ex-name{color:var(--sub)}
+.today-ex.done .ex-name-t{text-decoration:line-through;text-decoration-thickness:1.5px;
+  text-decoration-color:#c3ccd4}
+.today-ex .next-tag{flex:none;font-size:10px;font-weight:850;letter-spacing:.05em;
+  line-height:1;padding:3px 7px;border-radius:99px;box-shadow:none}
+.today-ex .ex-meta{display:block;flex:0 1 auto;min-width:0;min-height:0;padding:1px 0;
+  border:none;background:none;border-radius:6px;text-align:left;cursor:pointer;
+  font-size:12px;line-height:1.3;color:var(--sub);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.today-ex.done .ex-meta{color:#a7b2bd}
+.today-ex .ex-meta .rest-hl{background:none;padding:0;color:var(--today-orange-deep);
+  font-weight:800}
+.today-ex .ex-name:active,.today-ex .ex-meta:active,.today-ex .ex-chev:active{transform:none}
+.today-ex .ex-name:focus-visible,.today-ex .ex-meta:focus-visible,
+.today-ex .ex-chev:focus-visible{outline:3px solid rgba(242,98,15,.5);outline-offset:1px}
+.today-ex .last-load{flex:none;min-height:20px;padding:1px 7px;font-size:11px;line-height:1.3}
+.today-ex .ex-undo{flex:none;min-height:20px;padding:1px 4px;font-size:12px;line-height:1.3}
+.today-ex .ex-right{flex:none;display:flex;align-items:center;gap:2px}
+.today-ex .load-step{height:32px;border-radius:10px}
+.today-ex .load-step button{width:24px;font-size:16px}
+.today-ex .load-step .load-field{padding:0 3px 0 5px}
+.today-ex .ex-load .load-step input,.today-ex .load-step input{width:30px;font-size:14.5px}
+.today-ex .load-step .load-unit{font-size:11px}
+.today-ex .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap}
+.today-ex .ex-chev{flex:none;width:26px;height:32px;min-height:32px;padding:0;border:none;
+  background:none;color:var(--sub);display:flex;align-items:center;justify-content:center;
+  border-radius:8px;cursor:pointer}
+.today-ex .ex-chev svg{width:16px;height:16px;transition:transform .28s ease}
+.today-ex.open .ex-chev{color:var(--today-orange-deep)}
+.today-ex.open .ex-chev svg{transform:rotate(180deg)}
+/* 教学手风琴：grid 行高 0fr→1fr 平滑展开，默认全折叠 */
+.today-ex .ex-guide{display:grid;grid-template-rows:0fr;background:var(--soft);
+  visibility:hidden;transition:grid-template-rows .32s ease,visibility 0s linear .32s}
+.today-ex.open .ex-guide{grid-template-rows:1fr;visibility:visible;
+  transition:grid-template-rows .32s ease,visibility 0s}
+.today-ex .ex-guide-in{overflow:hidden;min-height:0}
+.today-ex .ex-guide-body{padding:2px 12px 12px 58px}
+.today-ex .ex-guide-meta{font-size:12px;color:var(--sub);margin:8px 0 0;
+  font-variant-numeric:tabular-nums}
+.today-ex .ex-guide-meta .ex-load-vol{color:var(--today-orange-deep);font-weight:800;
+  margin-left:6px}
+.today-ex .ex-guide-body>.sub{font-size:12.5px;margin:6px 0 0}
+.today-ex .ex-guide-body .guide-sec{background:transparent;border:none;border-radius:0;
+  padding:8px 0 0;margin:0;box-shadow:none}
+.today-ex .ex-guide-body .guide-sec h3{font-size:12.5px;margin:0 0 3px;color:var(--accent)}
+.today-ex .ex-guide-body p,.today-ex .ex-guide-body li{font-size:13px;line-height:1.6}
+.today-ex .ex-guide-body ol,.today-ex .ex-guide-body ul{margin:2px 0;padding-left:20px}
+.today-ex .ex-guide-body li{margin:2px 0}
+@media(max-width:430px){
+  .today-ex .ex-row{gap:7px;padding:6px 8px;min-height:52px}
+  .today-ex .tick{width:38px;height:38px;min-height:38px;font-size:19px}
+  .today-ex .ex-name{font-size:15px}
+  .today-ex .load-step button{width:22px}
+  .today-ex .load-step input{width:28px}
+  .today-ex .ex-guide-body{padding:2px 12px 12px}
+}
+@media (prefers-reduced-motion: reduce){
+  .today-ex .ex-guide,.today-ex.open .ex-guide{transition:none}
+  .today-ex .ex-chev svg{transition:none}
+}
 /* —— 主题 v25：默认浅色（白卡 + 浅灰底），不跟随系统深色模式；
    深色样式全部挂在 html[data-theme="dark"] 下，「我的 → 外观」可切换 —— */
 :root{color-scheme:light}
@@ -2389,9 +2477,9 @@ function exMeta(e){
 }
 /* 今日卡参数行：同 exMeta，但休息秒数橙色高亮成小胶囊 */
 function exMetaHtml(e){
-  var parts=[esc(e.sets+" 组 × "+e.reps)];
+  var parts=[esc(e.sets+"组×"+e.reps)];
   if(e.weight)parts.push(esc(e.weight));
-  if(e.restSec)parts.push('组间休息 <em class="rest-hl">'+esc(e.restSec)+" 秒</em>");
+  if(e.restSec)parts.push('休息<em class="rest-hl">'+esc(e.restSec)+"秒</em>");
   return parts.join(" · ");
 }
 function viewToday(){
@@ -2434,49 +2522,63 @@ function viewToday(){
     h+='<div class="notice-slim"><span>数据已同步到你的账号，换手机登录同一账号就能看到；朋友排行榜在底部「排行榜」。</span>'
       +'<button class="btn-sm btn-ghost narrow" onclick="dismissNotice()">知道了</button></div>';
   }
-  /* 2) 今日动作 v26：横向紧凑白卡，每卡 圆圈 | 名称+参数+小步进器 | 教学图标钮，
-     撤销只在打卡后以轻量文字钮出现，一屏显示 4-5 个动作 */
+  /* 2) 今日动作 v27：极简横向列表（发丝线分隔），圆圈 | 名称/参数 | 步进器+箭头，
+     点名称或参数文字手风琴展开教学（默认全折叠），无播放按钮，单行约 54px */
   h+='<section class="card today-ex-card"><div class="sec-head"><h2>今日动作</h2>'
-    +'<span class="today-head-r"><span class="today-ver">今日 v26</span>'
+    +'<span class="today-head-r"><span class="today-ver">今日 v27</span>'
     +'<span class="sec-meta">'+checks.length+" / "+total+" 项</span></span></div>";
   if(!total){
     h+='<div class="empty"><span class="empty-ic">'+ICONS.calendar+'</span><b>今天是休息日</b>想加练的话去「计划」页添加动作。<br><button type="button" class="btn btn-sm" style="margin-top:11px" onclick="go(\'plan\')">去看一周计划</button></div>';
   }else{
-    h+='<p class="sub small ex-hint">点左侧大圆圈完成这一项；负重填总重量（哑铃两只合计），填了会在「统计」页算训练容量。</p>';
+    h+='<p class="sub small ex-hint">点动作名称看教学，点左侧圆圈打卡；负重填总重量（哑铃两只合计）。</p>';
     var nextIdx=-1;
     for(var ni=0;ni<total;ni++){if(checks.indexOf(ni)<0){nextIdx=ni;break;}}
+    h+='<div class="today-ex-list">';
     day.exercises.forEach(function(e,i){
       var on=checks.indexOf(i)>=0;
       var cat=catOfExercise(e.name,day.title);
       var showLoad=cat!=="有氧";
       var loadVal=loadFor(k,i,e);
       var last=showLoad?lastLoadFor(e.name):null;
-      h+='<div class="ex today-ex'+(on?" done":"")+(i===nextIdx?" next":"")+'">'
+      var tog=' data-guide-toggle="'+i+'" aria-expanded="false" aria-controls="todayGuide-'+i+'"'
+        +' onclick="toggleTodayGuide('+i+')"';
+      h+='<div class="ex today-ex'+(on?" done":"")+(i===nextIdx?" next":"")+'" id="todayEx-'+i+'">'
+        +'<div class="ex-row">'
         +'<button class="tick'+(on?" on":"")+'" '+(on?"disabled":"")+' aria-pressed="'+on+'"'
         +' aria-label="'+(on?"已完成 ":"点圆圈完成 ")+esc(e.name)+'" title="'+(on?"已完成":"点圆圈完成这一项")+'"'
         +' onclick="completeCheck('+i+')">'+(on?"✓":"")+"</button>"
-        +'<div class="ex-body"><button class="ex-main" onclick="openGuideByIndex('+wi+","+i+')"><b>'+esc(e.name)
-        +'<span class="cat-tag" data-cat="'+esc(cat)+'">'+esc(cat)+"</span>"
-        +(i===nextIdx?'<span class="next-tag">下一个</span>':"")+"</b>"
-        +'<span class="ex-meta">'+exMetaHtml(e)+(e.note?" · "+esc(e.note):"")+"</span></button>";
+        +'<div class="ex-text"><div class="ex-name-row">'
+        +'<button type="button" class="ex-name"'+tog+' aria-label="展开或收起 '+esc(e.name)+' 教学">'
+        +'<span class="ex-name-t">'+esc(e.name)+"</span>"
+        +(i===nextIdx?'<span class="next-tag">Next</span>':"")+"</button>"
+        +(on?'<button type="button" class="ex-undo" aria-label="撤销 '+esc(e.name)+'" onclick="undoCheck('+i+')">撤销</button>':"")
+        +'</div><div class="ex-meta-row">'
+        +'<button type="button" class="ex-meta"'+tog+' aria-label="展开或收起 '+esc(e.name)+' 教学">'
+        +exMetaHtml(e)+(e.note?" · "+esc(e.note):"")+"</button>"
+        +(last?'<button type="button" class="last-load" onclick="fillLastLoad('+i+","+last.kg+')" title="点一下填入上次负重（'+fmtDay(last.date)+'）">上次 '+fmtKg(last.kg)+"kg</button>":"")
+        +"</div></div>"
+        +'<div class="ex-right">';
       if(showLoad){
-        h+='<div class="ex-load"><label for="load-'+i+'">负重</label>'
+        h+='<label class="sr-only" for="load-'+i+'">'+esc(e.name)+' 负重</label>'
           +'<span class="load-step">'
           +'<button type="button" aria-label="'+esc(e.name)+' 负重减少 2.5 kg" onclick="stepLoad('+i+',-2.5)">−</button>'
           +'<span class="load-field"><input id="load-'+i+'" type="number" inputmode="decimal" min="0" step="2.5" placeholder="0"'
           +' value="'+(loadVal?fmtKg(loadVal):"")+'" aria-label="'+esc(e.name)+' 负重（kg）"'
           +' onchange="setLoad('+i+',this.value)"><span class="load-unit">kg</span></span>'
           +'<button type="button" aria-label="'+esc(e.name)+' 负重增加 2.5 kg" onclick="stepLoad('+i+',2.5)">+</button>'
-          +"</span>"
-          +(last?'<button type="button" class="last-load" onclick="fillLastLoad('+i+","+last.kg+')" title="点一下填入上次负重（'+fmtDay(last.date)+'）">上次 '+fmtKg(last.kg)+"kg</button>":"")
-          +'<span class="ex-load-vol" id="loadVol-'+i+'">'+loadVolText(e,loadVal)+"</span></div>";
+          +"</span>";
       }
-      h+='</div><div class="ex-side">'
-        +'<button class="teach" onclick="openGuideByIndex('+wi+","+i+')" aria-label="查看 '+esc(e.name)+' 教学" title="教学">'
-        +'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>'
-        +(on?'<button class="ex-undo" aria-label="撤销 '+esc(e.name)+'" onclick="undoCheck('+i+')">撤销</button>':"")
-        +"</div></div>";
+      h+='<button type="button" class="ex-chev"'+tog+' aria-label="展开或收起 '+esc(e.name)+' 教学" title="教学">'
+        +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>'
+        +"</div></div>"
+        +'<div class="ex-guide" id="todayGuide-'+i+'" role="region" aria-label="'+esc(e.name)+' 教学" aria-hidden="true">'
+        +'<div class="ex-guide-in"><div class="ex-guide-body">'
+        +'<p class="ex-guide-meta">'+esc(exMeta(e))+(e.note?" · "+esc(e.note):"")
+        +'<span class="ex-load-vol" id="loadVol-'+i+'">'+loadVolText(e,loadVal)+"</span></p>"
+        +guideHtml(e.name,e.guide)
+        +"</div></div></div></div>";
     });
+    h+="</div>";
     if(planWorkout){
       h+='<button class="btn btn-big today-cta is-done" onclick="undoPlanWorkout()">✓ 今天已打卡（消耗约 '+planWorkout.burn+' 千卡）· 点此撤销</button>';
     }else{
@@ -2542,6 +2644,22 @@ function stepLoad(i,delta){
   var next=Math.max(0,Math.round((cur+delta)*2)/2);
   inp.value=next?fmtKg(next):"";
   setLoad(i,next||"");
+}
+/* 今日教学手风琴：点动作名/参数/小箭头展开或收起，同一时间只开一个，
+   只切 class 不重渲染（负重输入、休息计时器都不受影响） */
+function toggleTodayGuide(i){
+  var item=document.getElementById("todayEx-"+i);
+  if(!item)return;
+  var willOpen=!item.classList.contains("open");
+  var items=document.querySelectorAll(".today-ex");
+  for(var a=0;a<items.length;a++){
+    var open=items[a]===item&&willOpen;
+    items[a].classList.toggle("open",open);
+    var panel=items[a].querySelector(".ex-guide");
+    if(panel)panel.setAttribute("aria-hidden",open?"false":"true");
+    var btns=items[a].querySelectorAll("[data-guide-toggle]");
+    for(var b=0;b<btns.length;b++)btns[b].setAttribute("aria-expanded",open?"true":"false");
+  }
 }
 /* 一键复制昨天的饮食到当前查看的这一天（追加，不覆盖已记的） */
 function copyYesterday(){
