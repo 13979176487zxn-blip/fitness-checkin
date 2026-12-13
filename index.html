@@ -1627,22 +1627,28 @@ body[data-tab="record"] .btn:hover{box-shadow:0 8px 20px rgba(15,92,54,.34)}
 .st-perf-empty p{color:var(--sub);font-size:13.5px;margin:0 auto 12px;max-width:420px;line-height:1.65}
 .st-perf-empty .pe-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:14px}
 .st-perf-empty .pe-chips span{font-size:13px;font-weight:750;background:var(--soft);border-radius:99px;padding:5px 14px;color:var(--sub)}
-/* GitHub 贡献图式打卡热力图：14px 小格、3px 间距、2px 小圆角，格子里
-   不放任何数字。月份/星期标签与格子共用同一个网格严格对齐；整块居中，
-   不撑满卡片，任何宽度都不出卡 */
-.gh-board{display:grid;grid-template-columns:14px repeat(15,14px);
-  grid-template-rows:14px repeat(7,14px);gap:3px;justify-content:center;
-  margin-top:8px;padding:2px 0;width:100%;max-width:100%;box-sizing:border-box}
-.gh-month{justify-self:start;align-self:end;min-width:0;font-size:10px;line-height:1;
+/* 打卡热力图：固定 105 格（15 周 × 7 天）。格子容器强制 Grid——
+   固定 15 列 7 行、每格固定 12×12px，绝不靠 flex 自然撑开，
+   最后一周的未来日期也以透明占位格保留，网格永不缩水。
+   月份行与格子区同为 repeat(15,1fr)，逐列严格对齐 */
+.gh-wrap{width:100%;max-width:480px;margin:10px auto 0;box-sizing:border-box}
+.gh-months{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;
+  margin-left:17px;height:14px}
+.gh-month{justify-self:center;align-self:end;min-width:0;font-size:10px;line-height:1;
   color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
 .gh-month.end{justify-self:end}
+.gh-main{display:grid;grid-template-columns:14px 1fr;gap:3px;margin-top:3px}
+.gh-wds{display:grid;grid-template-rows:repeat(7,1fr);gap:3px;height:102px}
 /* 星期只标一、三、五，其余行留空（JS 输出空标签占位保对齐） */
 .gh-wd{display:flex;align-items:center;justify-content:center;min-width:0;
   font-size:9px;line-height:1;color:var(--sub)}
-.gh-cell{width:14px;height:14px;border-radius:2px;background:var(--chip);box-sizing:border-box}
-/* 今天：只加 1px 深灰内描边（已练保留绿色底），尺寸与他格完全一致 */
-.gh-cell.today{box-shadow:inset 0 0 0 1px #374151}
-  html[data-theme="dark"] .gh-cell.today{box-shadow:inset 0 0 0 1px #e5e7eb}
+.gh-grid{display:grid;grid-template-columns:repeat(15,1fr);
+  grid-template-rows:repeat(7,1fr);gap:3px;height:102px;min-width:0}
+.gh-cell{width:12px;height:12px;border-radius:2px;background:var(--chip);
+  box-sizing:border-box;justify-self:center;align-self:center}
+/* 今天：加一圈边框（已练保留绿色底），border-box 保证尺寸与他格完全一致 */
+.gh-cell.today{border:1.5px solid #374151}
+  html[data-theme="dark"] .gh-cell.today{border-color:#e5e7eb}
 .gh-cell.lv1{background:#bfe39a}.gh-cell.lv2{background:#7cc24a}
 .gh-cell.lv3{background:#3f9e4d}.gh-cell.lv4{background:#14532d}
 /* 未来日期不显示（占位保网格），不染色、不可点 */
@@ -1662,9 +1668,6 @@ body[data-tab="record"] .btn:hover{box-shadow:0 8px 20px rgba(15,92,54,.34)}
   html[data-theme="dark"] .gh-legend i.lv3{background:#65b32e}html[data-theme="dark"] .gh-legend i.lv4{background:#c8f04b}
 @media(max-width:420px){
   .st-card{padding:16px 14px 14px;border-radius:23px}
-  /* 窄屏格子再收一档，15 列完整落在卡片内 */
-  .gh-board{grid-template-columns:12px repeat(15,12px);grid-template-rows:13px repeat(7,12px)}
-  .gh-cell{width:12px;height:12px}
   .st-kpi .vl{font-size:24px}
   .muscle-legend .ml-row{grid-template-columns:12px 38px 1fr 68px}
 }
@@ -2833,7 +2836,7 @@ function copyYesterday(){
   save();render();
   toast("已复制"+fmtDay(from)+"的 "+added+" 条饮食");
 }
-/* —— 热力图数据矩阵（唯一数据源：统计页 15 周 / 今日页 12 周共用）——
+/* —— 今日页热力图数据矩阵（12 周）——
    彻底放弃按「月」切分与均分标签，只按真实周数（列）× 真实星期（行）
    渲染。原生 Date 本地时间逐日推进，30/31 天、跨月、跨年、闰年全部
    交给真实日历，不用数组下标推算日期：
@@ -2893,6 +2896,33 @@ function buildHeatmapMatrix(weeks,now){
   kept.forEach(function(c){monthLabels[c.col]=c.label;});
   return {weeks:weeks,today:today,todayKey:todayKeyStr,todayRow:todayRow,
     startDate:startDate,columns:columns,monthLabels:monthLabels};
+}
+/* —— 统计页打卡热力图：固定 105 格数据数组（15 周 × 7 天）——
+   先把数组建满再渲染，绝不边渲染边算日期：
+   1) 本周周一往前推 14 周 = 起始日；
+   2) for 循环严格跑 105 次，游标每次真实 +1 天（本地时间，跨月/跨年/
+      闰年交给真实日历），每格 {dateStr, dayOfWeek, isToday, count}，
+      dayOfWeek 周一=0 … 周日=6，与网格行号一一对应；
+   3) 无论今天星期几，数组长度恒为 105——最后一周的未来日期也在数组里，
+      渲染成透明占位格，网格不缩水；
+   4) isToday 用本地时间格式化出的 YYYY-MM-DD 字符串绝对匹配
+      （不用 toISOString，防 UTC 时区偏移），今天必然落在第 15 列、
+      dayOfWeek 对应的那一行。count 先为 0，由渲染方按打卡记录填充。 */
+function buildHeatmap105(now){
+  var base=now||new Date();
+  var todayStr=toKey(new Date(base.getFullYear(),base.getMonth(),base.getDate()));
+  var todayDow=(base.getDay()+6)%7; /* 周一=0 … 周日=6 */
+  var cursor=new Date(base.getFullYear(),base.getMonth(),
+    base.getDate()-todayDow-14*7); /* 本周周一往前推 14 周 */
+  var cells=[];
+  for(var i=0;i<105;i++){
+    var date=new Date(cursor.getFullYear(),cursor.getMonth(),cursor.getDate());
+    var dateStr=toKey(date);
+    cells.push({dateStr:dateStr,dayOfWeek:(date.getDay()+6)%7,
+      isToday:dateStr===todayStr,count:0});
+    cursor.setDate(cursor.getDate()+1);
+  }
+  return cells; /* 长度严格为 105 */
 }
 /* 今日页训练热力图：最近 12 周，一列一周、一格一天，颜色深浅按当天训练时长 */
 function heatmapHtml(){
@@ -4813,53 +4843,69 @@ function muscleSectionHtml(stats,rangeLabel){
   h+="</section>";
   return h;
 }
-/* GitHub 式打卡热力图：最近 15 周 × 7 天绝对矩阵（buildHeatmapMatrix
-   按真实周/星期逐日生成），一格一天，练得越久颜色越深 */
+/* 打卡热力图：固定 105 格数组（buildHeatmap105）+ 强制 Grid 布局。
+   每格显式指定 grid-column（第几周）/ grid-row（星期几），最后一列
+   7 格永远齐全；未来日期渲染为透明占位格，网格不缩水 */
 function statsHeatmapHtml(){
   var st=streaks();
-  var weeks=15,matrix=buildHeatmapMatrix(weeks),k=matrix.todayKey;
+  var cells=buildHeatmap105(); /* 长度严格为 105：15 周 × 7 天 */
+  var todayCell=null;
+  cells.forEach(function(cell){if(cell.isToday)todayCell=cell;});
+  var k=todayCell.dateStr; /* 本地今天 YYYY-MM-DD */
   var mins={},doneDays={};
   state.workouts.forEach(function(w){
     if(w.date<=k){mins[w.date]=(mins[w.date]||0)+(w.durationMin||30);doneDays[w.date]=1;}
   });
-  var trained=0,cells=[];
-  matrix.columns.forEach(function(colCells,c){
-    cells[c]=[];
-    colCells.forEach(function(cell){
-      var m=mins[cell.key]||0,ck=0;
-      if(!cell.isFuture){
-        var day=state.plan[cell.row]; /* 行号即真实星期：周一=0 … 周日=6 */
-        if(day)ck=validChecks(cell.key,day).length;
-      }
-      var score=m+ck*9;
-      if(score>0&&!cell.isFuture)trained++;
-      var lv=cell.isFuture?0:score<=0?0:score<=22?1:score<=42?2:score<=68?3:4;
-      /* 格子里不放数字（GitHub 式纯色块）；真实日期在 data-date/title 里 */
-      cells[c][cell.row]='<div class="gh-cell'+(lv?" lv"+lv:"")+(cell.isFuture?" future":"")+(cell.isToday?" today":"")
-        +'" data-date="'+cell.key+'"'
-        +(cell.isFuture?' aria-hidden="true"':' title="'+cell.key+(cell.isToday?" · 今天":"")+(m>0?" · 训练约 "+Math.round(m)+" 分钟":ck>0?" · 完成了 "+ck+" 个动作":"")+'"')
-        +'></div>';
-    });
+  /* count 先为 0，这里按打卡记录填充：训练分钟 + 完成动作数×9 */
+  var details={},trained=0;
+  cells.forEach(function(cell){
+    var m=mins[cell.dateStr]||0,ck=0;
+    if(cell.dateStr<=k){
+      var day=state.plan[cell.dayOfWeek]; /* dayOfWeek 即真实星期：周一=0 … 周日=6 */
+      if(day)ck=validChecks(cell.dateStr,day).length;
+    }
+    cell.count=m+ck*9;
+    details[cell.dateStr]={m:m,ck:ck};
+    if(cell.count>0&&cell.dateStr<=k)trained++;
   });
-  /* 月份行 + 星期列 + 格子排进同一个网格（行优先输出），标签与格子严格对齐；
-     月份标签由矩阵逐列动态生成，不写死、不均分 */
-  var board="<span></span>"+matrix.monthLabels.map(function(t,c){
-    return '<span class="gh-month'+(t&&c===weeks-1?" end":"")+'">'+t+"</span>";
-  }).join("");
-  var wds=["一","","三","","五","",""]; /* 只标一、三、五，其余行空标签占位保对齐 */
-  for(var r2=0;r2<7;r2++){
-    board+='<span class="gh-wd">'+wds[r2]+"</span>";
-    for(var c2=0;c2<weeks;c2++)board+=cells[c2][r2];
+  /* 月份标签基于固定列：取每列第一天（那周周一）的月份，与上一列周一
+     的月份不同才在该列顶部标月份；不写死、不均分 */
+  var monthLabels=[];
+  for(var col=0;col<15;col++){
+    var month=parseInt(cells[col*7].dateStr.slice(5,7),10);
+    var prevMonth=col===0?month:parseInt(cells[(col-1)*7].dateStr.slice(5,7),10);
+    monthLabels.push(month!==prevMonth?month+"月":"");
   }
-  /* 本周已练 = 最后一列（本周周一→周日）里有打卡记录的格子数 */
-  var weekCount=matrix.columns[weeks-1].filter(function(cell){return doneDays[cell.key];}).length;
+  var months=monthLabels.map(function(t,c){
+    return '<span class="gh-month'+(t&&c===14?" end":"")+'">'+t+"</span>";
+  }).join("");
+  var wds=["一","","三","","五","",""].map(function(t){
+    return '<span class="gh-wd">'+t+"</span>";
+  }).join("");
+  /* 105 格全部输出：列 = 第几周（1–15），行 = dayOfWeek+1（周一→周日）；
+     今天必然在第 15 列对应星期行，加边框高亮；未来格透明占位 */
+  var grid=cells.map(function(cell,i){
+    var future=cell.dateStr>k;
+    var lv=future?0:cell.count<=0?0:cell.count<=22?1:cell.count<=42?2:cell.count<=68?3:4;
+    var d=details[cell.dateStr];
+    return '<div class="gh-cell'+(lv?" lv"+lv:"")+(future?" future":"")+(cell.isToday?" today":"")
+      +'" style="grid-column:'+(Math.floor(i/7)+1)+';grid-row:'+(cell.dayOfWeek+1)+'"'
+      +' data-date="'+cell.dateStr+'"'
+      +(future?' aria-hidden="true"':' title="'+cell.dateStr+(cell.isToday?" · 今天":"")
+        +(d.m>0?" · 训练约 "+Math.round(d.m)+" 分钟":d.ck>0?" · 完成了 "+d.ck+" 个动作":"")+'"')
+      +'></div>';
+  }).join("");
+  /* 本周已练 = 最后一列（数组最后 7 格，本周周一→周日）里有打卡记录的格子数 */
+  var weekCount=cells.slice(98).filter(function(cell){return doneDays[cell.dateStr];}).length;
   var totalMin=state.workouts.reduce(function(s,w){return s+(w.date<=k?(w.durationMin||0):0);},0);
-  var kd=matrix.today;
   var h='<section class="st-card"><div class="st-card-head2">'
     +'<span class="st-ic i-green" aria-hidden="true">'+ICONS.calendar+"</span>"
-    +'<div class="st-card-t"><h2>打卡热力图</h2><p>最近 '+weeks+' 周</p></div></div>'
-    +'<div class="gh-board" role="img" aria-label="最近 '
-    +weeks+' 周打卡热力图，今天是 '+(kd.getMonth()+1)+'月'+kd.getDate()+'日周'+WEEK[matrix.todayRow]+'，在最后一列，共训练 '+trained+" 天，连续打卡 "+st.cur+' 天">'+board+"</div>"
+    +'<div class="st-card-t"><h2>打卡热力图</h2><p>最近 15 周</p></div></div>'
+    +'<div class="gh-wrap"><div class="gh-months" aria-hidden="true">'+months+"</div>"
+    +'<div class="gh-main"><div class="gh-wds" aria-hidden="true">'+wds+"</div>"
+    +'<div class="gh-grid" role="img" aria-label="最近 15 周打卡热力图，今天是 '
+    +parseInt(k.slice(5,7),10)+'月'+parseInt(k.slice(8,10),10)+'日周'+WEEK[todayCell.dayOfWeek]
+    +'，在最后一列，共训练 '+trained+" 天，连续打卡 "+st.cur+' 天">'+grid+"</div></div></div>"
     +'<div class="gh-foot"><span class="gh-stats-line">连续 <b>'+st.cur+'</b> 天 · 最长 <b>'+st.best+'</b> 天 · 本周 <b>'+weekCount+'/7</b> 天 · 累计 <b>'+st.totalDays+'</b> 天'
     +(totalMin?' · 共 <b>'+totalMin+'</b> 分钟':"")+"</span>"
     +'<span class="gh-legend"><span>少</span><i></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><span>多</span></span></div>'
