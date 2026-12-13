@@ -1454,8 +1454,12 @@ nav button:nth-child(6).on{background:#fde8f0;color:#be185d}nav button:nth-child
   bottom:calc(72px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   background:linear-gradient(140deg,#123524,#0a2e2a 130%);color:#eaffdf;
   border:1px solid rgba(200,240,75,.4);border-radius:20px;padding:12px 14px;
-  box-shadow:0 16px 38px rgba(6,20,12,.4);animation:restIn .28s ease}
+  box-shadow:0 16px 38px rgba(6,20,12,.4)}
+/* 入场动画只在计时器首次出现时播一次（.enter 由 JS 首建时加），
+   每秒更新只改文本节点，绝不重建面板，避免消失又出现的闪烁 */
+.rest-bar.enter{animation:restIn .28s ease}
 @keyframes restIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.rest-bar.enter{animation:none}.rest-ring .rr-fg{transition:none}}
 .rest-bar.done-flash{border-color:#ffb03a;background:linear-gradient(140deg,#7c2d12,#431407)}
 .rest-top{display:flex;align-items:center;gap:11px}
 .rest-ring{position:relative;flex:none;width:54px;height:54px}
@@ -1464,7 +1468,7 @@ nav button:nth-child(6).on{background:#fde8f0;color:#be185d}nav button:nth-child
 .rest-ring .rr-fg{fill:none;stroke:var(--volt);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .3s linear}
 .rest-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   font-size:16px;font-weight:850;font-variant-numeric:tabular-nums;color:#fff}
-.rest-main{flex:1;min-width:0}
+.rest-main{flex:1;min-width:0;font-variant-numeric:tabular-nums}
 .rest-main b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rest-main span{display:block;font-size:12.5px;color:#b9d6c0}
 .rest-btns{display:flex;gap:6px;flex:none}
@@ -1809,6 +1813,46 @@ nav button:nth-child(1).on .ic{color:#fff}
   .load-step .load-field{padding:0 3px 0 6px}
   .today-ex .ex-load .load-step input{width:44px}
   .today-ex .last-load{font-size:12px;padding:5px 9px}
+}
+/* —— 今日动作 v26：横向紧凑卡。圆圈 | 名称/参数/小步进器 | 教学图标钮
+   同排紧凑排布，卡片上下留白砍半，目标一屏完整显示 4-5 个动作 —— */
+.today-ex-card{margin-top:10px}
+.today-ex-card .ex-hint{margin-bottom:6px}
+.today-ex{gap:9px;padding:8px 10px;margin:7px 0;border-radius:16px}
+.today-ex .tick{width:44px;height:44px;min-height:44px;border-width:3px;font-size:22px;
+  box-shadow:0 4px 12px rgba(15,92,54,.20),inset 0 0 0 4px rgba(15,92,54,.07)}
+.today-ex.next .tick{box-shadow:0 5px 14px rgba(242,98,15,.32),0 0 0 4px rgba(242,98,15,.13),inset 0 0 0 4px rgba(242,98,15,.08)}
+.today-ex .ex-body{flex:1;min-width:0}
+.today-ex .ex-main{display:block;width:100%;padding:0;min-height:0}
+.today-ex .ex-main b{font-size:16px;line-height:1.3;gap:6px}
+.today-ex .ex-meta{display:block;margin-top:1px;font-size:12px;line-height:1.45;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.today-ex .ex-meta .rest-hl{padding:0 6px}
+/* 负重行：去掉 53px 缩进，「负重」标签视觉隐藏（kg 单位已说明），步进器大幅缩小 */
+.today-ex .ex-load{position:relative;margin-top:5px;padding-left:0;gap:6px;flex-wrap:wrap}
+.today-ex .ex-load>label{position:absolute;width:1px;height:1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap}
+.today-ex .load-step{height:34px;border-radius:11px}
+.today-ex .load-step button{width:26px;font-size:17px}
+.today-ex .load-step .load-field{padding:0 3px 0 5px}
+.today-ex .ex-load .load-step input{width:34px;font-size:15px}
+.today-ex .load-step .load-unit{font-size:11.5px;padding-right:2px}
+.today-ex .last-load{min-height:30px;padding:3px 8px;font-size:11.5px}
+.today-ex .ex-load .ex-load-vol{font-size:11.5px;white-space:nowrap}
+/* 教学收成 36px 圆形播放图标钮；撤销小字紧贴其下 */
+.today-ex .ex-side{gap:2px}
+.today-ex .teach{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;
+  justify-content:center}
+.today-ex .teach svg{width:16px;height:16px;margin-left:2px}
+.today-ex .ex-undo{min-height:26px;padding:2px 4px;font-size:12px}
+@media(max-width:430px){
+  .today-ex{grid-template-columns:none;gap:8px;padding:8px 9px}
+  .today-ex .tick{width:42px;height:42px;min-height:42px;font-size:21px}
+  .today-ex .ex-main b{font-size:15.5px}
+  .today-ex .teach{width:34px;height:34px;min-height:34px;padding:0}
+  .today-ex .load-step button{width:25px}
+  .today-ex .ex-load .load-step input{width:32px}
+  .today-ex .last-load{font-size:11px;padding:3px 7px}
 }
 /* —— 主题 v25：默认浅色（白卡 + 浅灰底），不跟随系统深色模式；
    深色样式全部挂在 html[data-theme="dark"] 下，「我的 → 外观」可切换 —— */
@@ -2390,10 +2434,10 @@ function viewToday(){
     h+='<div class="notice-slim"><span>数据已同步到你的账号，换手机登录同一账号就能看到；朋友排行榜在底部「排行榜」。</span>'
       +'<button class="btn-sm btn-ghost narrow" onclick="dismissNotice()">知道了</button></div>';
   }
-  /* 2) 今日动作 v25：白卡列表，每卡 大圆圈 | 名称+参数+负重步进器 | 教学图标钮，
-     撤销只在打卡后以轻量文字钮出现 */
+  /* 2) 今日动作 v26：横向紧凑白卡，每卡 圆圈 | 名称+参数+小步进器 | 教学图标钮，
+     撤销只在打卡后以轻量文字钮出现，一屏显示 4-5 个动作 */
   h+='<section class="card today-ex-card"><div class="sec-head"><h2>今日动作</h2>'
-    +'<span class="today-head-r"><span class="today-ver">今日 v25</span>'
+    +'<span class="today-head-r"><span class="today-ver">今日 v26</span>'
     +'<span class="sec-meta">'+checks.length+" / "+total+" 项</span></span></div>";
   if(!total){
     h+='<div class="empty"><span class="empty-ic">'+ICONS.calendar+'</span><b>今天是休息日</b>想加练的话去「计划」页添加动作。<br><button type="button" class="btn btn-sm" style="margin-top:11px" onclick="go(\'plan\')">去看一周计划</button></div>';
@@ -2424,12 +2468,12 @@ function viewToday(){
           +' onchange="setLoad('+i+',this.value)"><span class="load-unit">kg</span></span>'
           +'<button type="button" aria-label="'+esc(e.name)+' 负重增加 2.5 kg" onclick="stepLoad('+i+',2.5)">+</button>'
           +"</span>"
-          +(last?'<button type="button" class="last-load" onclick="fillLastLoad('+i+","+last.kg+')" title="点一下填入">上次 '+fmtKg(last.kg)+" kg · "+fmtDay(last.date)+"</button>":"")
+          +(last?'<button type="button" class="last-load" onclick="fillLastLoad('+i+","+last.kg+')" title="点一下填入上次负重（'+fmtDay(last.date)+'）">上次 '+fmtKg(last.kg)+"kg</button>":"")
           +'<span class="ex-load-vol" id="loadVol-'+i+'">'+loadVolText(e,loadVal)+"</span></div>";
       }
       h+='</div><div class="ex-side">'
-        +'<button class="teach" onclick="openGuideByIndex('+wi+","+i+')" aria-label="查看 '+esc(e.name)+' 教学">'
-        +'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>教学</button>'
+        +'<button class="teach" onclick="openGuideByIndex('+wi+","+i+')" aria-label="查看 '+esc(e.name)+' 教学" title="教学">'
+        +'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>'
         +(on?'<button class="ex-undo" aria-label="撤销 '+esc(e.name)+'" onclick="undoCheck('+i+')">撤销</button>':"")
         +"</div></div>";
     });
@@ -2574,31 +2618,62 @@ function showRestTimer(sec,name){
   },1000);
   paintRestTimer();
 }
+/* 面板 DOM 只建一次并缓存节点：每秒 tick 只改倒计时文本节点和圆环
+   stroke-dashoffset，不重建元素、不重播入场动画，数字不会闪烁。
+   仅当结构真正变化（进入「休息结束」态）时才重建一次。 */
+var restEls=null;
 function paintRestTimer(){
   var box=document.getElementById("restTimer");
   if(!box)return;
-  if(!restState){box.innerHTML="";return;}
+  if(!restState){box.innerHTML="";restEls=null;return;}
   var s=restState,circ=2*Math.PI*23;
+  if(!restEls||restEls.done!==s.done||!box.contains(restEls.bar)){
+    var first=!box.firstChild;
+    box.innerHTML='<div class="rest-bar'+(s.done?" done-flash":"")+(first?" enter":"")+'" role="timer" aria-label="组间休息倒计时">'
+      +'<div class="rest-top"><div class="rest-ring"><svg viewBox="0 0 54 54" aria-hidden="true">'
+      +'<circle class="rr-bg" cx="27" cy="27" r="23"></circle>'
+      +'<circle class="rr-fg" cx="27" cy="27" r="23" stroke-dasharray="'+circ.toFixed(1)
+      +'" stroke-dashoffset="0"></circle></svg>'
+      +"<b> </b></div>"
+      +'<div class="rest-main"><b></b><span></span></div>'
+      +'<div class="rest-btns">'
+      +(s.done?"":'<button type="button" class="rest-pause" onclick="toggleRestPause()">暂停</button>'
+        +'<button type="button" onclick="addRestTime(30)">+30秒</button>')
+      +'<button type="button" class="rest-skip" onclick="closeRestTimer()">'+(s.done?"好":"跳过")+"</button>"
+      +"</div></div>"
+      +(s.done?"":'<div class="rest-durs" role="group" aria-label="休息时长">'
+        +[30,60,90,120].map(function(d){
+            return '<button type="button" data-dur="'+d+'" onclick="showRestTimer('+d+",restState.name)\">"+d+" 秒</button>";
+          }).join("")+"</div>")
+      +"</div>";
+    restEls={done:s.done,
+      bar:box.querySelector(".rest-bar"),
+      timeText:box.querySelector(".rest-ring b").firstChild,
+      ring:box.querySelector(".rr-fg"),
+      title:box.querySelector(".rest-main b"),
+      sub:box.querySelector(".rest-main span"),
+      pauseBtn:box.querySelector(".rest-pause"),
+      durBtns:box.querySelectorAll(".rest-durs button")};
+  }
+  /* —— 以下全部是原地更新：只改文本节点 / 属性 / class —— */
   var frac=s.total?s.left/s.total:0;
   var mm=Math.floor(s.left/60),ss=String(s.left%60).padStart(2,"0");
-  box.innerHTML='<div class="rest-bar'+(s.done?" done-flash":"")+'" role="timer" aria-label="组间休息倒计时">'
-    +'<div class="rest-top"><div class="rest-ring"><svg viewBox="0 0 54 54" aria-hidden="true">'
-    +'<circle class="rr-bg" cx="27" cy="27" r="23"></circle>'
-    +'<circle class="rr-fg" cx="27" cy="27" r="23" stroke-dasharray="'+circ.toFixed(1)
-    +'" stroke-dashoffset="'+(circ*(1-frac)).toFixed(1)+'"></circle></svg>'
-    +"<b>"+(s.done?"✓":mm+":"+ss)+"</b></div>"
-    +'<div class="rest-main"><b>'+(s.done?"休息结束，开始下一组":"组间休息"+(s.name?" · "+esc(s.name):""))+"</b>"
-    +"<span>"+(s.done?"状态正好，趁热打铁":s.paused?"已暂停，准备好点继续":"喘口气，喝口水，准备下一组")+"</span></div>"
-    +'<div class="rest-btns">'
-    +(s.done?"":'<button type="button" onclick="toggleRestPause()">'+(s.paused?"继续":"暂停")+"</button>"
-      +'<button type="button" onclick="addRestTime(30)">+30秒</button>')
-    +'<button type="button" class="rest-skip" onclick="closeRestTimer()">'+(s.done?"好":"跳过")+"</button>"
-    +"</div></div>"
-    +(s.done?"":'<div class="rest-durs" role="group" aria-label="休息时长">'
-      +[30,60,90,120].map(function(d){
-          return '<button type="button" class="'+(s.total===d?"on":"")+'" onclick="showRestTimer('+d+",restState.name)\">"+d+" 秒</button>";
-        }).join("")+"</div>")
-    +"</div>";
+  var t=s.done?"✓":mm+":"+ss;
+  if(restEls.timeText.nodeValue!==t)restEls.timeText.nodeValue=t;
+  restEls.ring.setAttribute("stroke-dashoffset",(circ*(1-frac)).toFixed(1));
+  var title=s.done?"休息结束，开始下一组":"组间休息"+(s.name?" · "+s.name:"");
+  if(restEls.title.textContent!==title)restEls.title.textContent=title;
+  var sub=s.done?"状态正好，趁热打铁":s.paused?"已暂停，准备好点继续":"喘口气，喝口水，准备下一组";
+  if(restEls.sub.textContent!==sub)restEls.sub.textContent=sub;
+  if(restEls.pauseBtn){
+    var pl=s.paused?"继续":"暂停";
+    if(restEls.pauseBtn.textContent!==pl)restEls.pauseBtn.textContent=pl;
+  }
+  for(var i=0;i<restEls.durBtns.length;i++){
+    var on=+restEls.durBtns[i].getAttribute("data-dur")===s.total;
+    if(restEls.durBtns[i].classList.contains("on")!==on)
+      restEls.durBtns[i].classList.toggle("on",on);
+  }
 }
 function toggleRestPause(){if(restState){restState.paused=!restState.paused;paintRestTimer();}}
 function addRestTime(n){if(restState&&!restState.done){restState.left+=n;restState.total+=n;paintRestTimer();}}
@@ -3135,7 +3210,7 @@ function exerciseVolume(e,kg){
 }
 function loadVolText(e,kg){
   var v=exerciseVolume(e,kg);
-  return v>0?"容量约 "+fmtVol(v)+" kg":"";
+  return v>0?"容量 "+fmtVol(v)+"kg":"";
 }
 function setLoad(i,val){
   var k=todayKey(),day=state.plan[weekdayIdx(k)];
