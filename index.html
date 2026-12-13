@@ -1624,13 +1624,19 @@ body[data-tab="record"] .btn:hover{box-shadow:0 8px 20px rgba(15,92,54,.34)}
 .st-perf-empty .pe-chips span{font-size:13px;font-weight:750;background:var(--soft);border-radius:99px;padding:5px 14px;color:var(--sub)}
 /* GitHub 式打卡热力图：月份标签、星期标签与格子共用同一个网格，
    标签列/行与格子列/行严格对齐；顶部留足内边距，第一行不被卡片边缘裁切 */
-.gh-board{display:grid;gap:5px 4px;margin-top:6px;padding:10px 2px 2px 0}
-.gh-month{justify-self:start;min-height:14px;font-size:10.5px;line-height:1.3;color:var(--sub);
+/* 列宽必须用 minmax(0,1fr)：普通 1fr 的下限是内容宽度，「12月」标签比
+   格子宽时会把该列撑大，15 列总宽超出卡片，最后一列（今天）被挤到卡外。
+   minmax(0,1fr) 让格子随卡片宽度自适应缩小，标签只在月份行视觉溢出到
+   相邻空格，不再影响列宽；overflow:hidden 兜底，任何宽度都不出卡。 */
+.gh-board{display:grid;grid-template-columns:20px repeat(15,minmax(0,1fr));
+  gap:5px 4px;margin-top:6px;padding:10px 0 2px;width:100%;max-width:100%;
+  min-width:0;overflow:hidden;box-sizing:border-box}
+.gh-month{justify-self:start;min-width:0;min-height:14px;font-size:10.5px;line-height:1.3;color:var(--sub);
   white-space:nowrap;font-variant-numeric:tabular-nums}
 .gh-month.end{justify-self:end}
-.gh-wd{display:flex;align-items:center;justify-content:center;
+.gh-wd{display:flex;align-items:center;justify-content:center;min-width:0;
   font-size:10.5px;line-height:1;color:var(--sub)}
-.gh-cell{aspect-ratio:1;border-radius:4px;background:var(--chip);min-height:0;box-sizing:border-box}
+.gh-cell{aspect-ratio:1;border-radius:4px;background:var(--chip);min-width:0;min-height:0;width:100%;box-sizing:border-box}
 /* 今天：浅橙底 + 2px 内嵌描边（已练则保留绿色底），尺寸与其余格子完全一致 */
 .gh-cell.today{background:var(--orange-soft);box-shadow:inset 0 0 0 2px var(--orange)}
 .gh-cell.lv1{background:#bfe39a}.gh-cell.lv2{background:#7cc24a}
@@ -1653,6 +1659,9 @@ body[data-tab="record"] .btn:hover{box-shadow:0 8px 20px rgba(15,92,54,.34)}
 .gh-stats span{display:block;font-size:11.5px;color:var(--sub);margin-top:1px;white-space:nowrap}
 @media(max-width:420px){
   .st-card{padding:16px 14px 14px;border-radius:23px}
+  /* 窄屏再收一档：星期标签列和列间距变小，15 列完整落在卡片内 */
+  .gh-board{grid-template-columns:16px repeat(15,minmax(0,1fr));gap:4px 3px}
+  .gh-month{font-size:10px}
   .st-kpi .vl{font-size:24px}
   .gh-stats{gap:6px}.gh-stats b{font-size:16px}
   .muscle-legend .ml-row{grid-template-columns:12px 38px 1fr 68px}
@@ -4770,7 +4779,7 @@ function statsHeatmapHtml(){
   var h='<section class="st-card"><div class="st-card-head2">'
     +'<span class="st-ic i-green" aria-hidden="true">'+ICONS.calendar+"</span>"
     +'<div class="st-card-t"><h2>打卡热力图</h2><p>最近 '+weeks+" 周 · 每一格都是一天的努力</p></div></div>"
-    +'<div class="gh-board" style="grid-template-columns:24px repeat('+weeks+',1fr)" role="img" aria-label="最近 '
+    +'<div class="gh-board" role="img" aria-label="最近 '
     +weeks+" 周打卡热力图，共训练 "+trained+" 天，连续打卡 "+st.cur+' 天">'+board+"</div>"
     +'<div class="gh-legend"><span>少</span><i></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><span>多</span>'
     +'<span class="gh-sum">'+(trained?"这 "+weeks+" 周练了 "+trained+" 天":"第一格绿色，等你点亮")+"</span></div>"
