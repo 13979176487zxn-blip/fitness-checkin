@@ -2525,7 +2525,7 @@ function viewToday(){
   /* 2) 今日动作 v27：极简横向列表（发丝线分隔），圆圈 | 名称/参数 | 步进器+箭头，
      点名称或参数文字手风琴展开教学（默认全折叠），无播放按钮，单行约 54px */
   h+='<section class="card today-ex-card"><div class="sec-head"><h2>今日动作</h2>'
-    +'<span class="today-head-r"><span class="today-ver">今日 v27</span>'
+    +'<span class="today-head-r"><span class="today-ver">今日 v28</span>'
     +'<span class="sec-meta">'+checks.length+" / "+total+" 项</span></span></div>";
   if(!total){
     h+='<div class="empty"><span class="empty-ic">'+ICONS.calendar+'</span><b>今天是休息日</b>想加练的话去「计划」页添加动作。<br><button type="button" class="btn btn-sm" style="margin-top:11px" onclick="go(\'plan\')">去看一周计划</button></div>';
@@ -2849,10 +2849,16 @@ function completeToday(){
   state.checks[k]=day.exercises.map(function(_,i){return i;});
   save();render();celebrate();toast("打卡成功，消耗约 "+planBurn(day)+" 千卡");
 }
+/* 撤销整天打卡：打卡记录和每个动作的完成状态一起取消，进度归零，
+   避免出现「已撤销但动作还全打钩」的状态不一致（负重填写保留） */
 function undoPlanWorkout(){
   var k=todayKey();
   state.workouts=state.workouts.filter(function(w){return !(w.date===k&&w.source==="plan");});
-  save();render();toast("已撤销今日打卡");
+  state.checks[k]=[];
+  save();
+  var y=window.scrollY;render();window.scrollTo(0,y);
+  closeRestTimer();
+  toast("已撤销今日打卡，全部动作已取消完成");
 }
 function viewPlan(){
   var wi=weekdayIdx(todayKey());
