@@ -2244,11 +2244,32 @@ function normalizeState(){
   if(!state||typeof state!=="object")state=defaultState();
   if(!Array.isArray(state.plan)||state.plan.length!==7)state.plan=defaultPlan();
   var dp=null;
+  var _dateOk=function(d){return typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)
+    &&!isNaN(parseKey(d).getTime())&&toKey(parseKey(d))===d;};
+  var _num=function(v,lo,hi){var n=parseFloat(v);return isFinite(n)?Math.min(hi,Math.max(lo,n)):null;};
+  var _str=function(v){return v==null?"":String(v);};
+  var _id=function(v,i){var t=_str(v);return /^[A-Za-z0-9_-]+$/.test(t)?t:"id"+i+"x"+Math.random().toString(36).slice(2,7);};
   state.plan.forEach(function(day,i){
-    if(!day||typeof day!=="object"){dp=dp||defaultPlan();state.plan[i]=dp[i];}
-    else if(!Array.isArray(day.exercises))day.exercises=[];
+    if(!day||typeof day!=="object"||Array.isArray(day)){dp=dp||defaultPlan();state.plan[i]=dp[i];day=state.plan[i];}
+    day.title=_str(day.title)||"训练";day.type=_str(day.type)||day.title;
+    var dur=_num(day.durationMin,0,600);day.durationMin=dur==null?null:Math.round(dur);
+    if(!Array.isArray(day.exercises))day.exercises=[];
+    day.exercises=day.exercises.filter(function(e){return e&&typeof e==="object"&&!Array.isArray(e)&&_str(e.name).trim();})
+      .map(function(e){
+        var sets=parseInt(e.sets,10);
+        return {name:_str(e.name),sets:sets>0?Math.min(sets,20):1,reps:_str(e.reps)||"10",
+          restSec:Math.max(0,parseInt(e.restSec,10)||0),weight:_str(e.weight),
+          note:_str(e.note),guide:_str(e.guide)};
+      });
   });
   if(!state.checks||typeof state.checks!=="object"||Array.isArray(state.checks))state.checks={};
+  Object.keys(state.checks).forEach(function(d){
+    if(!_dateOk(d)||!Array.isArray(state.checks[d])){delete state.checks[d];return;}
+    var seen={},clean=[];
+    state.checks[d].forEach(function(i){var n=Number(i);
+      if(Number.isInteger(n)&&n>=0&&n<50&&!seen[n]){seen[n]=1;clean.push(n);}});
+    state.checks[d]=clean;
+  });
   /* 负重记录 loads：{日期:{动作序号:kg}}，旧数据没有时补空对象，只保留有效值 */
   if(!state.loads||typeof state.loads!=="object"||Array.isArray(state.loads))state.loads={};
   Object.keys(state.loads).forEach(function(d){
@@ -2256,20 +2277,36 @@ function normalizeState(){
     if(dayLoads&&typeof dayLoads==="object"&&!Array.isArray(dayLoads)){
       Object.keys(dayLoads).forEach(function(i){
         var kg=parseFloat(dayLoads[i]);
-        if(/^\d+$/.test(i)&&kg>0)clean[i]=Math.round(kg*10)/10;
+        if(/^\d+$/.test(i)&&kg>0&&kg<=1000)clean[i]=Math.round(kg*10)/10;
       });
     }
     if(Object.keys(clean).length)state.loads[d]=clean;else delete state.loads[d];
   });
   if(!Array.isArray(state.workouts))state.workouts=[];
+  /* 训练/饮食记录逐条清洗：导入备份或云端数据里混进坏记录时，
+     丢弃/修正坏字段，绝不让一条坏数据把整个应用弄崩 */
+  state.workouts=state.workouts.filter(function(w){return w&&typeof w==="object"&&!Array.isArray(w)&&_dateOk(w.date);})
+    .map(function(w,i){
+      var dur=_num(w.durationMin,0,600),burn=_num(w.burn,0,20000);
+      return {id:_id(w.id,i),date:w.date,type:_str(w.type)||"训练",
+        durationMin:dur==null?0:Math.round(dur),intensity:_str(w.intensity)||"适中",
+        burn:burn==null?0:Math.round(burn),source:w.source==="plan"?"plan":"manual",note:_str(w.note)};
+    });
   if(!Array.isArray(state.entries))state.entries=[];
+  state.entries=state.entries.filter(function(e){return e&&typeof e==="object"&&!Array.isArray(e)&&_dateOk(e.date)&&_str(e.name).trim();})
+    .map(function(e,i){
+      var grams=_num(e.grams,0,5000),prot=_num(e.protein,0,2000),kcal=_num(e.kcal,0,20000);
+      return {id:_id(e.id,i),date:e.date,meal:MEALS.indexOf(e.meal)>=0?e.meal:"加餐",
+        name:_str(e.name),grams:grams&&grams>0?Math.round(grams*10)/10:null,
+        protein:prot==null?0:Math.round(prot*10)/10,kcal:kcal==null?0:Math.round(kcal)};
+    });
   if(!Array.isArray(state.weights))state.weights=[];
   /* 体重：按日期去重（同日保留最后一条）、丢弃无效值、按日期排序；旧数据没有 weights 时补空数组 */
   var wmap={};
   state.weights.forEach(function(w){
-    if(w&&typeof w.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(w.date)){
+    if(w&&_dateOk(w.date)){
       var kg=parseFloat(w.kg);
-      if(kg>0)wmap[w.date]=Math.round(kg*10)/10;
+      if(kg>=20&&kg<=300)wmap[w.date]=Math.round(kg*10)/10;
     }
   });
   state.weights=Object.keys(wmap).sort().map(function(d){return {date:d,kg:wmap[d]};});
@@ -2290,10 +2327,26 @@ function normalizeState(){
   }else{
     state.settings.kcalTarget="";
   }
+  var _per=parseFloat(state.settings.proteinPerKg);
+  state.settings.proteinPerKg=(_per>0&&_per<=5)?_per:1.8;
+  var _pt=parseFloat(state.settings.proteinTarget);
+  state.settings.proteinTarget=(_pt>0&&_pt<=1000)?Math.round(_pt):"";
+  if(state.settings.kcalMode==="manual"&&!(state.settings.kcalTarget>=500&&state.settings.kcalTarget<=10000)){
+    state.settings.kcalMode="auto";state.settings.kcalTarget="";
+  }
+  var _sw=parseFloat(state.settings.weightKg);
+  state.settings.weightKg=(_sw>=20&&_sw<=300)?_sw:"";
   state.noticeSeen=!!state.noticeSeen;
   state.planSetupDone=!!state.planSetupDone;
   /* 问答测评结果 profile：老数据没有时为 null，不弹测评（只在「我的」页可主动测） */
   if(!state.profile||typeof state.profile!=="object"||Array.isArray(state.profile))state.profile=null;
+  else{
+    var _p=state.profile;
+    ["goal","gender","exp","equip","goalLabel"].forEach(function(f){_p[f]=_str(_p[f]);});
+    ["age","heightCm","weightKg","targetKg","speed","days","proteinPerKg","kcal"].forEach(function(f){
+      var n=parseFloat(_p[f]);_p[f]=isFinite(n)?n:null;});
+    if(!_p.goalLabel&&!_p.goal)state.profile=null;
+  }
   if(state.weights.length)state.settings.weightKg=state.weights[state.weights.length-1].kg;
 }
 try{
@@ -2317,7 +2370,7 @@ function fmtDay(k){
   if(k===addDays(todayKey(),-1))return "昨天";
   var d=parseKey(k);return (d.getMonth()+1)+"月"+d.getDate()+"日 周"+WEEK[weekdayIdx(k)];
 }
-function fmtNum(n){return Number.isInteger(n)?String(n):n.toFixed(1);}
+function fmtNum(n){n=parseFloat(n);if(!isFinite(n))return "0";return Number.isInteger(n)?String(n):n.toFixed(1);}
 function sortedWeights(){return (state.weights||[]).slice().sort(function(a,b){return a.date<b.date?-1:1;});}
 function latestWeight(){var ws=sortedWeights();return ws.length?ws[ws.length-1]:null;}
 function weightOn(k){var ws=sortedWeights();for(var i=0;i<ws.length;i++)if(ws[i].date===k)return ws[i];return null;}
@@ -2739,12 +2792,18 @@ function copyYesterday(){
   var from=addDays(dietDate,-1);
   var src=dayEntries(from);
   if(!src.length){toast(fmtDay(from)+"还没有饮食记录");return;}
+  var existing=dayEntries(dietDate),added=0;
   src.forEach(function(e){
-    state.entries.push({id:uid(),date:dietDate,meal:e.meal,name:e.name,
-      grams:e.grams,protein:e.protein,kcal:e.kcal});
+    var dup=existing.some(function(x){return x.meal===e.meal&&x.name===e.name
+      &&x.grams===e.grams&&x.protein===e.protein&&x.kcal===e.kcal;});
+    if(dup)return;
+    var copy={id:uid(),date:dietDate,meal:e.meal,name:e.name,
+      grams:e.grams,protein:e.protein,kcal:e.kcal};
+    state.entries.push(copy);existing.push(copy);added++;
   });
+  if(!added){toast(fmtDay(from)+"的饮食已经复制过了，没有重复添加");return;}
   save();render();
-  toast("已复制"+fmtDay(from)+"的 "+src.length+" 条饮食");
+  toast("已复制"+fmtDay(from)+"的 "+added+" 条饮食");
 }
 /* 训练热力图：最近 12 周，一列一周、一格一天，颜色深浅按当天训练时长 */
 function heatmapHtml(){
@@ -3110,7 +3169,7 @@ function trendHtml(){
   }
   return rows+'<p class="sub small">条形为蛋白质完成度（目标 '+pt+"g）。</p>";
 }
-function shiftDiet(n){dietDate=addDays(dietDate,n);editingEntryId=null;render();}
+function shiftDiet(n){var nd=addDays(dietDate,n);if(nd>todayKey()){toast("不能记未来的饮食");return;}dietDate=nd;editingEntryId=null;render();}
 function curFood(){
   return FOODS.filter(function(f){return f.name===selectedFood;})[0]||null;
 }
@@ -3157,6 +3216,7 @@ function foodPreview(){
 }
 function quickAdd(name){
   var f=FOODS.filter(function(x){return x.name===name;})[0];
+  if(!f){toast("没找到这个食物");return;}
   state.entries.push({id:uid(),date:dietDate,meal:"加餐",name:f.name,grams:f.servingG,
     protein:Math.round(f.servingG*f.proteinPer100g/100*10)/10,
     kcal:Math.round(f.servingG*f.kcalPer100g/100)});
@@ -3168,6 +3228,7 @@ function saveEntry(){
   if(f){
     var g=parseFloat(document.getElementById("fGrams").value);
     if(!(g>0)){toast("先填吃了多少克");return;}
+    if(g>5000){toast("克数太大了，检查一下是不是多打了个 0（最多 5000 克）");return;}
     entry={name:f.name,grams:g,protein:Math.round(g*f.proteinPer100g/100*10)/10,
       kcal:Math.round(g*f.kcalPer100g/100)};
   }else{
@@ -3175,6 +3236,8 @@ function saveEntry(){
     var p=parseFloat(document.getElementById("fProtein").value)||0;
     var c=parseFloat(document.getElementById("fKcal").value)||0;
     if(!name){toast("先填食物名称");return;}
+    if(p<0||c<0){toast("蛋白质和热量不能填负数");return;}
+    if(p>2000||c>20000){toast("数值太大了，检查一下是不是多打了个 0");return;}
     entry={name:name,grams:null,protein:Math.round(p*10)/10,kcal:Math.round(c)};
   }
   if(editingEntryId){
@@ -3243,12 +3306,21 @@ function kcalPreview(){
     : kcalFormulaHtml(w>0?w:null);
 }
 function saveSettings(){
-  var sw=parseFloat(document.getElementById("sWeight").value);
+  var swRaw=document.getElementById("sWeight").value;
+  var sw=parseFloat(swRaw);
+  if(swRaw.trim()&&!(sw>=20&&sw<=300)){toast("体重填 20–300 kg 之间，如 70.5");return;}
+  var perKg=parseFloat(document.getElementById("sPerKg").value);
+  if(!(perKg>0&&perKg<=5)){toast("蛋白质系数填 0–5 之间，常用 1.6–2.2");return;}
+  var pTargetRaw=document.getElementById("sProteinTarget").value;
+  var pTarget=parseFloat(pTargetRaw);
+  if(pTargetRaw.trim()&&!(pTarget>0&&pTarget<=1000)){toast("蛋白质目标填 1–1000 g，或留空按体重算");return;}
+  var manualKcalRaw=document.getElementById("sKcalTarget").value;
+  var manualKcal=parseFloat(manualKcalRaw);
+  if(manualKcalRaw.trim()&&!(manualKcal>=500&&manualKcal<=10000)){toast("热量目标填 500–10000 千卡，或留空按体重算");return;}
   if(sw>0)upsertWeight(todayKey(),sw);
   else if(!latestWeight())state.settings.weightKg="";
-  state.settings.proteinPerKg=document.getElementById("sPerKg").value;
-  state.settings.proteinTarget=document.getElementById("sProteinTarget").value;
-  var manualKcal=parseFloat(document.getElementById("sKcalTarget").value);
+  state.settings.proteinPerKg=perKg;
+  state.settings.proteinTarget=pTargetRaw.trim()?Math.round(pTarget):"";
   if(manualKcal>0){state.settings.kcalMode="manual";state.settings.kcalTarget=Math.round(manualKcal);}
   else{state.settings.kcalMode="auto";state.settings.kcalTarget="";}
   save();render();toast("目标已保存");
@@ -3282,7 +3354,7 @@ function parseLoadKg(v){
   if(v==null||v==="")return null;
   var m=typeof v==="number"?null:String(v).match(/\d+(\.\d+)?/);
   var n=typeof v==="number"?v:(m?parseFloat(m[0]):NaN);
-  return n>0?Math.round(n*10)/10:null;
+  return n>0?Math.min(1000,Math.round(n*10)/10):null;
 }
 function loadFor(date,idx,e){
   var rec=state.loads[date]&&state.loads[date][idx];
@@ -5021,7 +5093,9 @@ function addWorkout(){
   var type=document.getElementById("wType").value;
   var dur=parseInt(document.getElementById("wDur").value,10)||0;
   var inten=document.getElementById("wInt").value;
+  if(date>todayKey()){toast("不能补记未来的训练");return;}
   if(dur<=0){toast("先填时长");return;}
+  if(dur>600){toast("时长太长了，最多填 600 分钟");return;}
   var burn=burnKcal(type,dur,inten);
   state.workouts.push({id:uid(),date:date,type:type,durationMin:dur,intensity:inten,burn:burn,source:"manual",note:""});
   save();render();toast("已打卡，消耗约 "+burn+" 千卡");
@@ -5154,10 +5228,10 @@ function syncDraftHead(){
   if(!t)return;
   editDraft.title=t.value.trim()||editDraft.title;
   editDraft.type=document.getElementById("edType").value;
-  editDraft.durationMin=parseInt(document.getElementById("edDur").value,10)||null;
+  var _dur=parseInt(document.getElementById("edDur").value,10);editDraft.durationMin=_dur>0?Math.min(600,_dur):null;
 }
 function draftSet(i,field,val){
-  if(field==="sets")val=parseInt(val,10)||1;
+  if(field==="sets"){val=parseInt(val,10)||1;val=Math.min(20,Math.max(1,val));}
   editDraft.exercises[i][field]=val;
 }
 function draftDel(i){syncDraftHead();editDraft.exercises.splice(i,1);renderEditDay();}
@@ -6898,6 +6972,7 @@ function saveNickname(){
   var inp=document.getElementById("meNickname");
   var nick=inp?inp.value.trim():"";
   if(!nick){toast("昵称不能为空");if(inp)inp.focus();return;}
+  if(/[<>&"'\\]/.test(nick)){toast("昵称里别带 < > 等符号，换个名字试试。");if(inp)inp.focus();return;}
   if(nick.length>12)nick=nick.slice(0,12);
   if(!authSession)return;
   authSession.nickname=nick;
