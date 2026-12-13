@@ -4868,14 +4868,16 @@ function statsHeatmapHtml(){
     details[cell.dateStr]={m:m,ck:ck};
     if(cell.count>0&&cell.dateStr<=k)trained++;
   });
-  /* 月份标签基于固定列：取每列第一天（那周周一）的月份，与上一列周一
-     的月份不同才在该列顶部标月份；不写死、不均分 */
+  /* 月份标签标在包含该月 1 号的那一列顶部（不是周一月份变化的那列，
+     否则 12 月会标到周一 12 月 7 日的最后一列，看起来像今天是 12 月
+     第 7 天）；不写死、不均分。未来日期里的 1 号不标，避免提前出现
+     下个月。相邻月份的 1 号相隔 28–31 天，标签列至少差 4 列不重叠 */
   var monthLabels=[];
-  for(var col=0;col<15;col++){
-    var month=parseInt(cells[col*7].dateStr.slice(5,7),10);
-    var prevMonth=col===0?month:parseInt(cells[(col-1)*7].dateStr.slice(5,7),10);
-    monthLabels.push(month!==prevMonth?month+"月":"");
-  }
+  for(var col=0;col<15;col++)monthLabels.push("");
+  cells.forEach(function(cell,i){
+    if(cell.dateStr.slice(8,10)==="01"&&cell.dateStr<=k)
+      monthLabels[Math.floor(i/7)]=parseInt(cell.dateStr.slice(5,7),10)+"月";
+  });
   var months=monthLabels.map(function(t,c){
     return '<span class="gh-month'+(t&&c===14?" end":"")+'">'+t+"</span>";
   }).join("");
