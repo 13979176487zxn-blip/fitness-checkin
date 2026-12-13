@@ -1455,7 +1455,8 @@ nav button:nth-child(6).on{background:#fde8f0;color:#be185d}nav button:nth-child
 .heat-grid{display:grid;grid-template-columns:repeat(12,14px);gap:3px;justify-content:center;
   margin-top:10px;padding-top:2px}
 .heat-col{display:grid;grid-template-rows:repeat(7,14px);gap:3px}
-.heat-cell{width:14px;height:14px;border-radius:2px;background:var(--chip);box-sizing:border-box}
+.heat-cell{width:14px;height:14px;border-radius:2px;background:var(--chip);box-sizing:border-box;
+  border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* 今天：只加 1px 深灰内描边，尺寸与其余格子完全一致，不破坏网格 */
 .heat-cell.today{box-shadow:inset 0 0 0 1px #374151}
   html[data-theme="dark"] .heat-cell.today{box-shadow:inset 0 0 0 1px #e5e7eb}
@@ -1630,14 +1631,9 @@ body[data-tab="record"] .btn:hover{box-shadow:0 8px 20px rgba(15,92,54,.34)}
 /* 打卡热力图：固定 105 格（15 周 × 7 天）。格子容器强制 Grid——
    固定 15 列 7 行、每格固定 12×12px，绝不靠 flex 自然撑开，
    最后一周的未来日期也以透明占位格保留，网格永不缩水。
-   月份行与格子区同为 repeat(15,1fr)，逐列严格对齐 */
+   顶部不显示月份标签，日期靠点格子看 */
 .gh-wrap{width:100%;max-width:480px;margin:10px auto 0;box-sizing:border-box}
-.gh-months{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;
-  margin-left:17px;height:14px}
-.gh-month{justify-self:center;align-self:end;min-width:0;font-size:10px;line-height:1;
-  color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
-.gh-month.end{justify-self:end}
-.gh-main{display:grid;grid-template-columns:14px 1fr;gap:3px;margin-top:3px}
+.gh-main{display:grid;grid-template-columns:14px 1fr;gap:3px}
 .gh-wds{display:grid;grid-template-rows:repeat(7,1fr);gap:3px;height:102px}
 /* 星期只标一、三、五，其余行留空（JS 输出空标签占位保对齐） */
 .gh-wd{display:flex;align-items:center;justify-content:center;min-width:0;
@@ -1645,7 +1641,13 @@ body[data-tab="record"] .btn:hover{box-shadow:0 8px 20px rgba(15,92,54,.34)}
 .gh-grid{display:grid;grid-template-columns:repeat(15,1fr);
   grid-template-rows:repeat(7,1fr);gap:3px;height:102px;min-width:0}
 .gh-cell{width:12px;height:12px;border-radius:2px;background:var(--chip);
-  box-sizing:border-box;justify-self:center;align-self:center}
+  box-sizing:border-box;justify-self:center;align-self:center;
+  border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* 点选格子：橙色外圈（2px 落在 3px 间距内，不撑网格），下方一行显示真实日期 */
+.gh-cell.picked,.heat-cell.picked{box-shadow:0 0 0 2px #f2620f}
+.heat-pick{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--ink);
+  background:var(--soft);border-radius:9px;padding:7px 11px;
+  font-variant-numeric:tabular-nums}
 /* 今天：加一圈边框（已练保留绿色底），border-box 保证尺寸与他格完全一致 */
 .gh-cell.today{border:1.5px solid #374151}
   html[data-theme="dark"] .gh-cell.today{border-color:#e5e7eb}
@@ -2924,29 +2926,48 @@ function buildHeatmap105(now){
   }
   return cells; /* 长度严格为 105 */
 }
+/* 热力图每格可点：点哪格，下方一行就显示那格的真实日期与练没练，
+   逐格可核对（格子数、星期、月份都对得上真实日历）。
+   默认选中今天格，先把今天的日期亮出来 */
+function heatCellLabel(dateStr,isToday,status){
+  return (isToday?"今天 ":"")+parseInt(dateStr.slice(5,7),10)+"月"
+    +parseInt(dateStr.slice(8,10),10)+"日 周"+WEEK[weekdayIdx(dateStr)]+" · "+status;
+}
+function pickHeatCell(el){
+  var wrap=el.closest("section");if(!wrap)return;
+  wrap.querySelectorAll(".picked").forEach(function(c){c.classList.remove("picked");});
+  el.classList.add("picked");
+  var out=wrap.querySelector(".heat-pick");
+  if(out)out.textContent=el.getAttribute("data-label");
+}
 /* 今日页训练热力图：最近 12 周，一列一周、一格一天，颜色深浅按当天训练时长 */
 function heatmapHtml(){
   var weeks=12,matrix=buildHeatmapMatrix(weeks),k=matrix.todayKey;
   var mins={};
   state.workouts.forEach(function(w){if(w.date<=k)mins[w.date]=(mins[w.date]||0)+(w.durationMin||30);});
-  var trained=0,cols="";
+  var trained=0,cols="",todayLabel="";
   matrix.columns.forEach(function(cells){
     cols+='<div class="heat-col">';
     cells.forEach(function(cell){
       var m=mins[cell.key]||0;
       if(m>0&&!cell.isFuture)trained++;
       var lv=cell.isFuture?0:m<=0?0:m<25?1:m<45?2:m<70?3:4;
-      cols+='<div class="heat-cell'+(lv?" lv"+lv:"")+(cell.isFuture?" future":"")+(cell.isToday?" today":"")
-        +'" data-date="'+cell.key+'"'
-        +(cell.isFuture?' aria-hidden="true"':' title="'+cell.key+(cell.isToday?" · 今天":"")+(m>0?" · 训练约 "+Math.round(m)+" 分钟":"")+'"')
-        +'></div>';
+      if(cell.isFuture){cols+='<div class="heat-cell future" aria-hidden="true"></div>';return;}
+      var label=heatCellLabel(cell.key,cell.isToday,
+        m>0?"已练 · 约 "+Math.round(m)+" 分钟":"未练");
+      if(cell.isToday)todayLabel=label;
+      cols+='<button type="button" tabindex="-1" class="heat-cell'+(lv?" lv"+lv:"")
+        +(cell.isToday?" today picked":"")+'" data-date="'+cell.key+'"'
+        +' data-label="'+label+'" aria-label="'+label+'" title="'+label+'"'
+        +' onclick="pickHeatCell(this)"></button>';
     });
     cols+="</div>";
   });
   var st=streaks(),kd=matrix.today;
   return '<section class="card heat-card"><div class="sec-head"><h2>训练热力图</h2>'
-    +'<span class="sec-meta">最近 '+weeks+' 周</span></div>'
-    +'<div class="heat-grid" role="img" aria-label="最近 '+weeks+' 周训练热力图，今天是 '+(kd.getMonth()+1)+'月'+kd.getDate()+'日周'+WEEK[matrix.todayRow]+'，在最后一列，共训练 '+trained+' 天">'+cols+"</div>"
+    +'<span class="sec-meta">最近 '+weeks+' 周 · 点格子看日期</span></div>'
+    +'<div class="heat-grid" role="group" aria-label="最近 '+weeks+' 周训练热力图，今天是 '+(kd.getMonth()+1)+'月'+kd.getDate()+'日周'+WEEK[matrix.todayRow]+'，在最后一列，共训练 '+trained+' 天，点格子看日期">'+cols+"</div>"
+    +'<div class="heat-pick" aria-live="polite">'+todayLabel+"</div>"
     +'<div class="heat-legend"><span class="heat-sum">'+weeks+' 周练了 '+trained+' 天 · 连续 '+st.cur+' 天</span>'
     +'<span>少</span><i></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><span>多</span></div></section>';
 }
@@ -4868,46 +4889,40 @@ function statsHeatmapHtml(){
     details[cell.dateStr]={m:m,ck:ck};
     if(cell.count>0&&cell.dateStr<=k)trained++;
   });
-  /* 月份标签标在包含该月 1 号的那一列顶部（不是周一月份变化的那列，
-     否则 12 月会标到周一 12 月 7 日的最后一列，看起来像今天是 12 月
-     第 7 天）；不写死、不均分。未来日期里的 1 号不标，避免提前出现
-     下个月。相邻月份的 1 号相隔 28–31 天，标签列至少差 4 列不重叠 */
-  var monthLabels=[];
-  for(var col=0;col<15;col++)monthLabels.push("");
-  cells.forEach(function(cell,i){
-    if(cell.dateStr.slice(8,10)==="01"&&cell.dateStr<=k)
-      monthLabels[Math.floor(i/7)]=parseInt(cell.dateStr.slice(5,7),10)+"月";
-  });
-  var months=monthLabels.map(function(t,c){
-    return '<span class="gh-month'+(t&&c===14?" end":"")+'">'+t+"</span>";
-  }).join("");
+  /* 顶部不显示月份标签（用户要求）：日期靠点格子看，下方一行显示真实日期 */
   var wds=["一","","三","","五","",""].map(function(t){
     return '<span class="gh-wd">'+t+"</span>";
   }).join("");
   /* 105 格全部输出：列 = 第几周（1–15），行 = dayOfWeek+1（周一→周日）；
      今天必然在第 15 列对应星期行，加边框高亮；未来格透明占位 */
+  var todayLabel="";
   var grid=cells.map(function(cell,i){
     var future=cell.dateStr>k;
     var lv=future?0:cell.count<=0?0:cell.count<=22?1:cell.count<=42?2:cell.count<=68?3:4;
     var d=details[cell.dateStr];
-    return '<div class="gh-cell'+(lv?" lv"+lv:"")+(future?" future":"")+(cell.isToday?" today":"")
-      +'" style="grid-column:'+(Math.floor(i/7)+1)+';grid-row:'+(cell.dayOfWeek+1)+'"'
-      +' data-date="'+cell.dateStr+'"'
-      +(future?' aria-hidden="true"':' title="'+cell.dateStr+(cell.isToday?" · 今天":"")
-        +(d.m>0?" · 训练约 "+Math.round(d.m)+" 分钟":d.ck>0?" · 完成了 "+d.ck+" 个动作":"")+'"')
-      +'></div>';
+    var pos=' style="grid-column:'+(Math.floor(i/7)+1)+';grid-row:'+(cell.dayOfWeek+1)+'"';
+    if(future)return '<div class="gh-cell future"'+pos+' aria-hidden="true"></div>';
+    var label=heatCellLabel(cell.dateStr,cell.isToday,
+      d.m>0?"已练 · 约 "+Math.round(d.m)+" 分钟"
+        :d.ck>0?"已练 · 完成 "+d.ck+" 个动作":"未练");
+    if(cell.isToday)todayLabel=label;
+    return '<button type="button" tabindex="-1" class="gh-cell'+(lv?" lv"+lv:"")
+      +(cell.isToday?" today picked":"")+'"'+pos
+      +' data-date="'+cell.dateStr+'" data-label="'+label+'"'
+      +' aria-label="'+label+'" title="'+label+'" onclick="pickHeatCell(this)"></button>';
   }).join("");
   /* 本周已练 = 最后一列（数组最后 7 格，本周周一→周日）里有打卡记录的格子数 */
   var weekCount=cells.slice(98).filter(function(cell){return doneDays[cell.dateStr];}).length;
   var totalMin=state.workouts.reduce(function(s,w){return s+(w.date<=k?(w.durationMin||0):0);},0);
   var h='<section class="st-card"><div class="st-card-head2">'
     +'<span class="st-ic i-green" aria-hidden="true">'+ICONS.calendar+"</span>"
-    +'<div class="st-card-t"><h2>打卡热力图</h2><p>最近 15 周</p></div></div>'
-    +'<div class="gh-wrap"><div class="gh-months" aria-hidden="true">'+months+"</div>"
+    +'<div class="st-card-t"><h2>打卡热力图</h2><p>最近 15 周 · 点格子看日期</p></div></div>'
+    +'<div class="gh-wrap">'
     +'<div class="gh-main"><div class="gh-wds" aria-hidden="true">'+wds+"</div>"
-    +'<div class="gh-grid" role="img" aria-label="最近 15 周打卡热力图，今天是 '
+    +'<div class="gh-grid" role="group" aria-label="最近 15 周打卡热力图，今天是 '
     +parseInt(k.slice(5,7),10)+'月'+parseInt(k.slice(8,10),10)+'日周'+WEEK[todayCell.dayOfWeek]
-    +'，在最后一列，共训练 '+trained+" 天，连续打卡 "+st.cur+' 天">'+grid+"</div></div></div>"
+    +'，在最后一列，共训练 '+trained+" 天，连续打卡 "+st.cur+' 天，点格子看日期">'+grid+"</div></div>"
+    +'<div class="heat-pick" aria-live="polite">'+todayLabel+"</div></div>"
     +'<div class="gh-foot"><span class="gh-stats-line">连续 <b>'+st.cur+'</b> 天 · 最长 <b>'+st.best+'</b> 天 · 本周 <b>'+weekCount+'/7</b> 天 · 累计 <b>'+st.totalDays+'</b> 天'
     +(totalMin?' · 共 <b>'+totalMin+'</b> 分钟':"")+"</span>"
     +'<span class="gh-legend"><span>少</span><i></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><span>多</span></span></div>'
