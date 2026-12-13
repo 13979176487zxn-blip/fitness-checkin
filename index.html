@@ -2010,7 +2010,15 @@ body[data-tab="today"] .today-ex .load-step button{width:19px;font-size:15px}
 body[data-tab="today"] .today-ex .load-step button:hover{
   background:var(--primary-soft);color:var(--primary-deep)}
 body[data-tab="today"] .today-ex .load-step .load-field{padding:0 2px 0 3px;gap:1px}
-body[data-tab="today"] .today-ex .load-step input{width:29px;font-size:13.5px}
+/* 输入框必须完整重置全局 input 样式（padding:11px 13px 等）：
+   v27 去掉 .ex-load 包裹后旧重置选择器失效，27px 宽装不下内边距，数字被裁掉看不见 */
+body[data-tab="today"] .today-ex .load-step input{width:42px;min-height:0;height:100%;
+  padding:0;border:none;border-radius:0;background:transparent;box-shadow:none;
+  text-align:right;font-size:14px;font-weight:800;color:var(--ink);
+  font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+body[data-tab="today"] .today-ex .load-step input:focus{border:none;box-shadow:none;outline:none}
+body[data-tab="today"] .today-ex .load-step input::-webkit-outer-spin-button,
+body[data-tab="today"] .today-ex .load-step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 body[data-tab="today"] .today-ex .load-step .load-unit{font-size:10.5px;padding-right:1px}
 body[data-tab="today"] .today-ex .ex-chev{width:23px;height:28px;min-height:28px}
   html[data-theme="dark"] body[data-tab="today"] .today-ex .load-step{border-color:var(--line)}
@@ -2029,7 +2037,7 @@ body[data-tab="today"] .today-ex-card .today-cta.is-done{background:var(--primar
 @media(max-width:430px){
   body[data-tab="today"] .today-ex .ex-row{gap:6px;padding:7px 8px 6px}
   body[data-tab="today"] .today-ex .load-step button{width:18px}
-  body[data-tab="today"] .today-ex .load-step input{width:27px}
+  body[data-tab="today"] .today-ex .load-step input{width:40px}
 }
 </style>
 </head>
@@ -2277,7 +2285,8 @@ function normalizeState(){
     if(dayLoads&&typeof dayLoads==="object"&&!Array.isArray(dayLoads)){
       Object.keys(dayLoads).forEach(function(i){
         var kg=parseFloat(dayLoads[i]);
-        if(/^\d+$/.test(i)&&kg>0&&kg<=1000)clean[i]=Math.round(kg*10)/10;
+        /* >500kg 视为异常值丢弃（曾因输入框数字不可见盲打累积出 967kg 这类假数据） */
+        if(/^\d+$/.test(i)&&kg>0&&kg<=500)clean[i]=Math.round(kg*10)/10;
       });
     }
     if(Object.keys(clean).length)state.loads[d]=clean;else delete state.loads[d];
@@ -2688,9 +2697,9 @@ function viewToday(){
         h+='<label class="sr-only" for="load-'+i+'">'+esc(e.name)+' 负重</label>'
           +'<span class="load-step">'
           +'<button type="button" aria-label="'+esc(e.name)+' 负重减少 2.5 kg" onclick="stepLoad('+i+',-2.5)">−</button>'
-          +'<span class="load-field"><input id="load-'+i+'" type="number" inputmode="decimal" min="0" step="2.5" placeholder="0"'
+          +'<span class="load-field"><input id="load-'+i+'" type="number" inputmode="decimal" min="0" max="500" step="2.5" placeholder="0"'
           +' value="'+(loadVal?fmtKg(loadVal):"")+'" aria-label="'+esc(e.name)+' 负重（kg）"'
-          +' onchange="setLoad('+i+',this.value)"><span class="load-unit">kg</span></span>'
+          +' oninput="setLoad('+i+',this.value,true)" onchange="setLoad('+i+',this.value)"><span class="load-unit">kg</span></span>'
           +'<button type="button" aria-label="'+esc(e.name)+' 负重增加 2.5 kg" onclick="stepLoad('+i+',2.5)">+</button>'
           +"</span>";
       }
@@ -3354,7 +3363,7 @@ function parseLoadKg(v){
   if(v==null||v==="")return null;
   var m=typeof v==="number"?null:String(v).match(/\d+(\.\d+)?/);
   var n=typeof v==="number"?v:(m?parseFloat(m[0]):NaN);
-  return n>0?Math.min(1000,Math.round(n*10)/10):null;
+  return n>0?Math.min(500,Math.round(n*10)/10):null;
 }
 function loadFor(date,idx,e){
   var rec=state.loads[date]&&state.loads[date][idx];
@@ -3380,7 +3389,7 @@ function loadVolText(e,kg){
   var v=exerciseVolume(e,kg);
   return v>0?"容量 "+fmtVol(v)+"kg":"";
 }
-function setLoad(i,val){
+function setLoad(i,val,typing){
   var k=todayKey(),day=state.plan[weekdayIdx(k)];
   var kg=parseLoadKg(val);
   if(!state.loads[k])state.loads[k]={};
@@ -3389,6 +3398,12 @@ function setLoad(i,val){
   save();
   var el=document.getElementById("loadVol-"+i);
   if(el&&day.exercises[i])el.textContent=loadVolText(day.exercises[i],kg);
+  /* 失焦/步进时把显示同步成实际保存值（封顶、去多余小数），所见即所存；
+     正在打字时不改写，避免把「60.」这类中间状态吞掉 */
+  if(!typing){
+    var inp=document.getElementById("load-"+i);
+    if(inp)inp.value=kg?fmtKg(kg):"";
+  }
 }
 /* 点完成/打卡前，把输入框里还没失焦保存的负重一并收进来 */
 function captureLoads(){
