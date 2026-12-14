@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F6F7F9">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v69">
+<meta name="app-version" content="v70">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -2549,6 +2549,131 @@ body.auth-locked #syncBar{display:none!important}
 .wo-day b{white-space:normal;overflow:visible;text-overflow:clip;font-size:12.5px;
   line-height:1.3;text-align:center;word-break:break-all}
 .acc-head .acc-t>span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
+
+/* ══════════ v70 今日+饮食规格改版 ══════════
+   今日：橙渐变主视觉（主题+连续徽章+紧凑周历）/ 勾选变绿+进度推进 /
+   饮食摘要 3 项大数字 / 体重一行收起 / 首页移除热力图（归统计页）。
+   饮食：总览 4 项+还可吃突出+复制昨日 / 记一餐默认展开双按钮+快捷胶囊 /
+   今天吃了什么有记录默认展开。间距 16、圆角 18、触控 ≥44px。 */
+/* 今日主视觉：橙渐变，层级只留问候日期 / 主题 / 进度 / 周历 */
+body[data-tab="today"] .hero{background:linear-gradient(140deg,#FF8A2A 0%,#FF6B00 55%,#E85A08 115%);
+  color:#fff;border-radius:20px;padding:18px 18px 14px;margin:4px 0 12px;
+  box-shadow:0 14px 32px rgba(232,90,8,.28)}
+body[data-tab="today"] .hero-compact h1{font-size:30px;line-height:1.2;margin:8px 0 4px;
+  letter-spacing:-.01em;color:#fff}
+body[data-tab="today"] .hero-sub{font-size:13.5px;color:rgba(255,255,255,.92);margin:0}
+body[data-tab="today"] .hero-greet .greet{color:#fff;font-size:14px;font-weight:750}
+body[data-tab="today"] .hero-date{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.26);color:#fff}
+body[data-tab="today"] .streak{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+  border-radius:16px;min-width:78px;padding:9px 12px 8px}
+body[data-tab="today"] .streak .flame{background:#fff!important;color:#E85A08!important;
+  width:28px;height:28px;margin:0 auto 3px}
+body[data-tab="today"] .streak b{color:#fff;font-size:26px;line-height:1.05}
+body[data-tab="today"] .streak span{color:rgba(255,255,255,.9);font-size:11.5px;margin-top:2px}
+body[data-tab="today"] .hero-progress{margin-top:14px}
+body[data-tab="today"] .hero-progress .hp-label{color:rgba(255,255,255,.92);font-size:13px;margin-bottom:6px}
+body[data-tab="today"] .hero-progress .hp-label b{color:#fff;font-variant-numeric:tabular-nums}
+body[data-tab="today"] .hero-progress .hp-track{height:8px;background:rgba(255,255,255,.3)}
+body[data-tab="today"] .hero-progress .hp-fill{background:#fff;transition:width .35s ease}
+/* 周历：已练=白底绿勾 / 今日=白圈高亮+加粗 / 未练=半透明 */
+body[data-tab="today"] .weekdots{margin:14px 0 2px;gap:4px}
+body[data-tab="today"] .weekdots div{font-size:11.5px;color:rgba(255,255,255,.78)}
+body[data-tab="today"] .weekdots i{width:34px;height:34px;margin:0 auto 3px;font-size:13px;
+  border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);color:#fff}
+body[data-tab="today"] .weekdots .done{color:#fff}
+body[data-tab="today"] .weekdots .done i{background:#fff;border-color:#fff;color:#12805C;font-weight:900}
+body[data-tab="today"] .weekdots .today{color:#fff;font-weight:850}
+body[data-tab="today"] .weekdots .today i{border-color:#fff;background:rgba(255,255,255,.22);
+  box-shadow:0 0 0 3px rgba(255,255,255,.5);font-weight:900}
+body[data-tab="today"] .weekdots .future{opacity:.55}
+/* 今日动作：勾选变绿，热区 44px，进度条在卡内同步推进 */
+body[data-tab="today"] .today-ex .tick{width:44px;height:44px;min-height:44px;margin:-6px 0 -6px -6px}
+body[data-tab="today"] .today-ex .tick::before{width:27px;height:27px;border-width:2px}
+body[data-tab="today"] .today-ex .tick.on::before{background:var(--done);border-color:var(--done);
+  box-shadow:0 5px 13px rgba(31,169,122,.38)}
+html[data-theme="dark"] body[data-tab="today"] .today-ex .tick.on::before{background:var(--done)}
+body[data-tab="today"] .today-ex.done{background:var(--done-soft)}
+.ex-progress{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin:2px 0 10px}
+.ex-progress i{display:block;height:100%;border-radius:99px;background:var(--done);
+  transition:width .35s ease}
+.today-cta{width:100%;min-height:54px;border-radius:16px;font-size:16.5px;font-weight:850;
+  background:linear-gradient(135deg,#FF8A2A,#FF6B00 60%,#F25C00);color:#fff;border:none;
+  box-shadow:0 10px 24px rgba(255,107,0,.3);margin-top:12px}
+.today-cta.all-done{background:linear-gradient(135deg,#22B573,#12805C);
+  box-shadow:0 12px 28px rgba(18,128,92,.38);animation:ctaPulse 1.6s ease-in-out infinite}
+.today-cta.is-done{background:var(--done-soft);color:#12805C;box-shadow:none}
+@keyframes ctaPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+@media (prefers-reduced-motion: reduce){.today-cta.all-done{animation:none}
+  .ex-progress i,body[data-tab="today"] .hero-progress .hp-fill{transition:none}}
+/* 今日饮食摘要：横向 3 项，数字大不截断 */
+.today-diet-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.today-diet-3>div{background:var(--soft);border-radius:14px;padding:12px 8px 10px;
+  text-align:center;min-width:0}
+.today-diet-3 b{display:block;font-size:23px;line-height:1.15;font-weight:850;color:var(--ink);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.today-diet-3 b small{font-size:11.5px;color:var(--sub);font-weight:700}
+.today-diet-3 .td-lb{display:block;font-size:12.5px;color:var(--sub);margin-top:3px;white-space:nowrap}
+.today-diet-3 .td-sub{display:block;font-size:11.5px;color:var(--sub);margin-top:1px;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.today-diet-3>div:first-child b{color:var(--done)}
+.today-diet-3 .td-left b{color:var(--accent-deep)}
+.today-diet-3 .td-left.over b{color:var(--danger)}
+.today-diet-card .sec-head{margin-bottom:12px}
+.btn-add-meal{min-height:40px;padding:8px 16px;border-radius:99px;font-size:14.5px;font-weight:850}
+/* 今日体重：一行紧凑，点 + 记录展开 */
+.today-weight-card{padding:14px 16px}
+.weight-compact{display:flex;align-items:center;gap:10px;min-height:44px}
+.weight-compact .wc-main{flex:1;min-width:0;font-size:15.5px;color:var(--ink);line-height:1.4}
+.weight-compact .wc-main b{font-weight:800}
+.weight-compact .wc-main span{color:var(--sub);font-variant-numeric:tabular-nums}
+.weight-compact .wc-trend{flex:none;min-height:44px;padding:8px 4px;background:none;border:none;
+  color:var(--sub);font-size:13.5px;font-weight:700;box-shadow:none}
+.btn-weight-add{flex:none;min-height:42px;padding:9px 18px;border-radius:99px;
+  font-size:14.5px;font-weight:850}
+.weight-expand{margin-top:12px}
+.weight-expand .weight-row input{min-height:50px;font-size:17px;font-variant-numeric:tabular-nums}
+/* 饮食总览：4 项完整标签 + 还可吃突出 + 复制昨日 */
+.diet-strip .mini-stats b{font-size:19px}
+.diet-strip .mini-stats span{font-size:12.5px;white-space:nowrap;overflow:visible;text-overflow:clip}
+.diet-left{margin:12px 0 0;padding:12px 14px;border-radius:14px;text-align:center;
+  background:var(--accent-soft);color:var(--accent-deep);font-size:15px;font-weight:750}
+.diet-left b{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.diet-left.over{background:#FDECEC;color:var(--danger)}
+.copy-yday{width:100%;min-height:50px;margin-top:10px;border-radius:14px;font-size:15.5px;
+  font-weight:850;background:var(--card);color:var(--accent-deep);
+  border:1.5px solid rgba(255,107,0,.55);box-shadow:none}
+.copy-yday:hover{border-color:var(--accent);background:var(--accent-soft)}
+/* 记一餐：默认展开卡，双按钮一行，快捷胶囊网格 */
+.diet-add-card,.diet-list-card{padding:16px;margin:0 0 10px}
+.diet-add-card .sec-head,.diet-list-card .sec-head{margin-bottom:4px}
+.diet-add-card .photo-panel{margin-top:10px}
+.photo-entry{margin-top:10px}
+.photo-actions{grid-template-columns:1.35fr 1fr;gap:9px;margin-top:0}
+.photo-actions button,.photo-actions label{min-height:54px;border-radius:15px;font-size:16px}
+.photo-actions .ph-sub{font-size:15px;white-space:nowrap;padding:0 8px}
+.photo-sub-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px}
+.photo-album-link{min-height:36px;padding:6px 2px;background:none;border:none;box-shadow:none;
+  color:var(--accent-deep);font-size:13.5px;font-weight:750;cursor:pointer}
+.photo-sub-row .photo-quota{margin:0;text-align:right;font-size:12.5px}
+.quick-label{margin:16px 0 9px;font-size:13.5px}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.quick button{display:flex;align-items:center;gap:8px;min-height:56px;padding:10px 14px;
+  border-radius:99px;background:var(--soft);border:1px solid var(--line);text-align:left}
+.quick button:active{border-color:var(--accent);background:var(--accent-soft)}
+.quick .q-plus{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800}
+.quick .q-txt{flex:1;min-width:0}
+.quick b{display:block;font-size:15px;line-height:1.3}
+.quick .q-sub{display:block;font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.manual-body{margin-top:14px}
+.diet-list-card h3{margin:14px 0 8px;font-size:14.5px}
+.diet-list-card .empty{padding:18px 10px;color:var(--sub);font-size:14px;line-height:1.6}
+@media(max-width:380px){
+  .today-diet-3 b{font-size:20px}
+  .diet-strip .mini-stats b{font-size:16.5px}
+  body[data-tab="today"] .hero-compact h1{font-size:27px}
+}
 </style>
 </head>
 <body class="auth-locked">
@@ -3047,13 +3172,13 @@ function photoLeftToday(){
   return Math.max(0,PHOTO_DAILY_LIMIT-photoUsedToday());
 }
 function photoQuotaText(){
-  if(photoUnlimited())return "今日拍照不限次";
+  if(photoUnlimited())return "AI 识图今日不限次";
   var left=photoLeftToday();
-  return left>0?("今日拍照还剩 "+left+" 次"):"今天拍照次数用完了，明天再来";
+  return left>0?("AI 识图今日可用 "+left+" 次"):"AI 识图今日次数已用完，明天再来";
 }
 function photoQuotaGate(){
   if(photoLeftToday()>0)return true;
-  toast("今天拍照次数用完了，明天再来");
+  toast("AI 识图今日次数已用完，明天再来");
   return false;
 }
 function reservePhotoUse(){
@@ -3095,6 +3220,12 @@ function toast(msg){
 var tab="today", dietDate=todayKey(), libCat="胸", libQuery="";
 /* 手风琴：每页同时只展开一个分类，默认展开最常用的那个 */
 var todayOpen="ex", planOpen="__today", dietOpen="add", recordOpen=null, meOpen=null;
+var weightFormOpen=false; /* 今日体重默认收起一行，点「+ 记录」才展开输入 */
+function toggleWeightForm(){
+  weightFormOpen=!weightFormOpen;
+  var y=window.scrollY;render();window.scrollTo(0,y);
+  if(weightFormOpen){var inp=document.getElementById("twKg");if(inp)inp.focus();}
+}
 function toggleAcc(page,key){
   if(page==="today")todayOpen=todayOpen===key?null:key;
   else if(page==="diet")dietOpen=dietOpen===key?null:key;
@@ -3211,32 +3342,31 @@ function viewToday(){
   var total=day.exercises.length, pct=total?Math.round(checks.length/total*100):0;
   var allDone=total>0&&checks.length===total;
   var planWorkout=state.workouts.filter(function(w){return w.date===k&&w.source==="plan";})[0];
-  /* 1) 问候 + 进度：一块紧凑深色头，问候/标题/连续天数一行，进度条+本周圆点 */
+  /* 1) 顶部主视觉卡（橙色渐变）：只突出今日训练主题 + 连续打卡徽章，
+     下方进度条 + 紧凑周历（已练白底绿勾 / 今日白圈 / 未练半透明） */
   var h='<section class="hero hero-compact"><div class="hero-top"><div class="hero-main">'
     +'<div class="hero-greet"><span class="greet">'+greet+"，"+esc(myNickname())+"</span>"
     +'<span class="hero-date">'+(d.getMonth()+1)+"月"+d.getDate()+"日 · 周"+WEEK[wi]+"</span></div>"
-    +"<h1>"+(total?"今天练"+esc(day.title):"今天休息")+"</h1>"
-    +(total?'<p class="hero-sub">已完成 '+checks.length+" / "+total+" 项 · 约 "+(day.durationMin||"—")+" 分钟</p>":"")
+    +"<h1>"+esc(day.title)+"</h1>"
+    +'<p class="hero-sub">'+(total?("已完成 "+checks.length+" / "+total+" 项 · 约 "+(day.durationMin||"—")+" 分钟"):"休息日，恢复也是训练的一部分")+"</p>"
     +"</div>"
-    +'<div class="streak'+(st.cur>0?" hot":"")+'"><div class="flame">'+ICONS.flame+"</div><b>"+st.cur+"</b><span>连续打卡天</span></div></div>"
+    +'<div class="streak'+(st.cur>0?" hot":"")+'" aria-label="连续打卡 '+st.cur+' 天"><div class="flame">'+ICONS.flame+"</div><b>"+st.cur+"</b><span>连续打卡天</span></div></div>"
     +'<div class="hero-progress"><div class="hp-label"><span>今日进度</span><b>'+pct+"%</b></div>"
-    +'<div class="hp-track"><div class="hp-fill" style="width:'+pct+'%"></div></div></div>'
-    +'<div class="hero-row">'
-    +'<div><b>'+weekCount+'<small> / 7 天</small></b><span>本周训练</span></div>'
-    +'<div><b>'+fmtNum(prot)+"<small> g"+(pt?" / "+pt:"")+"</small></b><span>今日蛋白质</span></div>"
-    +'<div><b>'+(total?planBurn(day):(kin-burn))+"<small> 千卡</small></b><span>"+(total?"预计消耗":"今日净热量")+"</span></div>"
-    +"</div>"
-    +'<div class="weekdots" aria-label="本周打卡情况">'
+    +'<div class="hp-track" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="今日训练进度"><div class="hp-fill" style="width:'+pct+'%"></div></div></div>'
+    +'<div class="weekdots" aria-label="本周打卡情况：本周已练 '+weekCount+' 天">'
     +WEEK.map(function(wd,i){
-        var dk=addDays(ws,i),done=!!doneDays[dk];
-        return '<div class="'+(done?"done":"")+(dk===k?" today":"")+'"><i>'+(done?"✓":wd)+"</i>周"+wd+"</div>";
+        var dk=addDays(ws,i),done=!!doneDays[dk],isToday=dk===k;
+        var cls=((done?"done":"")+(isToday?" today":"")+(dk>k?" future":"")).trim();
+        var state=done?"已练":isToday?"今日":"未练";
+        return '<div class="'+cls+'" aria-label="周'+wd+" "+state+'"><i aria-hidden="true">'+(done?"✓":wd)+"</i>周"+wd+"</div>";
       }).join("")
     +"</div></section>";
   /* 2) 今日动作 v27：极简横向列表（发丝线分隔），圆圈 | 名称/参数 | 步进器+箭头，
      点名称或参数文字手风琴展开教学（默认全折叠），无播放按钮，单行约 54px */
   h+='<section class="card today-ex-card"><div class="sec-head"><h2>今日动作</h2>'
     +'<span class="today-head-r">'
-    +'<span class="sec-meta">'+checks.length+" / "+total+" 项</span></span></div>";
+    +'<span class="sec-meta">'+checks.length+" / "+total+" 项</span></span></div>"
+    +(total?'<div class="ex-progress" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="今日动作完成进度"><i style="width:'+pct+'%"></i></div>':"");
   if(!total){
     h+='<div class="empty"><span class="empty-ic">'+ICONS.calendar+'</span><b>休息日</b><br><button type="button" class="btn btn-sm" style="margin-top:11px" onclick="go(\'plan\')">去计划</button></div>';
   }else{
@@ -3291,39 +3421,40 @@ function viewToday(){
     if(planWorkout){
       h+='<button class="btn btn-big today-cta is-done" onclick="undoPlanWorkout()">✓ 已打卡 · '+planWorkout.burn+' 千卡 · 撤销</button>';
     }else{
-      h+='<button class="btn btn-big today-cta" onclick="completeToday()">完成今日训练 · 打卡</button>'
+      h+='<button class="btn btn-big today-cta'+(allDone?" all-done":"")+'" onclick="completeToday()">'+(allDone?"全部完成，立即打卡":"完成今日训练 · 打卡")+"</button>"
         +'<p class="sub small" style="text-align:center;margin-bottom:0">'+planBurnText(day)+"</p>";
     }
   }
   h+="</section>";
-  /* 3) 饮食概览：一行四格小数据 + 记一餐入口，不折叠 */
+  /* 3) 今日饮食摘要：横向 3 项大数字（蛋白质 / 热量摄入 / 剩余可吃），
+     右上角 + 记一餐快捷按钮 */
+  var kcalLeft=kt?kt-kin:null;
   h+='<section class="card today-diet-card"><div class="sec-head"><h2>今日饮食</h2>'
-    +'<button type="button" class="btn btn-sm" onclick="dietOpen=\'add\';go(\'diet\')">记一餐</button></div>'
-    +'<div class="mini-stats">'
-    +'<div><b>'+fmtNum(prot)+"<small> g</small></b><span>蛋白质</span>"
-    +'<span class="ms-sub'+(pt&&prot>=pt?" ms-ok":"")+'">'+(pt?(prot>=pt?"已达标 ✓":"目标 "+pt+" g"):"&nbsp;")+"</span>"
-    +(pt?'<div class="bar"><i style="width:'+Math.min(100,prot/pt*100)+'%"></i></div>':"")+"</div>"
-    +'<div><b>'+kin+"<small> 千卡</small></b><span>已摄入</span>"
-    +'<span class="ms-sub">'+(kt?"目标 "+kt:"&nbsp;")+"</span>"
-    +(kt?'<div class="bar"><i'+(kin>kt?' class="over"':"")+' style="width:'+Math.min(100,kin/kt*100)+'%"></i></div>':"")+"</div>"
-    +'<div><b>'+burn+"<small> 千卡</small></b><span>运动消耗</span><span class=\"ms-sub\">&nbsp;</span></div>"
-    +'<div><b>'+(kin-burn)+"<small> 千卡</small></b><span>净热量</span><span class=\"ms-sub\">&nbsp;</span></div>"
+    +'<button type="button" class="btn btn-add-meal" onclick="go(\'diet\')">+ 记一餐</button></div>'
+    +'<div class="today-diet-3">'
+    +'<div><b>'+fmtNum(prot)+"<small> g</small></b><span class=\"td-lb\">蛋白质</span>"
+    +'<span class="td-sub">'+(pt?("/ "+pt+" g"+(prot>=pt?" · 已达标 ✓":"")):"未设目标")+"</span></div>"
+    +'<div><b>'+kin+"<small> 千卡</small></b><span class=\"td-lb\">热量摄入</span>"
+    +'<span class="td-sub">'+(kt?("/ "+kt+" 千卡"):"未设目标")+"</span></div>"
+    +'<div class="td-left'+(kcalLeft!=null&&kcalLeft<0?" over":"")+'"><b>'+(kcalLeft==null?"—":Math.abs(kcalLeft))+"<small> 千卡</small></b>"
+    +'<span class="td-lb">'+(kcalLeft!=null&&kcalLeft<0?"已超热量":"剩余可吃")+"</span>"
+    +'<span class="td-sub">'+(kt?"今日预算内":"先记体重")+"</span></div>"
     +"</div></section>";
-  /* 4) 体重：一行输入直接记，趋势入口在右侧 */
+  /* 4) 今日体重轻量化收起：一行紧凑卡，点 + 记录才展开数字输入 */
   var wToday=weightOn(k), wLatest=latestWeight();
-  var wPrev=null;
-  if(wLatest){var _ws=sortedWeights().filter(function(w){return w.date<=k;});if(_ws.length>1)wPrev=_ws[_ws.length-2];}
-  var wSummary=wToday?("今日 "+fmtKg(wToday.kg)+" kg"+(wPrev&&wLatest.date===k?" · "+weightDeltaText(wToday.kg-wPrev.kg):""))
-    :(wLatest?(fmtDay(wLatest.date)+" "+fmtKg(wLatest.kg)+" kg"):"未记录");
-  h+='<section class="card today-weight-card"><div class="sec-head"><h2>今日体重</h2>'
-    +'<button type="button" class="btn-sm btn-ghost" onclick="recordOpen=\'weight\';go(\'record\')">趋势 ›</button></div>'
-    +'<p class="sub small" style="margin:0 0 10px">'+esc(wSummary)+"</p>"
-    +'<div class="weight-row"><input id="twKg" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="'+(wLatest&&!wToday?"输入今日体重（上次 "+fmtKg(wLatest.kg)+" kg）":"输入今日体重")+'" aria-label="今日体重（kg）" value="'+(wToday?fmtKg(wToday.kg):"")+'">'
-    +'<span class="unit">kg</span>'
-    +'<button class="btn" onclick="saveWeightFrom(\'tw\')">'+(wToday?"更新":"保存")+"</button></div>"
+  var wLastText=wToday?("今日 "+fmtKg(wToday.kg)+" kg")
+    :(wLatest?("上次 "+fmtKg(wLatest.kg)+" kg（"+parseInt(wLatest.date.slice(5,7),10)+"/"+parseInt(wLatest.date.slice(8,10),10)+"）"):"还没记录");
+  h+='<section class="card today-weight-card">'
+    +'<div class="weight-compact"><div class="wc-main"><b>今日体重</b> <span>· '+esc(wLastText)+"</span></div>"
+    +'<button type="button" class="wc-trend" onclick="recordOpen=\'weight\';go(\'record\')">趋势 ›</button>'
+    +'<button type="button" class="btn btn-weight-add" aria-expanded="'+weightFormOpen+'" onclick="toggleWeightForm()">'+(weightFormOpen?"收起":(wToday?"修改":"+ 记录"))+"</button></div>"
+    +(weightFormOpen
+      ?'<div class="weight-expand"><div class="weight-row"><input id="twKg" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="'+(wLatest&&!wToday?"输入今日体重（上次 "+fmtKg(wLatest.kg)+" kg）":"输入今日体重")+'" aria-label="今日体重（kg）" value="'+(wToday?fmtKg(wToday.kg):"")+'">'
+        +'<span class="unit">kg</span>'
+        +'<button class="btn" onclick="saveWeightFrom(\'tw\')">'+(wToday?"更新":"保存")+"</button></div></div>"
+      :"")
     +"</section>";
-  /* 5) 训练热力图：最近 12 周一眼看坚持得怎么样 */
-  h+=heatmapHtml();
+  /* 训练热力图已统一归入「统计」页，首页只聚焦今日行动 */
   return h;
 }
 /* 上次负重：往前找最近一次同名动作填过的 kg（按动作名对，不怕计划顺序变） */
@@ -4010,10 +4141,11 @@ function mealPhotoLabelKey(e,id){
 function mealPhotoHtml(){
   ensureMealPhotoInputs();
   if(!mealPhotoUrl){
-    return '<div class="photo-panel">'
-      +'<div class="photo-actions"><label class="ph-main" for="mealPhotoCamera" role="button" tabindex="0" onclick="return photoQuotaGate()" onkeydown="mealPhotoLabelKey(event,\'mealPhotoCamera\')">拍照自动算</label>'
-      +'<label class="ph-sub" for="mealPhotoAlbum" role="button" tabindex="0" onclick="return photoQuotaGate()" onkeydown="mealPhotoLabelKey(event,\'mealPhotoAlbum\')">从相册选</label></div>'
-      +'<p class="photo-quota'+(photoLeftToday()>0?"":" out")+'">'+photoQuotaText()+"</p>"
+    return '<div class="photo-entry">'
+      +'<div class="photo-actions"><label class="ph-main" for="mealPhotoCamera" role="button" tabindex="0" onclick="return photoQuotaGate()" onkeydown="mealPhotoLabelKey(event,\'mealPhotoCamera\')">拍照自动识别</label>'
+      +'<button type="button" class="ph-sub" id="manualFoodToggle" aria-expanded="'+manualFoodOpen+'" aria-controls="manualFoodBody" onclick="manualPickFood()">搜索 / 手动添加</button></div>'
+      +'<div class="photo-sub-row"><label class="photo-album-link" for="mealPhotoAlbum" role="button" tabindex="0" onclick="return photoQuotaGate()" onkeydown="mealPhotoLabelKey(event,\'mealPhotoAlbum\')">从相册选</label>'
+      +'<p class="photo-quota'+(photoLeftToday()>0?"":" out")+'">'+photoQuotaText()+"</p></div>"
       +"</div>";
   }
   var pending=!!(mealPhotoResult&&!mealPhotoConfirmed);
@@ -4300,34 +4432,31 @@ function viewDiet(){
     +'<div><b>'+fmtNum(prot)+"<small> g</small></b><span>蛋白质</span>"
     +'<span class="ms-sub'+(pt&&prot>=pt?" ms-ok":"")+'">'+(pt?(prot>=pt?"已达标 ✓":"还差 "+fmtNum(Math.round((pt-prot)*10)/10)+" g"):"&nbsp;")+"</span>"
     +(pt?'<div class="bar"><i style="width:'+Math.min(100,prot/pt*100)+'%"></i></div>':"")+"</div>"
-    +'<div><b>'+kin+"<small> 千卡</small></b><span>已摄入</span>"
+    +'<div><b>'+kin+"<small> 千卡</small></b><span>热量摄入</span>"
     +'<span class="ms-sub">'+(kt?"目标 "+kt:"&nbsp;")+"</span>"
     +(kt?'<div class="bar"><i'+(kin>kt?' class="over"':"")+' style="width:'+Math.min(100,kin/kt*100)+'%"></i></div>':"")+"</div>"
     +'<div><b>'+burn+"<small> 千卡</small></b><span>运动消耗</span><span class=\"ms-sub\">&nbsp;</span></div>"
     +'<div><b>'+(kin-burn)+"<small> 千卡</small></b><span>净热量</span><span class=\"ms-sub\">&nbsp;</span></div>"
     +"</div>"
-    +'<p class="sub small diet-strip-note">'+esc(kcalTargetNote(kin))+"</p>"
+    +(kt?'<p class="diet-left'+(kt-kin<0?" over":"")+'">'+(kt-kin>=0?"还可吃 <b>"+(kt-kin)+"</b> 千卡":"已超 <b>"+(kin-kt)+"</b> 千卡")+"</p>"
+        :'<p class="diet-left">先记体重，算出今日热量预算</p>')
     +(dayEntries(addDays(k,-1)).length
-      ?'<button type="button" class="copy-yday" onclick="copyYesterday()">复制'+fmtDay(addDays(k,-1))+"饮食（"+dayEntries(addDays(k,-1)).length+" 条）</button>"
+      ?'<button type="button" class="copy-yday" onclick="copyYesterday()">'+(k===todayKey()?"复制昨日饮食":"复制"+fmtDay(addDays(k,-1))+"饮食")+"（"+dayEntries(addDays(k,-1)).length+" 条）</button>"
       :"")
     +"</section>";
-  var addOpen=dietOpen==="add";
-  h+='<section class="acc'+(addOpen?" open":"")+'"><div class="acc-head-wrap">'
-    +accHead("diet","add",editingEntryId?"编辑这一条":"记一餐","",addOpen,"plus","t-green")
-    +"</div>";
-  if(addOpen){
+  /* 记一餐核心操作区：默认展开、减少嵌套。第一行拍照+搜索双按钮，
+     第二行快捷添加常吃食物胶囊，点击直接 +1 */
+  h+='<section class="card diet-add-card"><div class="sec-head"><h2>'+(editingEntryId?"编辑这一条":"记一餐")+"</h2></div>";
+  {
     var quick=[["鸡蛋","1 个鸡蛋"],["牛奶","1 杯牛奶"],["蛋白粉","1 勺蛋白粉"],["希腊酸奶","1 杯希腊酸奶"]];
-    h+='<div class="acc-body"><div id="mealPhotoPanel">'+mealPhotoHtml()+'</div>'
-      +'<p class="quick-label">快捷添加</p><div class="quick">'
+    h+='<div id="mealPhotoPanel">'+mealPhotoHtml()+'</div>'
+      +'<p class="quick-label">快捷添加常吃食物</p><div class="quick">'
       +quick.map(function(q){
         var f=FOODS.filter(function(x){return x.name===q[0];})[0];
         var p=Math.round(f.servingG*f.proteinPer100g/100*10)/10;
         var c=Math.round(f.servingG*f.kcalPer100g/100);
-        return '<button onclick="quickAdd(\''+q[0]+'\')"><b>'+q[1]+"</b><span class=\"sub small\">蛋白质 "+fmtNum(p)+"g · "+c+" 千卡</span></button>";
+        return '<button type="button" onclick="quickAdd(\''+q[0]+'\',\''+q[1]+'\')" aria-label="快捷添加 '+q[1]+'"><span class="q-plus" aria-hidden="true">+</span><span class="q-txt"><b>'+q[1]+'</b><span class="q-sub">蛋白质 '+fmtNum(p)+"g · "+c+" 千卡</span></span></button>";
       }).join("")+"</div>"
-      +'<button type="button" id="manualFoodToggle" class="manual-toggle" aria-expanded="'+manualFoodOpen+'" aria-controls="manualFoodBody" onclick="toggleManualFood()">'
-      +'<span class="mt-t"><b>手动选食物</b><span>搜索或按分类选，自己填克数</span></span>'
-      +'<span class="mt-chev" aria-hidden="true">▾</span></button>'
       +'<div id="manualFoodBody" class="manual-body'+(manualFoodOpen?"":" hidden")+'">'
       +'<div class="food-search"><span class="fs-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>'
       +'<input id="foodSearch" type="search" placeholder="搜索食物" aria-label="搜索食物" value="'+esc(foodQuery)+'" oninput="onFoodSearch(this.value)">'
@@ -4369,17 +4498,15 @@ function viewDiet(){
       }).join("")+"</div></div>"
       +'<button class="btn btn-big" onclick="saveEntry()">'+(editingEntryId?"保存修改":"✓ 确认添加")+"</button>"
       +(editingEntryId?'<button class="btn-big" onclick="cancelEditEntry()">取消编辑</button>':"")
-      +"</div></div>";
+      +"</div>";
   }
   h+="</section>";
   var entries=dayEntries(k);
-  var listOpen=dietOpen==="list";
-  h+='<section class="acc'+(listOpen?" open":"")+'"><div class="acc-head-wrap">'
-    +accHead("diet","list",fmtDay(k)+"吃了什么",entries.length?entries.length+" 条 · 蛋白质 "+fmtNum(prot)+"g · "+kin+" 千卡":"暂无记录",listOpen,"bowl","t-amber")
+  h+='<section class="card diet-list-card"><div class="sec-head"><h2>'+fmtDay(k)+"吃了什么</h2>"
+    +(entries.length?'<span class="sec-meta">'+entries.length+" 条 · 蛋白质 "+fmtNum(prot)+"g · "+kin+" 千卡</span>":"")
     +"</div>";
-  if(listOpen){
-    h+='<div class="acc-body">';
-    if(!entries.length)h+='<div class="empty">暂无记录</div>';
+  {
+    if(!entries.length)h+='<div class="empty">暂无记录<br>拍照识别，或点上方快捷食物记下这一餐</div>';
     MEALS.forEach(function(meal){
       var list=entries.filter(function(e){return e.meal===meal;});
       if(!list.length)return;
@@ -4392,7 +4519,6 @@ function viewDiet(){
           +'<button class="btn-sm btn-danger" onclick="delEntry(\''+e.id+'\')">删除</button></div>';
       });
     });
-    h+="</div>";
   }
   h+="</section>";
   var moreOpen=dietOpen==="more";
@@ -4468,14 +4594,14 @@ function foodPreview(){
   var p=Math.round(g*f.proteinPer100g/100*10)/10, c=Math.round(g*f.kcalPer100g/100);
   document.getElementById("fPreview").textContent="蛋白质 "+fmtNum(p)+"g · "+c+" 千卡";
 }
-function quickAdd(name){
+function quickAdd(name,label){
   if(dietDate>todayKey()){toast("不能记未来日期");return;}
   var f=FOODS.filter(function(x){return x.name===name;})[0];
   if(!f){toast("没找到这个食物");return;}
   state.entries.push({id:uid(),date:dietDate,meal:"加餐",name:f.name,grams:f.servingG,
     protein:Math.round(f.servingG*f.proteinPer100g/100*10)/10,
     kcal:Math.round(f.servingG*f.kcalPer100g/100)});
-  save();render();toast("已添加 "+f.name);
+  save();render();toast("已添加 "+(label||f.name)+" · 蛋白质 "+fmtNum(Math.round(f.servingG*f.proteinPer100g/100*10)/10)+"g");
 }
 function saveEntry(){
   if(!editingEntryId&&dietDate>todayKey()){toast("不能记未来日期");return;}
@@ -6200,6 +6326,7 @@ function saveWeightFrom(prefix){
   var existed=!!weightOn(date);
   upsertWeight(date,kg);
   weightFormDate=date;
+  if(prefix==="tw")weightFormOpen=false;
   save();render();
   toast((existed?"已更新 ":"已记录 ")+fmtDay(date)+"体重 "+fmtKg(kg)+" kg");
 }
