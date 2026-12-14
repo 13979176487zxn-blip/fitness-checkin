@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#f5f7fa">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v63">
+<meta name="app-version" content="v64">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -2652,8 +2652,8 @@ function normalizeState(){
   if(!state.profile||typeof state.profile!=="object"||Array.isArray(state.profile))state.profile=null;
   else{
     var _p=state.profile;
-    ["goal","gender","exp","equip","goalLabel"].forEach(function(f){_p[f]=_str(_p[f]);});
-    ["age","heightCm","weightKg","targetKg","speed","days","proteinPerKg","kcal"].forEach(function(f){
+    ["goal","gender","exp","equip","goalLabel","expLabel","equipLabel","kcalGoal","createdAt"].forEach(function(f){_p[f]=_str(_p[f]);});
+    ["age","heightCm","weightKg","targetKg","speed","days","proteinPerKg","kcal","bmi","weeks","protein"].forEach(function(f){
       var n=parseFloat(_p[f]);_p[f]=isFinite(n)?n:null;});
     if(!_p.goalLabel&&!_p.goal)state.profile=null;
   }
@@ -3517,6 +3517,7 @@ var manualFoodOpen=false; /* 手动选食物默认折叠，点标题展开 */
 /* 拍照自动计算状态：照片只保存在本页内存里，压缩后发给自己的服务器
    做这一次 AI 识别，不进账号数据 */
 var mealPhotoUrl="", mealPhotoAnalyzing=false, mealPhotoResult=null, mealPhotoConfirmed=false;
+var mealPhotoAnalyzingUrl=""; /* 正在识别的是哪张照片：同图重复点不重复扣次，换图放行 */
 var mealPhotoStatus="", mealPhotoError="";
 var foodCat="常用", foodQuery="";
 var FOOD_CAT_LIST=["常用","全部","肉类","海鲜","蛋奶","豆制品","主食","蔬菜","水果","坚果其他","自定义"];
@@ -3852,7 +3853,7 @@ function onMealPhoto(input){
 }
 function clearMealPhoto(){
   if(mealPhotoUrl&&window.URL&&URL.revokeObjectURL)URL.revokeObjectURL(mealPhotoUrl);
-  mealPhotoUrl="";mealPhotoAnalyzing=false;mealPhotoResult=null;mealPhotoConfirmed=false;mealPhotoError="";mealPhotoStatus="";
+  mealPhotoUrl="";mealPhotoAnalyzing=false;mealPhotoAnalyzingUrl="";mealPhotoResult=null;mealPhotoConfirmed=false;mealPhotoError="";mealPhotoStatus="";
   refreshMealPhotoPanel();
 }
 function autoMealByHour(){
@@ -3892,7 +3893,7 @@ function manualPickFood(){
   if(inp){inp.scrollIntoView({block:"center"});inp.focus();}
 }
 function failMealPhoto(msg){
-  mealPhotoAnalyzing=false;mealPhotoResult=null;mealPhotoError=msg;mealPhotoStatus="";
+  mealPhotoAnalyzing=false;mealPhotoAnalyzingUrl="";mealPhotoResult=null;mealPhotoError=msg;mealPhotoStatus="";
   refreshMealPhotoPanel();
 }
 /* 本机压缩：长边最多 1280px、JPEG 0.85，识别够清楚又不至于太大；
@@ -3977,8 +3978,10 @@ function aiErrorMessage(status,data){
   return "识别失败，请重试";
 }
 function analyzeMealPhoto(url){
+  if(mealPhotoAnalyzing&&url===mealPhotoAnalyzingUrl)return; /* 同图已在识别，不重复扣次 */
   if(photoLeftToday()<=0){failMealPhoto("今天拍照次数用完了，明天再来");return;}
-  mealPhotoAnalyzing=true;mealPhotoResult=null;mealPhotoConfirmed=false;mealPhotoError="";
+  mealPhotoAnalyzing=true;mealPhotoAnalyzingUrl=url;
+  mealPhotoResult=null;mealPhotoConfirmed=false;mealPhotoError="";
   setMealPhotoStatus("AI识别中…");
   var img=new Image();
   img.onload=function(){
@@ -3998,13 +4001,13 @@ function analyzeMealPhoto(url){
       signal:controller?controller.signal:undefined
     }).then(function(r){
       if(timer)clearTimeout(timer);
-      if(url!==mealPhotoUrl)return;
+      if(url!==mealPhotoUrl){refundPhotoUse(reserved);return;} /* 中途移除/换图：次数退回 */
       if(!r.ok){refundPhotoUse(reserved);failMealPhoto(aiErrorMessage(r.status,r.data));return;}
       var items=parseAiFoodItems(r.data);
       if(!items){refundPhotoUse(reserved);failMealPhoto("AI没返回可用的结果，请重试");return;}
       if(!items.length){refundPhotoUse(reserved);failMealPhoto("没认出食物，换张清晰点的照片再试");return;}
       mealPhotoResult={title:"AI识别结果",meal:autoMealByHour(),items:items};
-      mealPhotoAnalyzing=false;mealPhotoStatus="";
+      mealPhotoAnalyzing=false;mealPhotoAnalyzingUrl="";mealPhotoStatus="";
       refreshMealPhotoPanel();
       pickMeal(mealPhotoResult.meal);
       var panel=document.getElementById("mealPhotoPanel");
@@ -4014,7 +4017,7 @@ function analyzeMealPhoto(url){
       }
     }).catch(function(err){
       if(timer)clearTimeout(timer);
-      if(url!==mealPhotoUrl)return;
+      if(url!==mealPhotoUrl){refundPhotoUse(reserved);return;} /* 中途移除/换图：次数退回 */
       refundPhotoUse(reserved);
       failMealPhoto(err&&err.name==="AbortError"
         ?"识别超时了，稍后再试"
@@ -6095,7 +6098,9 @@ function exportData(){
   toast("备份已导出");
 }
 function importData(input){
-  var file=input.files&&input.files[0];if(!file)return;
+  var file=input.files&&input.files[0];
+  input.value=""; /* 清空选择，同一备份文件可再次导入 */
+  if(!file)return;
   var reader=new FileReader();
   reader.onload=function(){
     try{
@@ -6227,7 +6232,10 @@ function draftMove(i,dir){
 }
 function draftGuide(i){
   var e=editDraft.exercises[i];
-  openModal(sheetHead(e.name)+guideHtml(e.name,e.guide)
+  /* 头部关闭也返回编辑，不丢未保存的修改 */
+  openModal('<div class="sheet-head"><h2>'+esc(e.name)+'</h2>'
+    +'<button class="btn-sm" onclick="renderEditDay()" aria-label="返回编辑">← 返回</button></div>'
+    +guideHtml(e.name,e.guide)
     +'<button class="btn btn-big" onclick="renderEditDay()">返回编辑</button>');
 }
 function draftAddCustom(){
@@ -8076,7 +8084,7 @@ function viewMe(){
   var quizOpenMe=meOpen==="quiz";
   var prof=state.profile;
   var quizSummary=prof
-    ?esc(prof.goalLabel)+" · 目标 "+fmtKg(prof.targetKg)+" kg · "+prof.kcal+" 千卡/天"
+    ?esc(prof.goalLabel)+(prof.targetKg?" · 目标 "+fmtKg(prof.targetKg)+" kg":"")+(prof.kcal?" · "+prof.kcal+" 千卡/天":"")
     :"未测评";
   h+='<section class="acc'+(quizOpenMe?" open":"")+'"><div class="acc-head-wrap">'
     +accHead("me","quiz","智能测评",quizSummary,quizOpenMe,"spark","t-violet")+"</div>";
@@ -8085,12 +8093,12 @@ function viewMe(){
     if(prof){
       h+='<div style="margin-top:8px">'
         +'<div class="kv"><span>期望改变</span><b>'+esc(prof.goalLabel)+"</b></div>"
-        +'<div class="kv"><span>身高 / 体重 / BMI</span><b>'+prof.heightCm+" cm · "+fmtKg(prof.weightKg)+" kg · "+prof.bmi+"</b></div>"
-        +'<div class="kv"><span>目标体重</span><b>'+fmtKg(prof.targetKg)+" kg"
+        +'<div class="kv"><span>身高 / 体重 / BMI</span><b>'+(prof.heightCm||"—")+" cm · "+(prof.weightKg?fmtKg(prof.weightKg):"—")+" kg · "+(prof.bmi||"—")+"</b></div>"
+        +'<div class="kv"><span>目标体重</span><b>'+(prof.targetKg?fmtKg(prof.targetKg)+" kg":"—")
         +(prof.weeks?(" · 约 "+prof.weeks+" 周"):"")+"</b></div>"
-        +'<div class="kv"><span>训练安排</span><b>每周 '+prof.days+" 天 · "+esc(prof.expLabel)+" · "+esc(prof.equipLabel)+"</b></div>"
-        +'<div class="kv"><span>每日目标</span><b>'+prof.kcal+" 千卡 · 蛋白质 "+prof.protein+" g</b></div>"
-        +'<div class="kv"><span>测评日期</span><b>'+esc(prof.createdAt)+"</b></div></div>";
+        +'<div class="kv"><span>训练安排</span><b>每周 '+(prof.days||"—")+" 天 · "+esc(prof.expLabel||"—")+" · "+esc(prof.equipLabel||"—")+"</b></div>"
+        +'<div class="kv"><span>每日目标</span><b>'+(prof.kcal||"—")+" 千卡 · 蛋白质 "+(prof.protein||"—")+" g</b></div>"
+        +'<div class="kv"><span>测评日期</span><b>'+esc(prof.createdAt||"—")+"</b></div></div>";
     }else{
     }
     h+='<button class="btn btn-big" onclick="openQuiz(false)">'+(prof?"重新测评":"开始测评")+"</button>"
@@ -8291,7 +8299,8 @@ function boardInnerHtml(){
   }).join("")+"</div>";
   if(rows.length<=3)return podium;
   return podium+rows.slice(3).map(function(r,j){var i=j+3;
-    var tag=r.trainedToday?'<span class="board-tag done">今日已训练</span>'
+    var tag=week?""
+      :r.trainedToday?'<span class="board-tag done">今日已训练</span>'
       :r.trainingToday?'<span class="board-tag doing">今日训练中</span>'
       :'<span class="board-tag none">今日未训练</span>';
     var bd=badgeFor(r.best);
@@ -8359,6 +8368,7 @@ function loadBoard(manual){
     if(r.status===401){forceLogout("登录已过期，请重新登录");return;}
     if(!r.ok){
       boardError=(r.status===403||r.status===404)?"排行榜待开通":"读取失败，点刷新重试";
+      if(manual&&boardRows)toast(boardError);
     }else{
       boardRows=(Array.isArray(r.data)?r.data:[]).map(boardMetrics).sort(function(a,b){
         return (b.trainedToday-a.trainedToday)||(b.trainingToday-a.trainingToday)
@@ -8372,6 +8382,7 @@ function loadBoard(manual){
   }).catch(function(){
     boardLoading=false;
     boardError="读取失败，点刷新重试";
+    if(manual&&boardRows)toast(boardError);
     var b=document.getElementById("boardBox");
     if(b)b.innerHTML=boardInnerHtml();
   });
@@ -8481,6 +8492,7 @@ function loadAdmin(manual){
       adminError=(r.status===403||r.status===404)
         ?"管理权限待开通"
         :"读取失败，点刷新重试";
+      if(manual&&adminRows)toast(adminError);
     }else{
       adminRows=(Array.isArray(r.data)?r.data:[]).map(boardMetrics).sort(function(a,b){
         return (b.me-a.me)||String(b.updatedAt).localeCompare(String(a.updatedAt));
@@ -8492,6 +8504,7 @@ function loadAdmin(manual){
   }).catch(function(){
     adminLoading=false;
     adminError="读取失败，点刷新重试";
+    if(manual&&adminRows)toast(adminError);
     refreshAdminBoxes();
   });
 }
