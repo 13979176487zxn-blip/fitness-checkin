@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" id="metaColorScheme" content="light">
 <meta name="theme-color" id="metaThemeColor" content="#f5f7fa">
+<!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
+     手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
+<meta name="app-version" content="v50">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -1468,8 +1471,10 @@ nav button:nth-child(6).on{background:#fde8f0;color:#be185d}nav button:nth-child
   html[data-theme="dark"] .heat-cell.today{box-shadow:inset 0 0 0 1px #e5e7eb}
 .heat-cell.lv1{background:#bfe39a}.heat-cell.lv2{background:#7cc24a}
 .heat-cell.lv3{background:#3f9e4d}.heat-cell.lv4{background:#166534}
-/* 未来日期不显示（占位保网格），不染色、不可点 */
-.heat-cell.future{background:transparent;box-shadow:none;pointer-events:none}
+/* 未来日期：淡虚线空框占位（看得出格子还在、只是还没到），不可点 */
+.heat-cell.future{background:transparent;box-shadow:none;pointer-events:none;
+  border:1px dashed rgba(100,113,106,.45)}
+  html[data-theme="dark"] .heat-cell.future{border-color:rgba(154,168,157,.5)}
   html[data-theme="dark"] .heat-cell.lv1{background:#2c4a22}html[data-theme="dark"] .heat-cell.lv2{background:#3f7a2e}
   html[data-theme="dark"] .heat-cell.lv3{background:#65b32e}html[data-theme="dark"] .heat-cell.lv4{background:#a8dd6a}
 .heat-legend{display:flex;align-items:center;justify-content:flex-end;gap:3px;
@@ -1635,18 +1640,21 @@ body[data-tab="record"] .btn:hover{box-shadow:0 8px 20px rgba(15,92,54,.34)}
 .st-perf-empty .pe-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:14px}
 .st-perf-empty .pe-chips span{font-size:13px;font-weight:750;background:var(--soft);border-radius:99px;padding:5px 14px;color:var(--sub)}
 /* 打卡热力图：固定 105 格（15 周 × 7 天）。格子容器强制 Grid——
-   固定 15 列 7 行、每格固定 12×12px，绝不靠 flex 自然撑开，
-   最后一周的未来日期也以透明占位格保留，网格永不缩水。
+   固定 15 列 7 行、每格固定 12×12px、横竖间距同为 3px，整块按
+   内容宽度居中，绝不用 1fr 把列拉开（横向间距会比纵向宽很多）。
+   最后一周的未来日期以淡虚线空框保留，网格永不缩水、也不像缺一块。
    顶部不显示月份标签，日期靠点格子看 */
 .gh-wrap{width:100%;max-width:480px;margin:10px auto 0;box-sizing:border-box}
-.gh-main{display:grid;grid-template-columns:14px minmax(0,1fr);gap:3px;height:102px}
+.gh-main{display:grid;grid-template-columns:14px auto;gap:3px;height:102px;
+  width:fit-content;max-width:100%;margin:0 auto}
 /* 行高固定 12px + 3px 间距：总高 7×12+6×3=102px，容器高度锁死不撑开 */
 .gh-wds{display:grid;grid-template-rows:repeat(7,12px);gap:3px;height:102px}
 /* 星期只标一、三、五，其余行留空（JS 输出空标签占位保对齐） */
 .gh-wd{display:flex;align-items:center;justify-content:center;min-width:0;
   height:12px;font-size:9px;line-height:1;color:var(--sub)}
-.gh-grid{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));
-  grid-template-rows:repeat(7,12px);gap:3px;height:102px;min-width:0;overflow:hidden}
+/* 列宽锁死 12px（15×12+14×3=222px），与行高/纵向间距完全一致 */
+.gh-grid{display:grid;grid-template-columns:repeat(15,12px);
+  grid-template-rows:repeat(7,12px);gap:3px;width:222px;height:102px;overflow:hidden}
 /* 格子是 <button>，必须重置全局 button 的 min-height:44px/padding/margin，
    否则 min-height 会盖过 height:12px，把小方格拉成长条溢出卡片 */
 .gh-cell{width:12px;height:12px;min-width:12px;min-height:12px;max-width:12px;max-height:12px;
@@ -1654,18 +1662,24 @@ body[data-tab="record"] .btn:hover{box-shadow:0 8px 20px rgba(15,92,54,.34)}
   box-sizing:border-box;justify-self:center;align-self:center;
   border:0;padding:0;margin:0;font-size:0;line-height:0;cursor:pointer;
   -webkit-tap-highlight-color:transparent}
-/* 点选格子：橙色外圈（2px 落在 3px 间距内，不撑网格），下方一行显示真实日期 */
+/* 点选格子：橙色外圈（2px 落在 3px 间距内，不撑网格），下方一行显示真实日期。
+   今天格例外：只留细描边，默认和点选都不叠橙圈 */
 .gh-cell.picked,.heat-cell.picked{box-shadow:0 0 0 2px #f2620f}
+.gh-cell.today.picked{box-shadow:none}
+.heat-cell.today.picked{box-shadow:inset 0 0 0 1px #374151}
+  html[data-theme="dark"] .heat-cell.today.picked{box-shadow:inset 0 0 0 1px #e5e7eb}
 .heat-pick{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--ink);
   background:var(--soft);border-radius:9px;padding:7px 11px;
   font-variant-numeric:tabular-nums}
-/* 今天：加一圈边框（已练保留绿色底），border-box 保证尺寸与他格完全一致 */
-.gh-cell.today{border:1.5px solid #374151}
+/* 今天：只加 1px 细描边（已练保留绿色底），border-box 保证尺寸与他格完全一致 */
+.gh-cell.today{border:1px solid #374151}
   html[data-theme="dark"] .gh-cell.today{border-color:#e5e7eb}
 .gh-cell.lv1{background:#bfe39a}.gh-cell.lv2{background:#7cc24a}
 .gh-cell.lv3{background:#3f9e4d}.gh-cell.lv4{background:#14532d}
-/* 未来日期不显示（占位保网格），不染色、不可点 */
-.gh-cell.future{background:transparent;box-shadow:none;pointer-events:none}
+/* 未来日期：淡虚线空框占位（周一时最后一列下面 6 格也看得见），不可点 */
+.gh-cell.future{background:transparent;box-shadow:none;pointer-events:none;
+  border:1px dashed rgba(100,113,106,.45)}
+  html[data-theme="dark"] .gh-cell.future{border-color:rgba(154,168,157,.5)}
   html[data-theme="dark"] .gh-cell.lv1{background:#2c4a22}html[data-theme="dark"] .gh-cell.lv2{background:#3f7a2e}
   html[data-theme="dark"] .gh-cell.lv3{background:#65b32e}html[data-theme="dark"] .gh-cell.lv4{background:#c8f04b}
 /* 底部一行：左侧细小纯文本统计，右下角小巧图例 */
@@ -2060,7 +2074,45 @@ body[data-tab="today"] .today-ex-card .today-cta:hover{
   box-shadow:0 14px 32px rgba(242,98,15,.44),0 5px 12px rgba(242,98,15,.26)}
 body[data-tab="today"] .today-ex-card .today-cta.is-done{background:var(--primary-grad);
   box-shadow:0 12px 28px rgba(242,98,15,.38),0 4px 10px rgba(242,98,15,.24)}
+/* —— 版本自检：顶部一行说清是不是最新版。有新版自动带版本号刷新
+   （橙色提示），已是最新版是绿色小标签。登录页和登录后顶部共用
+   同一状态，一眼能看懂 —— */
+.sync-bar{justify-content:space-between;gap:10px;opacity:1}
+.sync-wrap{display:inline-flex;align-items:center;gap:7px;flex:none;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.update-box{display:inline-flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0;flex:1 1 auto;
+  font-size:12px;font-weight:750;line-height:1.35;color:var(--sub)}
+.update-box .upd-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#9aa89d}
+.update-box.is-latest{color:#15803d}
+  html[data-theme="dark"] .update-box.is-latest{color:#a8dd6a}
+.update-box.is-latest .upd-dot{background:#65b32e}
+.update-box.is-checking .upd-dot{background:#f2c230;animation:syncPulse 1s ease-in-out infinite}
+.update-box.is-updating{color:#c2410c}
+  html[data-theme="dark"] .update-box.is-updating{color:#fdba74}
+.update-box.is-updating .upd-dot{background:#f2620f;animation:syncPulse .7s ease-in-out infinite}
+.update-box.is-stuck{color:#c2410c}
+  html[data-theme="dark"] .update-box.is-stuck{color:#fdba74}
+@media (prefers-reduced-motion: reduce){.update-box.is-checking .upd-dot,.update-box.is-updating .upd-dot{animation:none}}
+.update-btn{display:inline-flex;align-items:center;gap:7px;min-height:36px;
+  padding:7px 13px;border:none;border-radius:99px;cursor:pointer;
+  background:linear-gradient(120deg,#ffb03a,#f2620f);color:#fff;
+  font-size:13px;font-weight:850;line-height:1.3;text-align:left;
+  box-shadow:0 6px 16px rgba(242,98,15,.32);-webkit-tap-highlight-color:transparent}
+.update-btn:active{transform:scale(.98)}
+.update-btn .upd-go{flex:none;background:rgba(255,255,255,.22);border-radius:99px;
+  padding:2px 9px;font-size:12px}
+.update-retry{min-height:32px;padding:5px 11px;border-radius:99px;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--sub);
+  font-size:12px;font-weight:750}
+.auth-brand .update-box{margin-top:12px;padding:7px 13px;border-radius:99px;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);color:#dff3d8}
+.auth-brand .update-box.is-latest{color:#c8f04b}
+.auth-brand .update-box.is-updating,.auth-brand .update-box.is-stuck{color:#ffd9ae}
+.auth-brand .update-retry{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#dff3d8}
 @media(max-width:430px){
+  .sync-bar{padding-left:14px;padding-right:14px}
+  .update-box{font-size:11.5px}
+  .update-btn{font-size:12.5px;padding:7px 11px}
   body[data-tab="today"] .today-ex .ex-row{gap:6px;padding:7px 8px 6px}
   body[data-tab="today"] .today-ex .load-step button{width:18px}
   body[data-tab="today"] .today-ex .load-step input{width:40px}
@@ -2189,6 +2241,7 @@ body[data-tab="today"] .today-ex-card .today-cta.is-done{background:var(--primar
       </svg>
       <h1>健身打卡</h1>
       <p>登录后进入，记录同步到你的账号</p>
+      <div class="update-box is-checking" data-update-box role="status" aria-live="polite"></div>
     </div>
     <div class="auth-card">
       <div class="auth-tabs" role="group" aria-label="登录或注册">
@@ -2230,7 +2283,7 @@ body[data-tab="today"] .today-ex-card .today-cta.is-done{background:var(--primar
     <p class="auth-note">第一次来点「注册新账号」，填昵称、邮箱和密码（至少 8 位含字母数字），点一下算术题答案就能进，不用去邮箱点确认。注册后先回答几个小问题（想减脂还是增肌、身高体重、每周练几天），智能推荐你的一周计划，也可以自己改。<br>换手机时登录同一账号，计划、打卡和饮食记录都在。</p>
   </div>
 </div>
-<div id="syncBar" class="sync-bar" role="status" aria-live="polite"><span class="sync-dot" aria-hidden="true"></span><span class="syncStatusText">已登录</span></div>
+<div id="syncBar" class="sync-bar"><span class="update-box is-checking" data-update-box role="status" aria-live="polite"></span><span class="sync-wrap" role="status" aria-live="polite"><span class="sync-dot" aria-hidden="true"></span><span class="syncStatusText">已登录</span></span></div>
 <main id="app"></main>
 <nav id="nav" aria-label="主导航"></nav>
 <div id="modal"></div>
@@ -2937,9 +2990,94 @@ function buildHeatmap105(now){
   }
   return cells; /* 长度严格为 105 */
 }
+/* —— 热力图回归测试：防以后改日期/样式时再出现周一缺格、间距拉散、
+   今天叠橙圈。覆盖周一到周日每种「今天」、跨月、跨年、闰年 2 月，
+   逐格核对 105 格连续真实日期、今天位置、未来格数量，并实测计算
+   样式（未来格虚线框、横竖间距同为 3px、今天 1px 细描边无橙圈）。
+   每次打开自动跑一遍，只写控制台，不打扰用户；也可手动调用
+   runHeatmapRegressionTests() 查看结果。 */
+function runHeatmapRegressionTests(){
+  var failures=[],cases=[
+    "2026-12-14","2026-12-15","2026-12-16","2026-12-17",
+    "2026-12-18","2026-12-19","2026-12-20", /* 周一到周日 */
+    "2026-12-31","2027-01-01","2027-01-03","2027-01-04", /* 跨年 */
+    "2028-02-28","2028-02-29","2028-03-01" /* 闰年跨月 */
+  ];
+  function check(cond,msg){if(!cond)failures.push(msg);}
+  function utcMs(k){var p=k.split("-");return Date.UTC(+p[0],+p[1]-1,+p[2]);}
+  cases.forEach(function(todayStr){
+    var p=todayStr.split("-");
+    var now=new Date(+p[0],+p[1]-1,+p[2],12,0,0); /* 正午，避开夏令时边界 */
+    var dow=(now.getDay()+6)%7;
+    var cells=buildHeatmap105(now);
+    check(cells.length===105,todayStr+" 格子数应为 105，实际 "+cells.length);
+    var todayCells=cells.filter(function(c){return c.isToday;});
+    check(todayCells.length===1,todayStr+" 今天格应只有 1 个");
+    check(cells[98+dow]&&cells[98+dow].isToday&&cells[98+dow].dateStr===todayStr,
+      todayStr+" 今天应在最后一列第 "+(dow+1)+" 行");
+    check(cells[0].dayOfWeek===0,todayStr+" 第一格应是周一");
+    var future=cells.filter(function(c){return c.dateStr>todayStr;});
+    check(future.length===6-dow,
+      todayStr+" 未来格应为 "+(6-dow)+" 个，实际 "+future.length);
+    check(future.every(function(c,i){return cells[105-future.length+i]===c;}),
+      todayStr+" 未来格应全部在最后一列末尾");
+    for(var i=0;i<cells.length;i++){
+      check(cells[i].dayOfWeek===i%7,
+        todayStr+" 第 "+i+" 格星期行不对："+cells[i].dateStr);
+      if(i>0)check(utcMs(cells[i].dateStr)-utcMs(cells[i-1].dateStr)===86400000,
+        todayStr+" 日期不连续："+cells[i-1].dateStr+" -> "+cells[i].dateStr);
+    }
+  });
+  /* 样式实测：临时样本量计算样式，量完即删，不影响页面 */
+  try{
+    var host=document.createElement("div");
+    host.style.cssText="position:absolute;left:-9999px;top:0;visibility:hidden";
+    host.innerHTML='<div class="gh-grid"><div class="gh-cell future"></div>'
+      +'<button type="button" class="gh-cell today picked"></button>'
+      +'<div class="heat-cell future"></div>'
+      +'<button type="button" class="heat-cell today picked"></button></div>';
+    document.body.appendChild(host);
+    var grid=host.querySelector(".gh-grid"),gs=getComputedStyle(grid);
+    var cols=gs.gridTemplateColumns.split(" ").filter(Boolean);
+    check(cols.length===15&&cols.every(function(c){return c==="12px";}),
+      "统计热力图应为 15 列 × 12px，实际 "+gs.gridTemplateColumns);
+    check(gs.columnGap==="3px"&&gs.rowGap==="3px",
+      "热力图横竖间距应同为 3px，实际 "+gs.columnGap+" / "+gs.rowGap);
+    host.querySelectorAll(".future").forEach(function(el){
+      var cs=getComputedStyle(el);
+      check(cs.borderTopStyle==="dashed"&&cs.borderTopWidth==="1px",
+        "未来格应为 1px 虚线框，实际 "+cs.borderTopWidth+" "+cs.borderTopStyle);
+    });
+    var ghToday=getComputedStyle(host.querySelector(".gh-cell.today"));
+    check(ghToday.borderTopWidth==="1px","统计热力图今天应为 1px 细描边，实际 "+ghToday.borderTopWidth);
+    check(ghToday.boxShadow==="none","统计热力图今天不应叠橙圈，实际 "+ghToday.boxShadow);
+    var heatToday=getComputedStyle(host.querySelector(".heat-cell.today"));
+    check(heatToday.boxShadow.indexOf("inset")>=0
+      &&heatToday.boxShadow.indexOf("242, 98, 15")<0,
+      "今日页热力图今天只应有内描边、无橙圈，实际 "+heatToday.boxShadow);
+    host.remove();
+  }catch(e){failures.push("热力图样式实测异常："+(e&&e.message));}
+  /* 渲染契约：今天格不带 picked，未来格数量与今天星期几对应 */
+  try{
+    var dowNow=(new Date().getDay()+6)%7;
+    var gh=statsHeatmapHtml(),heat=heatmapHtml();
+    check(gh.indexOf("today picked")<0&&heat.indexOf("today picked")<0,
+      "热力图今天格默认不应带 picked 橙圈");
+    check((gh.match(/gh-cell future/g)||[]).length===6-dowNow,
+      "统计热力图未来虚线格数量不对");
+    check((heat.match(/heat-cell future/g)||[]).length===6-dowNow,
+      "今日页热力图未来虚线格数量不对");
+  }catch(e){failures.push("热力图渲染契约异常："+(e&&e.message));}
+  var result={ok:failures.length===0,cases:cases.length,failures:failures};
+  if(result.ok)console.info("[热力图回归测试] 全部通过（"+cases.length+" 个日期场景）");
+  else console.error("[热力图回归测试] 失败：",failures);
+  return result;
+}
+window.runHeatmapRegressionTests=runHeatmapRegressionTests;
+setTimeout(runHeatmapRegressionTests,0);
 /* 热力图每格可点：点哪格，下方一行就显示那格的真实日期与练没练，
    逐格可核对（格子数、星期、月份都对得上真实日历）。
-   默认选中今天格，先把今天的日期亮出来 */
+   下方默认显示今天的日期，但今天格不加 picked 橙圈，只留细描边 */
 function heatCellLabel(dateStr,isToday,status){
   return (isToday?"今天 ":"")+parseInt(dateStr.slice(5,7),10)+"月"
     +parseInt(dateStr.slice(8,10),10)+"日 周"+WEEK[weekdayIdx(dateStr)]+" · "+status;
@@ -2968,7 +3106,7 @@ function heatmapHtml(){
         m>0?"已练 · 约 "+Math.round(m)+" 分钟":"未练");
       if(cell.isToday)todayLabel=label;
       cols+='<button type="button" tabindex="-1" class="heat-cell'+(lv?" lv"+lv:"")
-        +(cell.isToday?" today picked":"")+'" data-date="'+cell.key+'"'
+        +(cell.isToday?" today":"")+'" data-date="'+cell.key+'"'
         +' data-label="'+label+'" aria-label="'+label+'" title="'+label+'"'
         +' onclick="pickHeatCell(this)"></button>';
     });
@@ -4877,7 +5015,7 @@ function muscleSectionHtml(stats,rangeLabel){
 }
 /* 打卡热力图：固定 105 格数组（buildHeatmap105）+ 强制 Grid 布局。
    每格显式指定 grid-column（第几周）/ grid-row（星期几），最后一列
-   7 格永远齐全；未来日期渲染为透明占位格，网格不缩水 */
+   7 格永远齐全；未来日期渲染为淡虚线空框，网格不缩水 */
 function statsHeatmapHtml(){
   var st=streaks();
   var cells=buildHeatmap105(); /* 长度严格为 105：15 周 × 7 天 */
@@ -4905,7 +5043,7 @@ function statsHeatmapHtml(){
     return '<span class="gh-wd">'+t+"</span>";
   }).join("");
   /* 105 格全部输出：列 = 第几周（1–15），行 = dayOfWeek+1（周一→周日）；
-     今天必然在第 15 列对应星期行，加边框高亮；未来格透明占位 */
+     今天必然在第 15 列对应星期行，只加细描边；未来格淡虚线空框 */
   var todayLabel="";
   var grid=cells.map(function(cell,i){
     var future=cell.dateStr>k;
@@ -4918,7 +5056,7 @@ function statsHeatmapHtml(){
         :d.ck>0?"已练 · 完成 "+d.ck+" 个动作":"未练");
     if(cell.isToday)todayLabel=label;
     return '<button type="button" tabindex="-1" class="gh-cell'+(lv?" lv"+lv:"")
-      +(cell.isToday?" today picked":"")+'"'+pos
+      +(cell.isToday?" today":"")+'"'+pos
       +' data-date="'+cell.dateStr+'" data-label="'+label+'"'
       +' aria-label="'+label+'" title="'+label+'" onclick="pickHeatCell(this)"></button>';
   }).join("");
@@ -7436,6 +7574,149 @@ function confirmDeleteUser(){
     toast("删除失败，检查网络后再试。");
   });
 }
+
+/* —— 版本自检与自动更新 ——
+   每次打开（及从后台/缓存恢复、联网恢复）先绕过缓存核对线上版本号
+   （<head> 里的 app-version）。手机里是旧版时自动带版本号刷新到新版，
+   不用用户点、更不用清浏览器数据；只换页面，localStorage 里的登录态
+   与打卡记录、云端数据都不动。防无限刷新：自动跳转时在网址上记
+   __upd=目标版本，若回来仍是旧版（缓存太顽固）就停下不再自动跳，
+   改为显示「再试一次」按钮；成功到新版后把网址参数清掉，
+   回到同一个干净的公开版网址。 */
+var APP_VERSION=(function(){
+  var m=document.querySelector('meta[name="app-version"]');
+  return (m&&m.getAttribute("content"))||"v50";
+})();
+var updateState={status:"checking",latest:null,checking:false,lastCheckAt:0,timer:null};
+function versionParts(v){
+  return String(v||"").replace(/^v/i,"").split(".").map(function(n){
+    var x=parseInt(n,10);return isNaN(x)?0:x;
+  });
+}
+function compareVersions(a,b){
+  var pa=versionParts(a),pb=versionParts(b),n=Math.max(pa.length,pb.length);
+  for(var i=0;i<n;i++){
+    if((pa[i]||0)!==(pb[i]||0))return (pa[i]||0)<(pb[i]||0)?-1:1;
+  }
+  return 0;
+}
+function renderUpdateStatus(){
+  var st=updateState,html="";
+  if(st.status==="latest"){
+    html='<span class="upd-dot" aria-hidden="true"></span><span>已是最新版 '+esc(APP_VERSION)+"</span>";
+  }else if(st.status==="updating"){
+    html='<span class="upd-dot" aria-hidden="true"></span><span>有新版 '+esc(st.latest)
+      +"，正在自动更新，记录不会清掉…</span>";
+  }else if(st.status==="stuck"){
+    html='<span>当前 '+esc(APP_VERSION)+"，新版 "+esc(st.latest)+" 还没加载上</span>"
+      +'<button type="button" class="update-btn" onclick="applyAppUpdate(true)">'
+      +"<span>再试一次</span></button>";
+  }else if(st.status==="error"){
+    html='<span>当前 '+esc(APP_VERSION)+" · 更新没查到</span>"
+      +'<button type="button" class="update-retry" onclick="checkForAppUpdate(true)">重新检查</button>';
+  }else{
+    html='<span class="upd-dot" aria-hidden="true"></span><span>正在检查更新 · 当前 '
+      +esc(APP_VERSION)+"</span>";
+  }
+  document.querySelectorAll("[data-update-box]").forEach(function(box){
+    box.className="update-box is-"+st.status;
+    box.innerHTML=html;
+  });
+}
+function updateSearchParams(){
+  try{return new URLSearchParams(window.location.search);}catch(e){return null;}
+}
+/* 到新版后清掉更新参数，地址栏回到同一个干净网址（保留其它参数） */
+function cleanUpdateParams(){
+  var params=updateSearchParams();
+  if(!params||!window.history||!history.replaceState)return;
+  if(!params.has("__upd")&&!params.has("__check"))return;
+  params.delete("__upd");params.delete("__check");params.delete("t");
+  if(params.get("v")===APP_VERSION)params.delete("v");
+  var q=params.toString();
+  try{history.replaceState(null,"",window.location.pathname+(q?"?"+q:"")+window.location.hash);}catch(e){}
+}
+function goToLatestVersion(latest){
+  var params=updateSearchParams()||new URLSearchParams();
+  params.set("__upd",latest);
+  params.set("v",latest);
+  params.set("t",String(Date.now())); /* 每次不同，绕开手机里的旧缓存 */
+  window.location.replace(window.location.pathname+"?"+params.toString()+window.location.hash);
+}
+function applyAppUpdate(manual){
+  var latest=updateState.latest;
+  if(!latest||compareVersions(APP_VERSION,latest)>=0)return;
+  if(navigator.onLine===false){
+    updateState.status="stuck";renderUpdateStatus();return;
+  }
+  updateState.status="updating";renderUpdateStatus();
+  clearTimeout(updateState.timer);
+  /* 留一小会儿让用户看清「正在自动更新」，再自动加载新版 */
+  updateState.timer=setTimeout(function(){goToLatestVersion(latest);},manual?150:900);
+}
+function checkForAppUpdate(manual){
+  if(updateState.checking||updateState.status==="updating")return;
+  if(!window.fetch){updateState.status="error";renderUpdateStatus();return;}
+  updateState.checking=true;
+  updateState.lastCheckAt=Date.now();
+  updateState.status="checking";
+  renderUpdateStatus();
+  var ctrl=null,timer=null;
+  try{
+    if(window.AbortController){
+      ctrl=new AbortController();
+      timer=setTimeout(function(){ctrl.abort();},8000);
+    }
+  }catch(e){ctrl=null;}
+  /* 同一个网址加一次性参数 + no-store，拿到的是线上最新页面而非缓存 */
+  fetch(window.location.pathname+"?__check="+Date.now(),{
+    cache:"no-store",credentials:"same-origin",
+    headers:{"Cache-Control":"no-cache"},
+    signal:ctrl?ctrl.signal:undefined
+  }).then(function(r){
+    if(!r.ok)throw new Error("http "+r.status);
+    return r.text();
+  }).then(function(html){
+    var m=html.match(/<meta[^>]*name=["']app-version["'][^>]*content=["']([^"']+)["']/i)
+      ||html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*name=["']app-version["']/i);
+    if(!m)throw new Error("no version");
+    updateState.checking=false;clearTimeout(timer);
+    updateState.latest=m[1].trim();
+    if(compareVersions(APP_VERSION,updateState.latest)>=0){
+      updateState.status="latest";
+      renderUpdateStatus();
+      cleanUpdateParams();
+      return;
+    }
+    /* 有新版：已经为这个版本自动跳过一次却仍是旧版 → 停下防循环，
+       显示手动重试；否则立即自动更新 */
+    var params=updateSearchParams();
+    if(params&&params.get("__upd")===updateState.latest){
+      updateState.status="stuck";
+      renderUpdateStatus();
+      return;
+    }
+    applyAppUpdate(false);
+  }).catch(function(){
+    updateState.checking=false;clearTimeout(timer);
+    updateState.status="error";
+    renderUpdateStatus();
+  });
+}
+/* 重新进入时再核对：缓存恢复（bfcache）必查；切后台回来超过 1 分钟
+   也查；断网时没查到，联网恢复后自动补查 */
+window.addEventListener("pageshow",function(e){
+  if(e.persisted)checkForAppUpdate(false);
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible"
+    &&Date.now()-updateState.lastCheckAt>60000)checkForAppUpdate(false);
+});
+window.addEventListener("online",function(){
+  if(updateState.status==="error")checkForAppUpdate(false);
+});
+renderUpdateStatus();
+checkForAppUpdate(false);
 
 /* —— 启动：有登录态直接进并拉云端；没有只显示登录页 —— */
 function bootAuth(){
