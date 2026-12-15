@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F6F7F9">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v70">
+<meta name="app-version" content="v71">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -2674,6 +2674,81 @@ body[data-tab="today"] .today-ex.done{background:var(--done-soft)}
   .diet-strip .mini-stats b{font-size:16.5px}
   body[data-tab="today"] .hero-compact h1{font-size:27px}
 }
+/* ══════════ v71 统计+排行榜规格改版 ══════════
+   统计：吸顶周期切换 + 3 区块（核心概览/专业分析/长期坚持与工具）
+   + 统一空状态；排行榜：深炭灰暖橙横幅、领奖台降噪、加油/催练 */
+.st-period-bar{position:sticky;top:8px;z-index:30;margin:14px 0 4px;padding:8px;
+  background:rgba(246,247,249,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(28,36,48,.08)}
+html[data-theme="dark"] .st-period-bar{background:rgba(18,21,26,.88)}
+.st-period-bar .st-seg{margin:0}
+.st-period-bar .st-nav{margin:8px 0 0}
+.st-period-bar .st-nav>button{min-height:42px;width:44px}
+.st-zone{margin-top:24px}
+.st-zone:first-of-type{margin-top:18px}
+.st-zone-head{display:flex;align-items:center;gap:9px;margin:0 2px 2px}
+.st-zone-head::before{content:"";flex:none;width:4px;height:18px;border-radius:99px;background:var(--accent)}
+.st-zone-head h2{margin:0;font-size:17px;font-weight:850;letter-spacing:-.01em}
+.st-zone-head h2::before{display:none}
+.st-zone .st-grid{margin:12px 0}
+.st-zone .st-card{margin:12px 0}
+.st-zone .acc{margin:12px 0}
+.st-empty{text-align:center;padding:22px 14px 10px}
+.st-empty .se-ic{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.st-empty .se-ic svg{width:28px;height:28px}
+.st-empty b{display:block;font-size:16px;color:var(--ink);margin-bottom:4px}
+.st-empty p{color:var(--sub);font-size:13.5px;line-height:1.6;margin:0 auto 14px;max-width:340px}
+.st-empty .btn-go{min-height:46px;padding:11px 22px;border-radius:99px;font-size:15px;font-weight:850}
+.st-hero .btn-go{min-height:48px;padding:12px 22px;border-radius:99px;font-size:15.5px;font-weight:850;white-space:nowrap}
+/* 排行榜横幅：深炭灰 + 暖橙光晕，去深紫 */
+.board-me{display:block;background:linear-gradient(135deg,#2B3138 0%,#1C2430 58%,#3A2A1E 130%);
+  border:none;border-radius:20px;color:#fff;padding:18px;margin:14px 0 6px;
+  box-shadow:0 14px 32px rgba(28,36,48,.22);position:relative;overflow:hidden}
+.board-me::after{content:"";position:absolute;right:-44px;top:-64px;width:170px;height:170px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,107,0,.5),rgba(255,107,0,0) 68%);pointer-events:none}
+.board-me .bm-top{position:relative;z-index:1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.board-me .bm-rank{font-size:15px;font-weight:750;color:#C3CBD6}
+.board-me b{font-size:30px;font-weight:900;color:#fff;letter-spacing:-.01em;white-space:nowrap}
+.board-me b em{font-style:normal;color:#FF8A3D}
+.board-me .bm-hint{position:relative;z-index:1;margin:7px 0 0;font-size:14px;font-weight:750;color:#FFB37A;line-height:1.5}
+.board-me .bm-sub{position:relative;z-index:1;margin:4px 0 0;font-size:12.5px;color:#9AA5B1;
+  font-variant-numeric:tabular-nums;line-height:1.6}
+.board-me .bm-cheers{color:#7ED3AC;font-weight:800}
+/* 领奖台：1 名略高 + 微光边框，信息降噪（昵称+核心指标，次要弱化） */
+.podium{align-items:flex-end;gap:9px;margin:16px 0 4px}
+.pod{padding:15px 6px 13px;border-radius:18px}
+.pod.p1{padding-top:24px;padding-bottom:19px;border:1.5px solid rgba(255,107,0,.65);
+  box-shadow:0 0 0 3px rgba(255,107,0,.13),0 14px 30px rgba(255,107,0,.16)}
+.pod .pod-name{font-size:15.5px;font-weight:850;margin-top:2px}
+.pod .pod-core{margin-top:5px;font-size:19px;font-weight:900;color:var(--ink);
+  font-variant-numeric:tabular-nums;line-height:1.25}
+.pod .pod-core small{font-size:11.5px;font-weight:700;color:var(--sub)}
+.pod.p1 .pod-core{font-size:22px;color:var(--accent-deep)}
+.pod .pod-sub{margin-top:3px;font-size:11.5px;color:var(--sub);line-height:1.55}
+.pod .pod-sub span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .pod-prot{margin-top:7px;font-size:12px;padding:3px 10px}
+/* 加油/催练按钮 */
+.cheer-btn{flex:none;min-height:40px;padding:8px 14px;border-radius:99px;font-size:13.5px;
+  font-weight:850;background:var(--accent-soft);color:var(--accent-deep);
+  border:1.5px solid rgba(255,107,0,.45);box-shadow:none;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.cheer-btn svg{width:15px;height:15px}
+.cheer-btn:hover{border-color:var(--accent)}
+.cheer-btn:active{transform:scale(.96)}
+.cheer-btn.done{background:var(--done-soft);color:var(--done);border-color:rgba(31,169,122,.45)}
+.cheer-btn.pop{animation:cheerPop .45s ease}
+@keyframes cheerPop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.cheer-btn.pop{animation:none}.cheer-btn:active{transform:none}}
+.pod .cheer-btn{margin-top:9px;min-height:38px;padding:7px 13px;font-size:13px}
+.board-row .cheer-btn{margin-left:2px}
+@media(max-width:380px){
+  .board-row{gap:8px;padding:11px 10px}
+  .board-row .cheer-btn{padding:8px 11px}
+  .board-me b{font-size:26px}
+  .pod .pod-core{font-size:17px}.pod.p1 .pod-core{font-size:19px}
+}
+
 </style>
 </head>
 <body class="auth-locked">
@@ -2890,7 +2965,7 @@ var FEEDBACK_CATS=["功能建议","不好用","拍照识别","其他"];
 function defaultState(){
   return {plan:defaultPlan(),checks:{},loads:{},workouts:[],entries:[],weights:[],
     settings:{weightKg:"",proteinPerKg:1.8,proteinTarget:"",kcalTarget:"",kcalMode:"auto",kcalGoal:"maintain"},
-    photoUse:{date:"",count:0},member:{active:false,until:""},feedback:[],
+    photoUse:{date:"",count:0},member:{active:false,until:""},feedback:[],cheers:[],
     noticeSeen:false,planSetupDone:false,profile:null};
 }
 var state;
@@ -3008,6 +3083,15 @@ function normalizeState(){
         cat:FEEDBACK_CATS.indexOf(f.cat)>=0?f.cat:"其他",
         text:_str(f.text).trim().slice(0,100)};
     }).slice(-50);
+  /* 排行榜加油/催练记录：随账号云端同步，摘要里带今日记录供对方在排行榜看到 */
+  if(!Array.isArray(state.cheers))state.cheers=[];
+  state.cheers=state.cheers
+    .filter(function(c){return c&&typeof c==="object"&&!Array.isArray(c)&&_str(c.toId);})
+    .map(function(c,i){
+      return {id:_id(c.id,i),date:_dateOk(c.date)?c.date:"",
+        toId:_str(c.toId).slice(0,80),toName:_str(c.toName).slice(0,30),
+        kind:c.kind==="nudge"?"nudge":"cheer"};
+    }).slice(-100);
   state.noticeSeen=!!state.noticeSeen;
   state.planSetupDone=!!state.planSetupDone;
   /* 问答测评结果 profile：老数据没有时为 null，不弹测评（只在「我的」页可主动测） */
@@ -5864,9 +5948,8 @@ function perfHtml(stats){
     return statPerf==="1rm"?b.best1rm-a.best1rm:b.maxLoad-a.maxLoad;
   });
   if(!list.length){
-    return '<div class="st-perf-empty"><span class="pe-ic" aria-hidden="true">'+ICONS.dumbbell+"</span>"
-      +"<b>暂无记录</b>"
-      +'<button type="button" class="btn btn-go" onclick="go(\'today\')">去填负重</button></div>';
+    return statsEmptyHtml(ICONS.dumbbell,"还没有力量记录",
+      "练的时候填上负重，这里会出现你的动作力量榜和 1RM 预估。","去今日填负重 →");
   }
   var shown=list.slice(0,6);
   var maxMetric=Math.max.apply(null,shown.map(function(r){
@@ -6066,8 +6149,12 @@ function muscleSectionHtml(stats,rangeLabel){
     +'<span class="st-ic i-rose" aria-hidden="true">'+ICONS.target+"</span>"
     +'<div class="st-card-t"><h2>肌群训练分布</h2><p>'
     +(topCat?(topCat+" "+byCat[topCat]+" 组 · 共 "+total+" 组"):"")
-    +"</p></div></div>"
-    +'<div class="st-muscle-tabs" role="group" aria-label="肌群分布视图">'
+    +"</p></div></div>";
+  if(!total){
+    return h+statsEmptyHtml(ICONS.target,"本期还没练到肌群",
+      "练完一次，这里会看出哪块肌肉练得多、哪块被落下。","开始今日第一练 →")+"</section>";
+  }
+  h+='<div class="st-muscle-tabs" role="group" aria-label="肌群分布视图">'
     +tabs.map(function(t){
         return '<button type="button" class="'+(muscleViewMode===t[0]?"on":"")+'" aria-pressed="'
           +(muscleViewMode===t[0])+'" onclick="setMuscleViewMode(\''+t[0]+'\')">'+t[1]+"</button>";
@@ -6143,6 +6230,12 @@ function statsHeatmapHtml(){
     +"</section>";
   return h;
 }
+/* 统计统一空状态：图标 + 简短说明 + 引导按钮，不留空坐标系 */
+function statsEmptyHtml(icon,title,desc,btnText){
+  return '<div class="st-empty"><span class="se-ic" aria-hidden="true">'+icon+"</span>"
+    +"<b>"+title+"</b><p>"+desc+"</p>"
+    +'<button type="button" class="btn btn-go" onclick="go(\'today\')">'+btnText+"</button></div>";
+}
 /* 统计页 v23：插画 hero 在最上，趋势/肌群/动作表现/热力图全部展开可视化，
    不再折叠；周期切换、指标切换和全部数据口径保持不变 */
 function statsHtml(){
@@ -6170,20 +6263,21 @@ function statsHtml(){
     +"</div>"
     +'<div class="st-hero-actions">'
     +(emptyPeriod
-      ?'<button type="button" class="btn btn-go" onclick="go(\'today\')">'+ICONS.dumbbell+"去训练</button>"
+      ?'<button type="button" class="btn btn-go" onclick="go(\'today\')">'+ICONS.dumbbell+"开始今日第一练 →</button>"
       :'<button type="button" class="btn-go-ghost" onclick="go(\'today\')">去今日 ›</button>')
     +"</div></div>"
     +'<div class="st-hero-art" aria-hidden="true">'+dumbbellArtHtml(!emptyPeriod)+"</div>"
     +"</div></section>";
-  /* —— 周期切换 —— */
-  h+='<div class="st-seg" role="group" aria-label="统计周期">'
+  /* —— 周期切换：吸顶，长页面滚动时随时可切 —— */
+  h+='<div class="st-period-bar"><div class="st-seg" role="group" aria-label="统计周期">'
     +periods.map(function(p){
         return '<button type="button" class="'+(statPeriod===p[0]?"on":"")+'" aria-pressed="'+(statPeriod===p[0])
           +'" onclick="setStatPeriod(\''+p[0]+'\')">'+p[1]+"</button>";
       }).join("")+"</div>"
     +'<div class="st-nav"><button type="button" onclick="shiftStat(-1)" aria-label="上一期">‹</button>'
     +'<div class="st-period"><b>'+range.label+"</b><span>"+range.start+" — "+range.end+"</span></div>"
-    +'<button type="button" onclick="shiftStat(1)" aria-label="下一期"'+(statOffset>=0?" disabled":"")+">›</button></div>";
+    +'<button type="button" onclick="shiftStat(1)" aria-label="下一期"'+(statOffset>=0?" disabled":"")+">›</button></div></div>"
+    +'<div class="st-zone"><div class="st-zone-head"><h2>核心概览</h2></div>';
   /* —— 四个关键数字：没数据时显示 — 和点亮提示，不再一排枯燥的 0 —— */
   var clockIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
   function kpi(cls,icon,label,valueHtml,delta,isEmpty){
@@ -6195,19 +6289,19 @@ function statsHtml(){
     +kpi("k1",ICONS.dumbbell,"训练容量",
       cur.volume?fmtVol(cur.volume)+' <small>kg</small>':"—",
       cur.volume||prev.volume?deltaText(cur.volume,prev.volume,"kg",range.compareLabel,fmtVol)
-        :"—",!cur.volume)
+        :"待点亮",!cur.volume)
     +kpi("k2",ICONS.calendar,"训练次数 / 天数",
       cur.sessions?cur.sessions+' <small>次 · '+cur.days+" 天</small>":"—",
       cur.sessions||prev.sessions?deltaText(cur.sessions,prev.sessions,"次",range.compareLabel)
-        :"—",!cur.sessions)
+        :"待点亮",!cur.sessions)
     +kpi("k3",clockIcon,"训练时长",
       cur.duration?Math.round(cur.duration)+' <small>分钟</small>':"—",
       cur.duration||prev.duration?deltaText(cur.duration,prev.duration,"分钟",range.compareLabel)
-        :"—",!cur.duration)
+        :"待点亮",!cur.duration)
     +kpi("k4",ICONS.target,"完成组数",
       cur.sets?cur.sets+' <small>组</small>':"—",
       cur.sets||prev.sets?deltaText(cur.sets,prev.sets,"组",range.compareLabel)
-        :"—",!cur.sets)
+        :"待点亮",!cur.sets)
     +"</div>";
   /* —— 本期小结：有数据看对比，没数据看点亮任务 —— */
   var useVolume=cur.volume>0||prev.volume>0;
@@ -6234,8 +6328,10 @@ function statsHtml(){
       +(useVolume?fmtVol(prevPerDay):Math.round(prevPerDay))+" "+cmpUnit+"</span></div>"
       +"</div>";
   }
-  h+="</section>";
-  /* —— 趋势：平滑折线，展开 —— */
+  h+="</section></div>";
+  /* —— 区块② 专业分析 —— */
+  h+='<div class="st-zone"><div class="st-zone-head"><h2>专业分析</h2></div>';
+  /* —— 趋势：平滑折线，展开；本期无数据用统一空状态，不留空坐标系 —— */
   h+='<section class="st-card"><div class="st-card-head2">'
     +'<span class="st-ic i-sky" aria-hidden="true">'+ICONS.chart+"</span>"
     +'<div class="st-card-t"><h2>'+(statMetric==="volume"?"容量趋势":"时长趋势")+"</h2></div>"
@@ -6244,7 +6340,11 @@ function statsHtml(){
     +'" onclick="setStatMetric(\'volume\')">容量</button>'
     +'<button type="button" class="'+(statMetric==="duration"?"on":"")+'" aria-pressed="'+(statMetric==="duration")
     +'" onclick="setStatMetric(\'duration\')">时长</button></div></div>'
-    +trendChartHtml(range,cur,prev)+"</section>";
+    +((statMetric==="volume"?!cur.volume:!cur.duration)
+      ?statsEmptyHtml(ICONS.chart,"本期还没有"+(statMetric==="volume"?"容量":"时长")+"数据",
+          "完成一次训练并填上负重，这里就会画出你的进步曲线。","开始今日第一练 →")
+      :trendChartHtml(range,cur,prev))
+    +"</section>";
   /* —— 肌群分布：雷达 / 环形 / 3D，展开 —— */
   h+=muscleSectionHtml(cur,range.label);
   /* —— 动作表现：力量榜，展开 —— */
@@ -6261,14 +6361,14 @@ function statsHtml(){
     +'" onclick="setStatPerf(\'1rm\')">1RM 预估</button>'
     +'<button type="button" class="'+(statPerf==="max"?"on":"")+'" aria-pressed="'+(statPerf==="max")
     +'" onclick="setStatPerf(\'max\')">最大重量</button></div></div>'
-    +perfHtml(cur)+"</section>";
+    +perfHtml(cur)+"</section></div>";
   return h;
 }
 function viewRecord(){
   var h=statsHtml();
-  /* 打卡日历改为 GitHub 式色块热力图，展开显示，不再折叠 */
+  /* —— 区块③ 长期坚持与工具：热力图 + 体重/补记/全部记录 —— */
+  h+='<div class="st-zone"><div class="st-zone-head"><h2>长期坚持与工具</h2></div>';
   h+=statsHeatmapHtml();
-  h+='<p class="group-label">记录</p>';
   h+=weightSectionHtml();
   var addOpen=recordOpen==="add";
   h+='<section class="acc'+(addOpen?" open":"")+'"><div class="acc-head-wrap">'
@@ -6301,7 +6401,7 @@ function viewRecord(){
     });
     h+="</div>";
   }
-  h+="</section>";
+  h+="</section></div>";
   return h;
 }
 var weightRange=7, weightFormDate=null;
@@ -7701,7 +7801,12 @@ function boardSummary(){
     best:st.best,
     weekStart:ws,
     weekDays:weekDays,
-    weekProtein:Math.round(weekProtein*10)/10
+    weekProtein:Math.round(weekProtein*10)/10,
+    /* 今日加油/催练：对方打开排行榜时能看到收到几次（无推送通知） */
+    cheersToday:(Array.isArray(state.cheers)?state.cheers:[])
+      .filter(function(c){return c&&c.date===k&&c.toId;})
+      .map(function(c){return {to:c.toId,kind:c.kind==="nudge"?"nudge":"cheer"};})
+      .slice(-30)
   };
 }
 function scheduleSyncRetry(){
@@ -8615,6 +8720,48 @@ function boardSorted(){
   }
   return rows;
 }
+/* 今日是否已给某人加油/催练（同日同人只记一次，可切换类型） */
+function myCheerFor(id){
+  var k=todayKey(),found=null;
+  (Array.isArray(state.cheers)?state.cheers:[]).forEach(function(c){
+    if(c&&c.date===k&&c.toId===id)found=c;
+  });
+  return found;
+}
+function cheerBtnHtml(r){
+  if(r.me)return "";
+  var mine=myCheerFor(r.id);
+  var needNudge=!r.trainedToday&&!r.trainingToday;
+  var kind=mine?mine.kind:(needNudge?"nudge":"cheer");
+  var label=mine?(mine.kind==="nudge"?"已催练":"已加油"):(needNudge?"催练":"加油");
+  return '<button type="button" class="cheer-btn'+(mine?" done":"")+'" aria-pressed="'+(!!mine)
+    +'" aria-label="给'+esc(r.nickname)+label+'" onclick="cheerFriend(\''+esc(r.id)+'\',\''+kind+'\',this)">'
+    +ICONS.flame+label+"</button>";
+}
+function cheerFriend(id,kind,btn){
+  var rows=boardRows||[],target=null;
+  rows.forEach(function(r){if(r.id===id)target=r;});
+  if(!target||target.me)return;
+  if(!Array.isArray(state.cheers))state.cheers=[];
+  var k=todayKey(),existing=myCheerFor(id);
+  if(existing&&existing.kind===kind){
+    toast("今天已经"+(kind==="nudge"?"催过":"给")+target.nickname+(kind==="nudge"?"了":"加过油了"));
+    return;
+  }
+  if(existing){existing.kind=kind;existing.toName=target.nickname;}
+  else state.cheers.push({id:uid(),date:k,toId:id,toName:target.nickname,kind:kind});
+  state.cheers=state.cheers.slice(-100);
+  save(); /* 本机保存 + 云端同步（含排行榜摘要 cheersToday） */
+  if(btn){
+    btn.classList.add("done","pop");
+    btn.setAttribute("aria-pressed","true");
+    btn.innerHTML=ICONS.flame+(kind==="nudge"?"已催练":"已加油");
+    btn.setAttribute("aria-label","给"+target.nickname+(kind==="nudge"?"已催练":"已加油"));
+  }
+  toast(kind==="nudge"
+    ?"已催 "+target.nickname+" 练一练 · 对方打开排行榜能看到"
+    :"已为 "+target.nickname+" 加油 · 对方打开排行榜能看到");
+}
 function viewBoard(){
   var h='<div class="page-head"><div><h1>排行榜</h1></div>'
     +'<button type="button" class="btn-sm" onclick="loadBoard(true)">刷新</button></div>'
@@ -8629,12 +8776,34 @@ function viewBoard(){
     rows.forEach(function(r,i){if(r.me)myIdx=i;});
     if(myIdx>=0){
       var me=rows[myIdx];
-      h+='<div class="board-me"><b>第 '+(myIdx+1)+" 名</b>"
-        +'<p class="sub">'+esc(me.nickname)
+      var pt=proteinTarget(),pLeft=pt?Math.max(0,Math.round((pt-me.protein)*10)/10):null;
+      var hint;
+      if(boardMode==="week"){
+        hint=myIdx===0?"本周率先领跑，稳住节奏"
+          :"距第 1 名还差 "+Math.max(0,rows[0].weekDays-me.weekDays)+" 天训练";
+      }else if(myIdx===0){
+        hint=me.trainedToday?"今日率先领跑，继续保持"
+          :me.trainingToday?"今日训练中，练完稳坐第 1":"还没练，练完守住第 1 名";
+      }else{
+        hint="距第 "+myIdx+" 名还差一步，今天练完就能追";
+      }
+      if(pLeft!==null&&pLeft>0)hint+=" · 距离蛋白目标还差 "+fmtNum(pLeft)+"g";
+      else if(pLeft===0)hint+=" · 今日蛋白已达标";
+      var received=0;
+      rows.forEach(function(r){
+        if(!r.me)(r.cheersToday||[]).forEach(function(c){
+          if(authSession&&c.to===authSession.user.id)received++;
+        });
+      });
+      h+='<div class="board-me"><div class="bm-top"><span class="bm-rank">我的排名</span>'
+        +"<b>第 <em>"+(myIdx+1)+"</em> 名</b></div>"
+        +'<p class="bm-hint">'+esc(hint)+"</p>"
+        +'<p class="bm-sub">'+esc(me.nickname)
         +(boardMode==="week"
           ? " · 本周训练 "+me.weekDays+" 天 · 本周蛋白质 "+fmtNum(me.weekProtein)+"g"
           : " · 连续 "+me.streak+" 天 · 累计训练 "+me.totalDays
             +" 天 · 今日蛋白质 "+fmtNum(me.protein)+"g")
+        +(received?' · <span class="bm-cheers">今天收到 '+received+" 次加油</span>":"")
         +"</p></div>";
     }
   }
@@ -8649,16 +8818,21 @@ function boardInnerHtml(){
   var rows=boardSorted(),week=boardMode==="week";
   var podium='<div class="podium">'+[1,0,2].filter(function(i){return i<rows.length;}).map(function(i){
     var r=rows[i],bd=badgeFor(r.best);
+    var core=week
+      ? r.weekDays+' <small>天 · 本周训练</small>'
+      : r.streak+' <small>天 · 连续打卡</small>';
+    var sub=week
+      ? "<span>"+(r.trainedToday?"今日已训练":r.trainingToday?"今日训练中":"今日未训练")
+        +" · 连续 "+r.streak+" 天</span>"
+      : "<span>"+(r.trainedToday?"今日已训练":r.trainingToday?"今日训练中":"今日未训练")
+        +" · 累计 "+r.totalDays+" 天</span>";
+    if(bd)sub+="<span>"+bd+"天徽章</span>";
     return '<div class="pod p'+(i+1)+(r.me?" me":"")+'"><div class="medal m'+(i+1)+'">'+(i+1)+"</div>"
       +'<div class="pod-name">'+esc(r.nickname)+(r.me?"（我）":"")+"</div>"
-      +'<div class="pod-sub">'
-      +(week
-        ? "<span>本周 "+r.weekDays+" 天</span><span>连续 "+r.streak+" 天</span>"
-        : "<span>"+(r.trainedToday?"今日已训练":r.trainingToday?"今日训练中":"今日未训练")
-          +"</span><span>连续 "+r.streak+" 天</span><span>累计 "+r.totalDays+" 天</span>")
-      +(bd?"<span>"+bd+"天徽章</span>":"")
-      +"</div>"
-      +'<span class="pod-prot">蛋白质 '+fmtNum(week?r.weekProtein:r.protein)+"g</span></div>";
+      +'<div class="pod-core">'+core+"</div>"
+      +'<div class="pod-sub">'+sub+"</div>"
+      +'<span class="pod-prot">蛋白质 '+fmtNum(week?r.weekProtein:r.protein)+"g</span>"
+      +(r.me?"":cheerBtnHtml(r))+"</div>";
   }).join("")+"</div>";
   if(rows.length<=3)return podium;
   return podium+rows.slice(3).map(function(r,j){var i=j+3;
@@ -8676,7 +8850,8 @@ function boardInnerHtml(){
         : "连续 "+r.streak+" 天 · 累计训练 "+r.totalDays+" 天")
       +"</div></div>"
       +'<div class="board-prot"><b>'+fmtNum(week?r.weekProtein:r.protein)+"g</b><span>"
-      +(week?"本周蛋白质":"今日蛋白质")+"</span></div></div>";
+      +(week?"本周蛋白质":"今日蛋白质")+"</span></div>"
+      +(r.me?"":cheerBtnHtml(r))+"</div>";
   }).join("");
 }
 function boardMetrics(row){
@@ -8687,6 +8862,7 @@ function boardMetrics(row){
     return {id:row.id,updatedAt:row.updated_at||"",nickname:myNickname(),me:true,trainedToday:mine.trained,
       trainingToday:mine.training,streak:mine.streak,totalDays:mine.totalDays,protein:mine.protein,
       best:mine.best,weekDays:mine.weekDays,weekProtein:mine.weekProtein,
+      cheersToday:mine.cheersToday||[],
       feedback:Array.isArray(state.feedback)?state.feedback:[]};
   }
   var b=row.board&&typeof row.board==="object"?row.board:{};
@@ -8707,6 +8883,10 @@ function boardMetrics(row){
     best:Math.max(parseInt(b.best,10)||0,streak),
     weekDays:freshWeek?(parseInt(b.weekDays,10)||0):0,
     weekProtein:freshWeek?(parseFloat(b.weekProtein)||0):0,
+    cheersToday:fresh&&Array.isArray(b.cheersToday)
+      ?b.cheersToday.filter(function(c){return c&&c.to;})
+        .map(function(c){return {to:String(c.to),kind:c.kind==="nudge"?"nudge":"cheer"};}).slice(0,30)
+      :[],
     feedback:fb.filter(function(f){return f&&typeof f==="object"&&String(f.text||"").trim();})
       .map(function(f){
         return {date:String(f.date||""),cat:String(f.cat||"其他"),
