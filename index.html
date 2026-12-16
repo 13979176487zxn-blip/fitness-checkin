@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F6F7F9">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v91">
+<meta name="app-version" content="v93">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -3092,6 +3092,161 @@ html[data-theme="dark"] .pod-status.badge{color:#F2C230}
 .pod-badge{position:relative;z-index:1;display:block}
 .pod-badge.shield{width:60px;height:67px;filter:drop-shadow(0 3px 5px rgba(70,95,110,.20))}
 .pod-badge.hex{width:66px;height:66px;filter:drop-shadow(0 3px 5px rgba(150,90,40,.20))}
+/* ══════════ v92 排行榜前三名统一视觉语言 ══════════
+   三卡同一套结构：圆形奖牌 + 两侧同款羽翼（1 金+皇冠、2 铂金银、
+   3 古铜，2/3 名羽翼略小、无皇冠），只换金属配色不换形状。
+   名字下专属头衔胶囊（卫冕卷王/紧追不舍/稳扎稳打），今日状态
+   合并为数据行小字后缀不再占一行；催练/加油按钮改对应金属
+   低饱和描边（去亮橙）；去掉分隔饰线与底部粗实心底座，统一
+   细金属边框 + 底部柔和光晕。1 名居中高出 30px（奖牌区更高
+   容纳皇冠），2/3 名顶部齐平、底边齐平，名字/头衔/数据/
+   蛋白质/按钮三卡同一基线，内部间距收紧不拉散。 */
+.podium{align-items:stretch;gap:8px;margin:14px 0 4px;padding-top:2px}
+.pod{padding:14px 5px 13px;border-radius:18px;min-height:0}
+/* 卡高随内容走：必须同特异性盖掉 v90/v91 的 .pod.p1/p2/p3
+   min-height（322/294px）与 padding-bottom:20px，否则旧最小
+   高度仍生效、底部区被 margin-top:auto 顶到卡底，数据行与
+   蛋白质标签之间留大片空洞。去掉后三卡内容等高（1 名奖牌区
+   高 30px 正好抵 2/3 名 margin-top:30px），底边齐平、内部
+   名字/头衔/数据/蛋白质/按钮同一基线且间距紧凑。 */
+.pod.p1,.pod.p2,.pod.p3{min-height:0;padding-bottom:13px}
+.pod.p1{margin-top:0;padding-top:14px;border:1.5px solid #D9A62E;
+  box-shadow:0 12px 26px rgba(146,96,8,.14),0 20px 26px -18px rgba(201,154,53,.55),
+    inset 0 1px 0 rgba(255,255,255,.9)}
+.pod.p2,.pod.p3{margin-top:30px;padding-top:14px}
+.pod.p2{border:1.5px solid #A9BCC7;
+  box-shadow:0 12px 26px rgba(70,95,110,.12),0 20px 26px -18px rgba(120,150,168,.55),
+    inset 0 1px 0 rgba(255,255,255,.9)}
+.pod.p3{border:1.5px solid #C99A6B;
+  box-shadow:0 12px 26px rgba(150,90,40,.12),0 20px 26px -18px rgba(190,124,71,.55),
+    inset 0 1px 0 rgba(255,255,255,.9)}
+/* 去掉底部粗实心横条；内描边框收回四边统一 */
+.pod::after{display:none}
+.pod::before{inset:5px}
+/* 奖牌区定高：1 名高 30px 正好抵掉卡片高差，名字三卡同基线 */
+.medal-wrap{height:64px;margin:0 auto 7px;display:flex;align-items:flex-end;justify-content:center}
+.pod.p1 .medal-wrap{height:94px;margin-bottom:7px}
+.pod.p2 .medal-wrap,.pod.p3 .medal-wrap{height:64px;margin-bottom:7px}
+.pod.p2 .medal-wrap::before,.pod.p3 .medal-wrap::before{inset:-8px -20px}
+.pod .medal{margin:0}
+.medal.m1{width:62px;height:62px;font-size:26px;color:#5C4303;
+  text-shadow:0 1px 0 rgba(255,243,196,.85)}
+.medal.m2{width:52px;height:52px;font-size:23px;color:#3C4F5E;
+  background:radial-gradient(circle at 32% 28%,#FFFFFF,#D7E4EC 55%,#9DB4C2);
+  text-shadow:0 1px 0 rgba(255,255,255,.9)}
+.medal.m3{width:52px;height:52px;font-size:23px;color:#6E3E17;
+  background:radial-gradient(circle at 32% 28%,#FBE7CC,#E8B98A 55%,#BE7C47);
+  text-shadow:0 1px 0 rgba(255,248,236,.85)}
+/* 羽翼同款：1 名大翼，2/3 名略小一号 */
+.pod.p1 .pod-wing{width:54px;height:47px;top:18px}
+.pod.p1 .pod-wing.wl{right:calc(100% - 22px)}
+.pod.p1 .pod-wing.wr{left:calc(100% - 22px)}
+.pod.p2 .pod-wing,.pod.p3 .pod-wing{width:44px;height:38px;top:3px}
+.pod.p2 .pod-wing.wl,.pod.p3 .pod-wing.wl{right:calc(100% - 19px)}
+.pod.p2 .pod-wing.wr,.pod.p3 .pod-wing.wr{left:calc(100% - 19px)}
+.pod-crown{top:4px}
+/* 名字/头衔/数据：三卡同字号同间距 */
+.pod .pod-name{font-size:15.5px;line-height:1.35;margin-top:0}
+.pod-title-row{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;
+  margin-top:6px;min-height:22px}
+.pod-title{font-size:11.5px;font-weight:850;line-height:1.35;letter-spacing:.05em;
+  padding:2.5px 9px;border-radius:99px;white-space:nowrap}
+.pod.p1 .pod-title{background:rgba(201,154,53,.16);color:#8A6508}
+.pod.p2 .pod-title{background:rgba(120,150,168,.16);color:#4E6878}
+.pod.p3 .pod-title{background:rgba(190,124,71,.16);color:#8A4F24}
+.pod-title-row .pod-status.badge{font-size:10.5px;padding:2.5px 7px}
+.pod .pod-core,.pod.p1 .pod-core{font-size:20px;line-height:1.3;margin-top:6px}
+.pod .pod-core small{font-size:11px}
+.pod .pod-core .pod-state{color:var(--sub);font-weight:750}
+/* 底部：蛋白质 + 按钮/状态底栏同基线，贴近数据行（间距与
+   名字→头衔→数据的 6~8px 同档，不再留空洞） */
+.pod-foot{padding-top:8px;gap:8px}
+/* 催练/加油：对应金属低饱和描边 + 浅底 + 深金属字，去亮橙 */
+.pod .cheer-btn{box-shadow:none}
+.pod.p1 .cheer-btn{background:rgba(201,154,53,.12);border:1.5px solid rgba(184,134,11,.55);color:#8A6508}
+.pod.p2 .cheer-btn{background:rgba(120,150,168,.12);border:1.5px solid rgba(110,135,152,.55);color:#4E6878}
+.pod.p3 .cheer-btn{background:rgba(190,124,71,.12);border:1.5px solid rgba(166,102,52,.55);color:#8A4F24}
+.pod.p1 .cheer-btn:hover{border-color:#B8860B}
+.pod.p2 .cheer-btn:hover{border-color:#6E8798}
+.pod.p3 .cheer-btn:hover{border-color:#A66634}
+.pod.p1 .cheer-btn.done{background:rgba(201,154,53,.24);color:#7A5806;border-color:rgba(184,134,11,.7)}
+.pod.p2 .cheer-btn.done{background:rgba(120,150,168,.24);color:#425C6C;border-color:rgba(110,135,152,.7)}
+.pod.p3 .cheer-btn.done{background:rgba(190,124,71,.24);color:#7C451E;border-color:rgba(166,102,52,.7)}
+.pod-selfbar{padding:0 7px;font-size:clamp(10.5px,3vw,12.5px);letter-spacing:-.03em}
+.pod-badge-corner{position:absolute;top:7px;right:7px;z-index:3;font-size:10px;
+  font-weight:850;line-height:1.35;padding:2px 7px;border-radius:99px;white-space:nowrap;
+  background:rgba(255,255,255,.72);color:#8A5F04;border:1px solid rgba(201,154,53,.4)}
+.pod.p2 .pod-badge-corner{color:#4E6878;border-color:rgba(120,150,168,.45)}
+.pod.p3 .pod-badge-corner{color:#8A4F24;border-color:rgba(190,124,71,.45)}
+html[data-theme="dark"] .pod-badge-corner{background:rgba(20,24,28,.72)}
+html[data-theme="dark"] .pod.p1 .pod-title,html[data-theme="dark"] .pod.p1 .cheer-btn{color:#E8C56A}
+html[data-theme="dark"] .pod.p2 .pod-title,html[data-theme="dark"] .pod.p2 .cheer-btn{color:#B4C9D6}
+html[data-theme="dark"] .pod.p3 .pod-title,html[data-theme="dark"] .pod.p3 .cheer-btn{color:#E5B183}
+@media(max-width:380px){
+  .pod .pod-core,.pod.p1 .pod-core{font-size:18.5px}
+  .pod .pod-core small{font-size:10.5px}
+  .pod .pod-name{font-size:15px}
+}
+/* ══════════ v93 排行榜细节精修 ══════════
+   1) 第 1 名底部改为与其他卡等宽同高的主操作按钮（金描边+
+      淡金底+深金字，去训练/继续冲榜，点跳今日页），不再放
+      累计训练大胶囊、永不催练/加油；卡内只留名字/头衔/
+      连续·状态/蛋白质/按钮，不重复累计数据。
+   2) 2/3 名奖牌上方加极淡小星芒占位（银/铜低透明，不用小
+      皇冠以免与第 1 名混），三卡名字/头衔/数据/蛋白质/按钮
+      基线严格对齐，中间留白收紧。
+   3) 第 4 名起列表催练/加油改轻量小按钮（浅灰底+深灰字+
+      细边框），状态标签缩小一码，不抢前三名焦点。
+   4) 顶部排行榜标题+刷新、总榜/周榜切换本就在黑色横幅上方
+      （viewBoard 顺序不变），本次只验证不重复添加。
+   5) 第 1 名皇冠缩小约 17% + 高光渐变 + 底部柔影，底边压进
+      圆牌顶部自然衔接，不再像贴纸；羽翼圆牌不变。
+   6) 领奖台与下方列表间距收紧，节奏更紧凑。 */
+/* 留白收紧：横幅→领奖台、领奖台→列表、行与行 */
+.podium{margin:10px 0 0}
+.board-row{margin:7px 0}
+.medal-wrap{margin-bottom:6px}
+.pod.p1 .medal-wrap,.pod.p2 .medal-wrap,.pod.p3 .medal-wrap{margin-bottom:6px}
+.pod-foot{padding-top:7px;gap:7px}
+/* 第 1 名主操作按钮：与 2/3 名催练按钮等宽同高 */
+.pod .cheer-btn,.pod .pod-go{width:min(90px,100%);justify-content:center}
+.pod-go{height:38px;min-height:38px;padding:7px 10px;border-radius:99px;
+  font-size:13px;font-weight:850;white-space:nowrap;cursor:pointer;box-shadow:none;
+  display:inline-flex;align-items:center;gap:5px;
+  background:linear-gradient(180deg,rgba(251,238,196,.92),rgba(240,214,140,.55));
+  border:1.5px solid rgba(184,134,11,.6);color:#7A5806}
+.pod-go svg{width:15px;height:15px;flex:none}
+.pod-go:hover{border-color:#B8860B}
+.pod-go:active{transform:scale(.96)}
+html[data-theme="dark"] .pod-go{color:#E8C56A}
+@media(prefers-reduced-motion:reduce){.pod-go:active{transform:none}}
+/* 2/3 名奖牌上方极淡星芒占位（对应皇冠位置，小而淡） */
+.pod-star-ph{position:absolute;left:50%;top:-4px;width:15px;height:15px;z-index:1;
+  transform:translateX(-50%);pointer-events:none;
+  animation:podStarPh 3.2s ease-in-out infinite}
+.pod-star-ph svg{display:block;width:100%;height:100%}
+.pod.p2 .pod-star-ph{color:rgba(110,140,160,.55)}
+.pod.p3 .pod-star-ph{color:rgba(190,124,71,.55)}
+@keyframes podStarPh{0%,100%{opacity:.55}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.pod-star-ph{animation:none}}
+/* 第 1 名皇冠：缩小 + 下压衔接圆牌 + 柔影融合 */
+.pod-crown{width:35px;height:24px;top:10px;
+  filter:drop-shadow(0 2px 3px rgba(146,96,8,.30))}
+@keyframes crownBob{0%,100%{transform:translateX(-50%) translateY(0)}
+  50%{transform:translateX(-50%) translateY(-1.6px)}}
+/* 第 4 名起列表：催练/加油轻量小按钮 + 状态标签小一码 */
+.board-row .cheer-btn{min-height:32px;padding:5px 11px;font-size:12.5px;
+  background:var(--chip);color:#5A646E;border:1px solid var(--line)}
+.board-row .cheer-btn svg{width:13px;height:13px}
+.board-row .cheer-btn:hover{border-color:#C9D2D9;color:#454F58}
+.board-row .cheer-btn.done{background:var(--done-soft);color:var(--done);
+  border-color:rgba(31,169,122,.35)}
+html[data-theme="dark"] .board-row .cheer-btn{background:rgba(255,255,255,.06);color:#A7B0B8}
+html[data-theme="dark"] .board-row .cheer-btn:hover{color:#C7D0D8;border-color:#3A454E}
+.board-tag{font-size:11px;padding:1px 7px;margin-left:5px;vertical-align:2px}
+@media(max-width:380px){
+  .board-row .cheer-btn{padding:5px 10px}
+}
 </style>
 </head>
 <body class="auth-locked">
@@ -9142,66 +9297,117 @@ function boardInnerHtml(){
   if(!boardRows)return '<div class="empty">加载中…</div>';
   if(!boardRows.length)return '<div class="empty"><span class="empty-ic">'+ICONS.trophy+'</span><b>暂无用户</b></div>';
   var rows=boardSorted(),week=boardMode==="week";
+  /* v93：第 1 名底部主操作按钮——永不催练/加油、不放累计大胶囊；
+     文案看我自己的今日状态（未练去训练，已练/训练中继续冲榜），
+     第 1 名是他人时同样此按钮（观众去训练追榜），点击跳今日页 */
+  var meRow=null;
+  rows.forEach(function(r){if(r.me)meRow=r;});
+  var goLabel=(meRow&&(meRow.trainedToday||meRow.trainingToday))?"继续冲榜":"去训练";
+  var goBtn='<button type="button" class="pod-go" onclick="go(\'today\')" aria-label="'
+    +(goLabel==="去训练"?"去今日页训练":"去今日页继续冲榜")+'">'
+    +ICONS.dumbbell+goLabel+"</button>";
   var podium='<div class="podium">'+[1,0,2].filter(function(i){return i<rows.length;}).map(function(i){
     var r=rows[i],bd=badgeFor(r.best);
-    var core=week
-      ? r.weekDays+' <small>天 · 本周训练</small>'
-      : r.streak+' <small>天 · 连续打卡</small>';
-    /* v90：删被截断的副行，状态改小胶囊；名字下只留一行核心数据 */
-    var st=r.trainedToday?["done","今日已训练"]
-      :r.trainingToday?["doing","今日训练中"]:["none","今日未训练"];
-    var sub='<span class="pod-status '+st[0]+'">'+st[1]+"</span>";
-    if(bd)sub+='<span class="pod-status badge">'+bd+"天徽章</span>";
-    /* v91：三种轮廓分名次——1 名圆形金牌+三层羽毛天使翼+金皇冠（不变），
-       2 名铂金盾牌徽章，3 名古铜六边形勋章；数字深色浮雕保证可读，
-       无花环/皇冠/丝带/星芒堆砌（纯装饰，不影响文字与按钮） */
-    var wing='<svg viewBox="0 0 58 50" aria-hidden="true"><defs><linearGradient id="podWingA" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#C9931B"/><stop offset="1" stop-color="#F0C75E"/></linearGradient><linearGradient id="podWingB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#DDA92F"/><stop offset="1" stop-color="#F7DC8A"/></linearGradient><linearGradient id="podWingC" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#EFC65C"/><stop offset="1" stop-color="#FCE9AC"/></linearGradient></defs><g transform="translate(54 47)"><g transform="rotate(-76)"><path d="M0 0 Q-7.0 -9.6 -4.3 -21.6 Q-2.1 -28.2 0 -30 Q3.9 -24.6 5.0 -13.5 Q3.5 -4.2 0 0 Z" fill="url(#podWingA)" stroke="rgba(146,96,8,.6)" stroke-width=".7" stroke-linejoin="round"/><path d="M0 -3.6 L0 -26.4" stroke="rgba(146,96,8,.45)" stroke-width=".8" stroke-linecap="round" fill="none"/></g><g transform="rotate(-64)"><'
-      +'path d="M0 0 Q-7.0 -12.8 -4.3 -28.8 Q-2.1 -37.6 0 -40 Q3.9 -32.8 5.0 -18.0 Q3.5 -5.6 0 0 Z" fill="url(#podWingA)" stroke="rgba(146,96,8,.6)" stroke-width=".7" stroke-linejoin="round"/><path d="M0 -4.8 L0 -35.2" stroke="rgba(146,96,8,.45)" stroke-width=".8" stroke-linecap="round" fill="none"/></g><g transform="rotate(-50)"><path d="M0 0 Q-7.0 -16.6 -4.3 -37.4 Q-2.1 -48.9 0 -52 Q3.9 -42.6 5.0 -23.4 Q3.5 -7.3 0 0 Z" fill="url(#podWingA)" stroke="rgba(146,96,8,.6)" stroke-width=".7" stroke-linejoin="round"/><path d="M0 -6.2 L0 -45.8" stroke="rgba(146,96,8,.45)" stroke-width=".8" stroke-linecap="round" fill="none"/></g><g transform="rotate(-39)"><path d="M0 0 Q-7.0 -17.3 -4.3 -38.9 Q-2.1 -50.8 0 -54 Q3.9 -44.3 5.0 -24.3 Q3.5 -7.6 0 0 Z" fill="url(#podWingA)" stroke="rgba(146,96,8,.6)" stroke-width=".7" stroke-linejoin="round"/><path d="M0 -6.5 L0 -47.5" stroke="rgba(146,96,8,.45)" stroke-widt'
-      +'h=".8" stroke-linecap="round" fill="none"/></g><g transform="rotate(-28)"><path d="M0 0 Q-7.0 -15.7 -4.3 -35.3 Q-2.1 -46.1 0 -49 Q3.9 -40.2 5.0 -22.1 Q3.5 -6.9 0 0 Z" fill="url(#podWingA)" stroke="rgba(146,96,8,.6)" stroke-width=".7" stroke-linejoin="round"/><path d="M0 -5.9 L0 -43.1" stroke="rgba(146,96,8,.45)" stroke-width=".8" stroke-linecap="round" fill="none"/></g><g transform="rotate(-17)"><path d="M0 0 Q-7.0 -12.8 -4.3 -28.8 Q-2.1 -37.6 0 -40 Q3.9 -32.8 5.0 -18.0 Q3.5 -5.6 0 0 Z" fill="url(#podWingA)" stroke="rgba(146,96,8,.6)" stroke-width=".7" stroke-linejoin="round"/><path d="M0 -4.8 L0 -35.2" stroke="rgba(146,96,8,.45)" stroke-width=".8" stroke-linecap="round" fill="none"/></g><g transform="rotate(-44)"><path d="M0 0 Q-6.5 -12.8 -4.0 -28.8 Q-1.9 -37.6 0 -40 Q3.6 -32.8 4.7 -18.0 Q3.2 -5.6 0 0 Z" fill="url(#podWingB)" stroke="rgba(146,96,8,.5)" stroke-width=".7" stroke-linejoin='
-      +'"round"/><path d="M0 -4.8 L0 -35.2" stroke="rgba(146,96,8,.4)" stroke-width=".8" stroke-linecap="round" fill="none"/></g><g transform="rotate(-33)"><path d="M0 0 Q-6.5 -13.4 -4.0 -30.2 Q-1.9 -39.5 0 -42 Q3.6 -34.4 4.7 -18.9 Q3.2 -5.9 0 0 Z" fill="url(#podWingB)" stroke="rgba(146,96,8,.5)" stroke-width=".7" stroke-linejoin="round"/><path d="M0 -5.0 L0 -37.0" stroke="rgba(146,96,8,.4)" stroke-width=".8" stroke-linecap="round" fill="none"/></g><g transform="rotate(-22)"><path d="M0 0 Q-6.5 -11.8 -4.0 -26.6 Q-1.9 -34.8 0 -37 Q3.6 -30.3 4.7 -16.7 Q3.2 -5.2 0 0 Z" fill="url(#podWingB)" stroke="rgba(146,96,8,.5)" stroke-width=".7" stroke-linejoin="round"/><path d="M0 -4.4 L0 -32.6" stroke="rgba(146,96,8,.4)" stroke-width=".8" stroke-linecap="round" fill="none"/></g><g transform="rotate(-12)"><path d="M0 0 Q-6.5 -9.3 -4.0 -20.9 Q-1.9 -27.3 0 -29 Q3.6 -23.8 4.7 -13.1 Q3.2 -4.1 0 0 Z" fill="url(#p'
-      +'odWingB)" stroke="rgba(146,96,8,.5)" stroke-width=".7" stroke-linejoin="round"/><path d="M0 -3.5 L0 -25.5" stroke="rgba(146,96,8,.4)" stroke-width=".8" stroke-linecap="round" fill="none"/></g><g transform="rotate(-38)"><path d="M0 0 Q-6.0 -8.6 -3.7 -19.4 Q-1.8 -25.4 0 -27 Q3.3 -22.1 4.3 -12.2 Q3.0 -3.8 0 0 Z" fill="url(#podWingC)" stroke="rgba(146,96,8,.45)" stroke-width=".7" stroke-linejoin="round"/><path d="M0 -3.2 L0 -23.8" stroke="rgba(146,96,8,.35)" stroke-width=".8" stroke-linecap="round" fill="none"/></g><g transform="rotate(-27)"><path d="M0 0 Q-6.0 -9.0 -3.7 -20.2 Q-1.8 -26.3 0 -28 Q3.3 -23.0 4.3 -12.6 Q3.0 -3.9 0 0 Z" fill="url(#podWingC)" stroke="rgba(146,96,8,.45)" stroke-width=".7" stroke-linejoin="round"/><path d="M0 -3.4 L0 -24.6" stroke="rgba(146,96,8,.35)" stroke-width=".8" stroke-linecap="round" fill="none"/></g><g transform="rotate(-17)"><path d="M0 0 Q-6.0 -7.7 -3.7 -'
-      +'17.3 Q-1.8 -22.6 0 -24 Q3.3 -19.7 4.3 -10.8 Q3.0 -3.4 0 0 Z" fill="url(#podWingC)" stroke="rgba(146,96,8,.45)" stroke-width=".7" stroke-linejoin="round"/><path d="M0 -2.9 L0 -21.1" stroke="rgba(146,96,8,.35)" stroke-width=".8" stroke-linecap="round" fill="none"/></g><g transform="rotate(-8)"><path d="M0 0 Q-6.0 -5.4 -3.7 -12.2 Q-1.8 -16.0 0 -17 Q3.3 -13.9 4.3 -7.7 Q3.0 -2.4 0 0 Z" fill="url(#podWingC)" stroke="rgba(146,96,8,.45)" stroke-width=".7" stroke-linejoin="round"/><path d="M0 -2.0 L0 -15.0" stroke="rgba(146,96,8,.35)" stroke-width=".8" stroke-linecap="round" fill="none"/></g><ellipse cx="-3" cy="-3" rx="8" ry="6" transform="rotate(-38 -3 -3)" fill="url(#podWingC)" stroke="rgba(146,96,8,.5)" stroke-width=".7"/></g></svg>';
-    var shieldBadge='<svg class="pod-badge shield" viewBox="0 0 72 80" aria-hidden="true"><defs>'
-      +'<linearGradient id="podShEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8FBFC"/><stop offset=".38" stop-color="#C2D2DC"/><stop offset=".62" stop-color="#849DAE"/><stop offset="1" stop-color="#DCE7ED"/></linearGradient>'
-      +'<linearGradient id="podShFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#E7EFF4"/><stop offset="1" stop-color="#BCCED9"/></linearGradient>'
-      +'<linearGradient id="podShGem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#9FB8C7"/></linearGradient></defs>'
-      +'<path d="M36 3.5 L63 9.5 V37 C63 55.5 51 68 36 76.5 C21 68 9 55.5 9 37 V9.5 Z" fill="url(#podShEdge)" stroke="#6E8798" stroke-width="1.4" stroke-linejoin="round"/>'
-      +'<path d="M36 10 L56.8 14.8 V37 C56.8 51.5 47.5 61.5 36 68.8 C24.5 61.5 15.2 51.5 15.2 37 V14.8 Z" fill="url(#podShFace)" stroke="rgba(94,118,133,.55)" stroke-width="1" stroke-linejoin="round"/>'
-      +'<path d="M36 15.5 L40.2 20.5 L36 25.5 L31.8 20.5 Z" fill="url(#podShGem)" stroke="#71899B" stroke-width=".9" stroke-linejoin="round"/>'
-      +'<path d="M36 15.5 L40.2 20.5 L36 20.5 Z" fill="rgba(255,255,255,.75)"/>'
-      +'<text x="36" y="53.5" text-anchor="middle" font-size="33" font-weight="850" fill="rgba(255,255,255,.8)">2</text>'
-      +'<text x="36" y="52.3" text-anchor="middle" font-size="33" font-weight="850" fill="#3C4F5E">2</text>'
-      +'<path d="M28.5 58.5 H43.5" stroke="#7C96A7" stroke-width="2" stroke-linecap="round"/>'
-      +'<path d="M31.5 63 H40.5" stroke="#9DB4C2" stroke-width="2" stroke-linecap="round"/></svg>';
-    var hexBadge='<svg class="pod-badge hex" viewBox="0 0 76 76" aria-hidden="true"><defs>'
-      +'<linearGradient id="podHxEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F9DFBC"/><stop offset=".38" stop-color="#E2AC74"/><stop offset=".62" stop-color="#A96A38"/><stop offset="1" stop-color="#F0CDA3"/></linearGradient>'
-      +'<linearGradient id="podHxFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF7EA"/><stop offset=".55" stop-color="#F6DFC0"/><stop offset="1" stop-color="#E3B57F"/></linearGradient></defs>'
-      +'<path d="M23 5.5 H53 L70.5 38 L53 70.5 H23 L5.5 38 Z" fill="url(#podHxEdge)" stroke="#8A5326" stroke-width="1.4" stroke-linejoin="round"/>'
-      +'<path d="M25.8 11.8 H50.2 L64.6 38 L50.2 64.2 H25.8 L11.4 38 Z" fill="url(#podHxFace)" stroke="rgba(138,83,38,.5)" stroke-width="1" stroke-linejoin="round"/>'
-      +'<text x="38" y="47.5" text-anchor="middle" font-size="33" font-weight="850" fill="rgba(255,248,236,.85)">3</text>'
-      +'<text x="38" y="46.3" text-anchor="middle" font-size="33" font-weight="850" fill="#6E3E17">3</text>'
-      +'<path d="M29.5 50.5 L38 56 L46.5 50.5" fill="none" stroke="#9E5C2E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
-      +'<path d="M29.5 56.5 L38 62 L46.5 56.5" fill="none" stroke="#C0834C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/></svg>';
-    var medalHtml=i===0
-      ? '<div class="medal-wrap"><span class="pod-wing wl">'+wing+'</span>'
-        +'<span class="pod-wing wr">'+wing+'</span>'
-        +'<svg class="pod-crown" viewBox="0 0 52 36" aria-hidden="true"><defs><linearGradient id="podGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8DC7E"/><stop offset=".55" stop-color="#E3AC2E"/><stop offset="1" stop-color="#B8860B"/></linearGradient></defs><circle cx="6" cy="10" r="3.1" fill="url(#podGold)" stroke="#9A6B08" stroke-width=".8"/><circle cx="26" cy="5" r="3.4" fill="url(#podGold)" stroke="#9A6B08" stroke-width=".8"/><circle cx="46" cy="10" r="3.1" fill="url(#podGold)" stroke="#9A6B08" stroke-width=".8"/><path d="M8 28 L6 13 L17.5 20.5 L26 8.5 L34.5 20.5 L46 13 L44 28 Z" fill="url(#podGold)" stroke="#9A6B08" stroke-width="1" stroke-linejoin="round"/><path d="M26 8.5 L26 28 L34.5 20.5 Z" fill="rgba(255,243,196,.35)"/><path d="M8 28 L6 13 L17.5 20.5 L26 28 Z" fill="rgba(146,96,8,.18)"/><circle cx="26" cy="22.5" r="2.6" fill="#FFF3C4" stroke="#9A6B08" stroke-width=".6'
-      +'"/><circle cx="15" cy="24" r="1.8" fill="#FFF3C4" stroke="#9A6B08" stroke-width=".5"/><circle cx="37" cy="24" r="1.8" fill="#FFF3C4" stroke="#9A6B08" stroke-width=".5"/><rect x="8" y="28" width="36" height="5" rx="2.5" fill="url(#podGold)" stroke="#9A6B08" stroke-width=".8"/><circle cx="15" cy="30.5" r="1.3" fill="#9A6B08"/><circle cx="26" cy="30.5" r="1.3" fill="#9A6B08"/><circle cx="37" cy="30.5" r="1.3" fill="#9A6B08"/></svg>'
-        +'<div class="medal m1">1</div></div>'
-      : i===1
-      ? '<div class="medal-wrap">'+shieldBadge+"</div>"
-      : '<div class="medal-wrap">'+hexBadge+"</div>";
-    /* v90：底部区统一基线——蛋白质标签 + 催练按钮；自己那张补状态底栏 */
-    return '<div class="pod p'+(i+1)+(r.me?" me":"")+'">'+medalHtml
+    /* v92：状态合并为数据行小字后缀（已练/训练中/未练），不再单独占一行；
+       名字下改为专属头衔胶囊（金/银/铜低饱和底色） */
+    var titles=["卫冕卷王","紧追不舍","稳扎稳打"];
+    var stateWord=r.trainedToday?"已练":r.trainingToday?"训练中":"未练";
+    var core='<small>'+(week?"本周":"连续")+"</small>"+(week?r.weekDays:r.streak)
+      +'<small>天·<span class="pod-state">'+stateWord+"</span></small>";
+    var sub='<span class="pod-title">'+titles[i]+"</span>";
+    var badgeTag=bd?'<span class="pod-badge-corner">'+bd+"天徽章</span>":"";
+    /* v92：三卡同一套奖牌结构——圆形奖牌 + 两侧同款羽翼，只换金属配色
+       （1 金+皇冠 / 2 铂金银 / 3 古铜，2/3 名羽翼略小、无皇冠）；
+       数字深金属色浮雕，银牌不用白字压浅底 */
+    function wingFor(rank){
+      /* 同款三层羽毛（长羽/中羽/覆羽），只换金属渐变与描边色 */
+      var pal=rank===0
+        ? [["#C9931B","#F0C75E"],["#DDA92F","#F7DC8A"],["#EFC65C","#FCE9AC"],"146,96,8"]
+        : rank===1
+        ? [["#849DAE","#D7E4EC"],["#9DB4C2","#EEF5F9"],["#BCCED9","#FFFFFF"],"84,110,126"]
+        : [["#A96A38","#E8B98A"],["#BE7C47","#F3D3AE"],["#DCA06A","#FBE7CC"],"138,83,38"];
+      var layers=[
+        {w:7,op:.6,feathers:[[-76,30],[-64,40],[-50,52],[-39,54],[-28,49],[-17,40]]},
+        {w:6.5,op:.5,feathers:[[-44,40],[-33,42],[-22,37],[-12,29]]},
+        {w:6,op:.45,feathers:[[-38,27],[-27,28],[-17,24],[-8,17]]}];
+      function f1(n){return Math.round(n*10)/10;}
+      var out='<svg viewBox="0 0 58 50" aria-hidden="true"><defs>';
+      ["A","B","C"].forEach(function(k,li){
+        out+='<linearGradient id="podWing'+k+rank+'" x1="0" y1="1" x2="0" y2="0">'
+          +'<stop offset="0" stop-color="'+pal[li][0]+'"/>'
+          +'<stop offset="1" stop-color="'+pal[li][1]+'"/></linearGradient>';
+      });
+      out+='</defs><g transform="translate(54 47)">';
+      layers.forEach(function(layer,li){
+        layer.feathers.forEach(function(f){
+          var w=layer.w,L=f[1];
+          out+='<g transform="rotate('+f[0]+')">'
+            +'<path d="M0 0 Q'+f1(-w)+' '+f1(-.32*L)+' '+f1(-.615*w)+' '+f1(-.72*L)
+            +' Q'+f1(-.3*w)+' '+f1(-.94*L)+' 0 '+(-L)
+            +' Q'+f1(.557*w)+' '+f1(-.82*L)+' '+f1(.714*w)+' '+f1(-.45*L)
+            +' Q'+f1(.5*w)+' '+f1(-.14*L)+' 0 0 Z" fill="url(#podWing'
+            +["A","B","C"][li]+rank+')" stroke="rgba('+pal[3]+','+layer.op
+            +')" stroke-width=".7" stroke-linejoin="round"/>'
+            +'<path d="M0 '+f1(-.12*L)+' L0 '+f1(-.88*L)+'" stroke="rgba('+pal[3]+','
+            +f1(layer.op-.15)+')" stroke-width=".8" stroke-linecap="round" fill="none"/></g>';
+        });
+      });
+      out+='<ellipse cx="-3" cy="-3" rx="8" ry="6" transform="rotate(-38 -3 -3)" fill="url(#podWingC'
+        +rank+')" stroke="rgba('+pal[3]+',.5)" stroke-width=".7"/></g></svg>';
+      return out;
+    }
+    /* v93 皇冠：高光渐变（亮金→深金）+ 切面明暗 + 顶部高光描边 +
+       底部柔影椭圆压进圆牌顶部，与羽翼圆牌融合不贴纸；尺寸在
+       CSS 缩小约 17%（42→35px）并下压衔接 */
+    var crownSvg='<svg class="pod-crown" viewBox="0 0 52 36" aria-hidden="true"><defs>'
+      +'<linearGradient id="podGold" x1="0" y1="0" x2=".35" y2="1">'
+      +'<stop offset="0" stop-color="#FFF0B8"/><stop offset=".35" stop-color="#F8DC7E"/>'
+      +'<stop offset=".68" stop-color="#E9B93C"/><stop offset="1" stop-color="#C08A12"/></linearGradient>'
+      +'<radialGradient id="podGoldHi" cx=".5" cy=".16" r=".8">'
+      +'<stop offset="0" stop-color="rgba(255,252,230,.95)"/>'
+      +'<stop offset=".55" stop-color="rgba(255,243,196,.35)"/>'
+      +'<stop offset="1" stop-color="rgba(255,243,196,0)"/></radialGradient></defs>'
+      +'<ellipse cx="26" cy="33.6" rx="15" ry="2.2" fill="rgba(146,96,8,.26)"/>'
+      +'<circle cx="7" cy="10.5" r="3" fill="url(#podGold)" stroke="#9A6B08" stroke-width=".8"/>'
+      +'<circle cx="26" cy="5.5" r="3.3" fill="url(#podGold)" stroke="#9A6B08" stroke-width=".8"/>'
+      +'<circle cx="45" cy="10.5" r="3" fill="url(#podGold)" stroke="#9A6B08" stroke-width=".8"/>'
+      +'<circle cx="6" cy="9.5" r="1" fill="rgba(255,252,230,.95)"/>'
+      +'<circle cx="25" cy="4.4" r="1.1" fill="rgba(255,252,230,.95)"/>'
+      +'<circle cx="44" cy="9.5" r="1" fill="rgba(255,252,230,.95)"/>'
+      +'<path d="M9 27.5 L7 13.5 L18 20 L26 9 L34 20 L45 13.5 L43 27.5 Z" fill="url(#podGold)" stroke="#9A6B08" stroke-width="1" stroke-linejoin="round"/>'
+      +'<path d="M9 27.5 L7 13.5 L18 20 L26 9 L34 20 L45 13.5 L43 27.5 Z" fill="url(#podGoldHi)"/>'
+      +'<path d="M26 9 L26 27.5 L34 20 Z" fill="rgba(255,243,196,.38)"/>'
+      +'<path d="M9 27.5 L7 13.5 L18 20 L26 27.5 Z" fill="rgba(146,96,8,.16)"/>'
+      +'<path d="M43 27.5 L45 13.5 L34 20 L26 27.5 Z" fill="rgba(146,96,8,.10)"/>'
+      +'<path d="M7.6 14.6 L18 20.8 L26 10.2" fill="none" stroke="rgba(255,248,214,.9)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>'
+      +'<circle cx="26" cy="22.3" r="2.5" fill="#FFF6D8" stroke="#9A6B08" stroke-width=".6"/>'
+      +'<circle cx="25.2" cy="21.5" r=".8" fill="#FFFFFF"/>'
+      +'<circle cx="15.5" cy="23.8" r="1.7" fill="#FFF6D8" stroke="#9A6B08" stroke-width=".5"/>'
+      +'<circle cx="36.5" cy="23.8" r="1.7" fill="#FFF6D8" stroke="#9A6B08" stroke-width=".5"/>'
+      +'<rect x="9" y="27.5" width="34" height="4.6" rx="2.3" fill="url(#podGold)" stroke="#9A6B08" stroke-width=".8"/>'
+      +'<rect x="10.5" y="28.2" width="31" height="1.1" rx=".55" fill="rgba(255,248,214,.75)"/>'
+      +'<circle cx="16" cy="30" r="1.2" fill="#9A6B08"/><circle cx="26" cy="30" r="1.2" fill="#9A6B08"/><circle cx="36" cy="30" r="1.2" fill="#9A6B08"/></svg>';
+    /* v93：2/3 名奖牌上方极淡小星芒占位（银/铜低透明，不用小皇冠） */
+    var starPh='<span class="pod-star-ph" aria-hidden="true"><svg viewBox="0 0 24 24">'
+      +'<path d="M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z" fill="currentColor"/></svg></span>';
+    var medalHtml='<div class="medal-wrap"><span class="pod-wing wl">'+wingFor(i)+"</span>"
+      +'<span class="pod-wing wr">'+wingFor(i)+"</span>"
+      +(i===0?crownSvg:starPh)
+      +'<div class="medal m'+(i+1)+'">'+(i+1)+"</div></div>";
+    /* v93 底部区：蛋白质标签 + 按钮三卡同一基线。第 1 名永远是
+       主操作按钮（去训练/继续冲榜），不放累计大胶囊、不催练；
+       2/3 名他人催练/加油、自己状态底栏保持不变 */
+    return '<div class="pod p'+(i+1)+(r.me?" me":"")+'">'+badgeTag+medalHtml
       +'<div class="pod-name">'+esc(r.nickname)+(r.me?"（我）":"")+"</div>"
+      +'<div class="pod-title-row">'+sub+"</div>"
       +'<div class="pod-core">'+core+"</div>"
-      +'<div class="pod-status-row">'+sub+"</div>"
-      +'<div class="pod-orn" aria-hidden="true"><i></i><b></b><i></i></div>'
       +'<div class="pod-foot"><span class="pod-prot">蛋白质 '
       +fmtNum(week?r.weekProtein:r.protein)+"g</span>"
-      +(r.me
+      +(i===0
+        ? goBtn
+        : r.me
         ? '<span class="pod-selfbar"><i></i>'
-          +(week?"连续 "+r.streak+" 天":"累计训练 "+r.totalDays+" 天")
+          +(week?"连续"+r.streak+"天":"累计训练"+r.totalDays+"天")
           +"<i></i></span>"
         : cheerBtnHtml(r))
       +"</div></div>";
