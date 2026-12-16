@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F6F7F9">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v93">
+<meta name="app-version" content="v94">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -3220,15 +3220,7 @@ html[data-theme="dark"] .pod.p3 .pod-title,html[data-theme="dark"] .pod.p3 .chee
 .pod-go:active{transform:scale(.96)}
 html[data-theme="dark"] .pod-go{color:#E8C56A}
 @media(prefers-reduced-motion:reduce){.pod-go:active{transform:none}}
-/* 2/3 名奖牌上方极淡星芒占位（对应皇冠位置，小而淡） */
-.pod-star-ph{position:absolute;left:50%;top:-4px;width:15px;height:15px;z-index:1;
-  transform:translateX(-50%);pointer-events:none;
-  animation:podStarPh 3.2s ease-in-out infinite}
-.pod-star-ph svg{display:block;width:100%;height:100%}
-.pod.p2 .pod-star-ph{color:rgba(110,140,160,.55)}
-.pod.p3 .pod-star-ph{color:rgba(190,124,71,.55)}
-@keyframes podStarPh{0%,100%{opacity:.55}50%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.pod-star-ph{animation:none}}
+/* 2/3 名奖牌上方小皇冠见文末 v94（v93 的星芒占位已删除） */
 /* 第 1 名皇冠：缩小 + 下压衔接圆牌 + 柔影融合 */
 .pod-crown{width:35px;height:24px;top:10px;
   filter:drop-shadow(0 2px 3px rgba(146,96,8,.30))}
@@ -3247,6 +3239,29 @@ html[data-theme="dark"] .board-row .cheer-btn:hover{color:#C7D0D8;border-color:#
 @media(max-width:380px){
   .board-row .cheer-btn{padding:5px 10px}
 }
+/* ══════════ v94 排行榜 2/3 名小皇冠（替掉 v93 星芒占位） ══
+   与第 1 名皇冠同一造型语言（三尖齿+尖顶圆珠+冠带+中央宝石
+   +高光渐变+切面明暗，JS 同一 crownFor 只换金属配色）：
+   第 2 名铂金银、第 3 名古铜，饱和度略低于金冠分层级。
+   尺寸 29×20px ≈ 金冠 35×24 的 83%；冠带骑在圆牌顶部
+   自然衔接、宝石露全（奖牌区定高不变，卡高/三卡基线/2·3 名
+   顶底齐平全部不变）。浮动幅度比金冠略小，柔影同色系。 */
+.pod-crown-sm{width:29px;height:20px;top:-8.5px;
+  animation:crownBobSm 2.6s ease-in-out infinite}
+.pod.p2 .pod-crown-sm{filter:drop-shadow(0 2px 3px rgba(70,95,110,.32))}
+.pod.p3 .pod-crown-sm{filter:drop-shadow(0 2px 3px rgba(150,90,40,.32))}
+@keyframes crownBobSm{0%,100%{transform:translateX(-50%) translateY(0)}
+  50%{transform:translateX(-50%) translateY(-1px)}}
+@media(prefers-reduced-motion:reduce){.pod-crown-sm{animation:none}}
+/* 第 1 名金冠中央宝石星光：单颗四芒星，2.4s 呼吸明暗+缩放
+   +轻微旋转无缝循环，像宝石在闪；只金冠有，2/3 名不闪。
+   静止帧保留柔和星光；减弱动态时停闪。 */
+.pod-crown-spark{transform-box:fill-box;transform-origin:center;opacity:.9;
+  animation:crownSpark 2.4s ease-in-out infinite}
+@keyframes crownSpark{0%,100%{opacity:.22;transform:scale(.7) rotate(-8deg)}
+  50%{opacity:1;transform:scale(1.08) rotate(10deg)}}
+@media(prefers-reduced-motion:reduce){
+  .pod-crown-spark{animation:none;opacity:.85;transform:scale(.95)}}
 </style>
 </head>
 <body class="auth-locked">
@@ -9356,43 +9371,70 @@ function boardInnerHtml(){
         +rank+')" stroke="rgba('+pal[3]+',.5)" stroke-width=".7"/></g></svg>';
       return out;
     }
-    /* v93 皇冠：高光渐变（亮金→深金）+ 切面明暗 + 顶部高光描边 +
-       底部柔影椭圆压进圆牌顶部，与羽翼圆牌融合不贴纸；尺寸在
-       CSS 缩小约 17%（42→35px）并下压衔接 */
-    var crownSvg='<svg class="pod-crown" viewBox="0 0 52 36" aria-hidden="true"><defs>'
-      +'<linearGradient id="podGold" x1="0" y1="0" x2=".35" y2="1">'
-      +'<stop offset="0" stop-color="#FFF0B8"/><stop offset=".35" stop-color="#F8DC7E"/>'
-      +'<stop offset=".68" stop-color="#E9B93C"/><stop offset="1" stop-color="#C08A12"/></linearGradient>'
-      +'<radialGradient id="podGoldHi" cx=".5" cy=".16" r=".8">'
-      +'<stop offset="0" stop-color="rgba(255,252,230,.95)"/>'
-      +'<stop offset=".55" stop-color="rgba(255,243,196,.35)"/>'
-      +'<stop offset="1" stop-color="rgba(255,243,196,0)"/></radialGradient></defs>'
-      +'<ellipse cx="26" cy="33.6" rx="15" ry="2.2" fill="rgba(146,96,8,.26)"/>'
-      +'<circle cx="7" cy="10.5" r="3" fill="url(#podGold)" stroke="#9A6B08" stroke-width=".8"/>'
-      +'<circle cx="26" cy="5.5" r="3.3" fill="url(#podGold)" stroke="#9A6B08" stroke-width=".8"/>'
-      +'<circle cx="45" cy="10.5" r="3" fill="url(#podGold)" stroke="#9A6B08" stroke-width=".8"/>'
-      +'<circle cx="6" cy="9.5" r="1" fill="rgba(255,252,230,.95)"/>'
-      +'<circle cx="25" cy="4.4" r="1.1" fill="rgba(255,252,230,.95)"/>'
-      +'<circle cx="44" cy="9.5" r="1" fill="rgba(255,252,230,.95)"/>'
-      +'<path d="M9 27.5 L7 13.5 L18 20 L26 9 L34 20 L45 13.5 L43 27.5 Z" fill="url(#podGold)" stroke="#9A6B08" stroke-width="1" stroke-linejoin="round"/>'
-      +'<path d="M9 27.5 L7 13.5 L18 20 L26 9 L34 20 L45 13.5 L43 27.5 Z" fill="url(#podGoldHi)"/>'
-      +'<path d="M26 9 L26 27.5 L34 20 Z" fill="rgba(255,243,196,.38)"/>'
-      +'<path d="M9 27.5 L7 13.5 L18 20 L26 27.5 Z" fill="rgba(146,96,8,.16)"/>'
-      +'<path d="M43 27.5 L45 13.5 L34 20 L26 27.5 Z" fill="rgba(146,96,8,.10)"/>'
-      +'<path d="M7.6 14.6 L18 20.8 L26 10.2" fill="none" stroke="rgba(255,248,214,.9)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>'
-      +'<circle cx="26" cy="22.3" r="2.5" fill="#FFF6D8" stroke="#9A6B08" stroke-width=".6"/>'
-      +'<circle cx="25.2" cy="21.5" r=".8" fill="#FFFFFF"/>'
-      +'<circle cx="15.5" cy="23.8" r="1.7" fill="#FFF6D8" stroke="#9A6B08" stroke-width=".5"/>'
-      +'<circle cx="36.5" cy="23.8" r="1.7" fill="#FFF6D8" stroke="#9A6B08" stroke-width=".5"/>'
-      +'<rect x="9" y="27.5" width="34" height="4.6" rx="2.3" fill="url(#podGold)" stroke="#9A6B08" stroke-width=".8"/>'
-      +'<rect x="10.5" y="28.2" width="31" height="1.1" rx=".55" fill="rgba(255,248,214,.75)"/>'
-      +'<circle cx="16" cy="30" r="1.2" fill="#9A6B08"/><circle cx="26" cy="30" r="1.2" fill="#9A6B08"/><circle cx="36" cy="30" r="1.2" fill="#9A6B08"/></svg>';
-    /* v93：2/3 名奖牌上方极淡小星芒占位（银/铜低透明，不用小皇冠） */
-    var starPh='<span class="pod-star-ph" aria-hidden="true"><svg viewBox="0 0 24 24">'
-      +'<path d="M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z" fill="currentColor"/></svg></span>';
+    /* v94 皇冠：三名同一造型语言、同一几何（三尖齿+尖顶圆珠+
+       冠带+中央/两侧宝石+高光渐变+切面明暗+顶部高光描边+
+       底部柔影椭圆压进圆牌顶部融合不贴纸），只换金属配色：
+       1 金（v93 原样）/ 2 铂金银（冰蓝宝石）/ 3 古铜（暖铜
+       宝石），2/3 名饱和度略低分层级；小皇冠描边与宝石略
+       放大一档，29px 下尖齿/圆珠/宝石仍清晰不糊。 */
+    function crownFor(rank){
+      var pal=[
+        {id:"podGold",g:["#FFF0B8","#F8DC7E","#E9B93C","#C08A12"],
+         hi:["rgba(255,252,230,.95)","rgba(255,243,196,.35)","rgba(255,243,196,0)"],
+         shadow:"rgba(146,96,8,.26)",stroke:"#9A6B08",orbHi:"rgba(255,252,230,.95)",
+         facet:"rgba(255,243,196,.38)",shadeL:"rgba(146,96,8,.16)",shadeR:"rgba(146,96,8,.10)",
+         edge:"rgba(255,248,214,.9)",gem:"#FFF6D8",bandHi:"rgba(255,248,214,.75)"},
+        {id:"podSilver",g:["#FFFFFF","#DCE9F1","#A9C2D2","#7496A9"],
+         hi:["rgba(255,255,255,.95)","rgba(240,248,252,.35)","rgba(240,248,252,0)"],
+         shadow:"rgba(84,110,126,.28)",stroke:"#5F7D8E",orbHi:"rgba(255,255,255,.95)",
+         facet:"rgba(255,255,255,.45)",shadeL:"rgba(84,110,126,.18)",shadeR:"rgba(84,110,126,.12)",
+         edge:"rgba(255,255,255,.95)",gem:"#DDEEF7",bandHi:"rgba(255,255,255,.8)"},
+        {id:"podCopper",g:["#FFE9D2","#F3C79B","#D99A5F","#A96A38"],
+         hi:["rgba(255,246,232,.95)","rgba(255,233,210,.35)","rgba(255,233,210,0)"],
+         shadow:"rgba(138,83,38,.28)",stroke:"#7C451E",orbHi:"rgba(255,246,232,.95)",
+         facet:"rgba(255,240,222,.40)",shadeL:"rgba(138,83,38,.17)",shadeR:"rgba(138,83,38,.11)",
+         edge:"rgba(255,241,222,.92)",gem:"#FBE3C2",bandHi:"rgba(255,241,222,.78)"}
+      ][rank];
+      var sm=rank>0,sw=sm?1.15:1,osw=sm?.95:.8,gsw=sm?.7:.6,gr=sm?2.8:2.5,sgr=sm?1.9:1.7;
+      return '<svg class="pod-crown'+(sm?" pod-crown-sm":"")+'" viewBox="0 0 52 36" aria-hidden="true"><defs>'
+        +'<linearGradient id="'+pal.id+'" x1="0" y1="0" x2=".35" y2="1">'
+        +'<stop offset="0" stop-color="'+pal.g[0]+'"/><stop offset=".35" stop-color="'+pal.g[1]+'"/>'
+        +'<stop offset=".68" stop-color="'+pal.g[2]+'"/><stop offset="1" stop-color="'+pal.g[3]+'"/></linearGradient>'
+        +'<radialGradient id="'+pal.id+'Hi" cx=".5" cy=".16" r=".8">'
+        +'<stop offset="0" stop-color="'+pal.hi[0]+'"/>'
+        +'<stop offset=".55" stop-color="'+pal.hi[1]+'"/>'
+        +'<stop offset="1" stop-color="'+pal.hi[2]+'"/></radialGradient></defs>'
+        +'<ellipse cx="26" cy="33.6" rx="15" ry="2.2" fill="'+pal.shadow+'"/>'
+        +'<circle cx="7" cy="10.5" r="3" fill="url(#'+pal.id+')" stroke="'+pal.stroke+'" stroke-width="'+osw+'"/>'
+        +'<circle cx="26" cy="5.5" r="3.3" fill="url(#'+pal.id+')" stroke="'+pal.stroke+'" stroke-width="'+osw+'"/>'
+        +'<circle cx="45" cy="10.5" r="3" fill="url(#'+pal.id+')" stroke="'+pal.stroke+'" stroke-width="'+osw+'"/>'
+        +'<circle cx="6" cy="9.5" r="1" fill="'+pal.orbHi+'"/>'
+        +'<circle cx="25" cy="4.4" r="1.1" fill="'+pal.orbHi+'"/>'
+        +'<circle cx="44" cy="9.5" r="1" fill="'+pal.orbHi+'"/>'
+        +'<path d="M9 27.5 L7 13.5 L18 20 L26 9 L34 20 L45 13.5 L43 27.5 Z" fill="url(#'+pal.id+')" stroke="'+pal.stroke+'" stroke-width="'+sw+'" stroke-linejoin="round"/>'
+        +'<path d="M9 27.5 L7 13.5 L18 20 L26 9 L34 20 L45 13.5 L43 27.5 Z" fill="url(#'+pal.id+'Hi)"/>'
+        +'<path d="M26 9 L26 27.5 L34 20 Z" fill="'+pal.facet+'"/>'
+        +'<path d="M9 27.5 L7 13.5 L18 20 L26 27.5 Z" fill="'+pal.shadeL+'"/>'
+        +'<path d="M43 27.5 L45 13.5 L34 20 L26 27.5 Z" fill="'+pal.shadeR+'"/>'
+        +'<path d="M7.6 14.6 L18 20.8 L26 10.2" fill="none" stroke="'+pal.edge+'" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>'
+        +'<circle cx="26" cy="22.3" r="'+gr+'" fill="'+pal.gem+'" stroke="'+pal.stroke+'" stroke-width="'+gsw+'"/>'
+        +'<circle cx="25.2" cy="21.5" r=".8" fill="#FFFFFF"/>'
+        +'<circle cx="15.5" cy="23.8" r="'+sgr+'" fill="'+pal.gem+'" stroke="'+pal.stroke+'" stroke-width="'+(sm?.6:.5)+'"/>'
+        +'<circle cx="36.5" cy="23.8" r="'+sgr+'" fill="'+pal.gem+'" stroke="'+pal.stroke+'" stroke-width="'+(sm?.6:.5)+'"/>'
+        +'<rect x="9" y="27.5" width="34" height="4.6" rx="2.3" fill="url(#'+pal.id+')" stroke="'+pal.stroke+'" stroke-width="'+osw+'"/>'
+        +'<rect x="10.5" y="28.2" width="31" height="1.1" rx=".55" fill="'+pal.bandHi+'"/>'
+        +'<circle cx="16" cy="30" r="1.2" fill="'+pal.stroke+'"/><circle cx="26" cy="30" r="1.2" fill="'+pal.stroke+'"/><circle cx="36" cy="30" r="1.2" fill="'+pal.stroke+'"/>'
+        /* v94：只第 1 名金冠中央宝石一颗四芒星光（暖金白，
+           CSS crownSpark 呼吸闪烁），2/3 名小皇冠不闪 */
+        +(rank===0
+          ? '<g class="pod-crown-spark"><path d="M26 16.6 Q27.1 21.2 31.7 22.3 Q27.1 23.4 26 28 Q24.9 23.4 20.3 22.3 Q24.9 21.2 26 16.6 Z" fill="rgba(255,248,220,.96)" stroke="rgba(184,134,11,.4)" stroke-width=".5" stroke-linejoin="round"/>'
+            +'<circle cx="26" cy="22.3" r="1" fill="#FFFFFF"/></g>'
+          : "")
+        +'</svg>';
+    }
     var medalHtml='<div class="medal-wrap"><span class="pod-wing wl">'+wingFor(i)+"</span>"
       +'<span class="pod-wing wr">'+wingFor(i)+"</span>"
-      +(i===0?crownSvg:starPh)
+      +crownFor(i)
       +'<div class="medal m'+(i+1)+'">'+(i+1)+"</div></div>";
     /* v93 底部区：蛋白质标签 + 按钮三卡同一基线。第 1 名永远是
        主操作按钮（去训练/继续冲榜），不放累计大胶囊、不催练；
