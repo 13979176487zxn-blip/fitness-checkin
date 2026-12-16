@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F6F7F9">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v87">
+<meta name="app-version" content="v88">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -2880,6 +2880,56 @@ html[data-theme="dark"] .st-hero{background:linear-gradient(165deg,#111827 0%,#0
    不变。 */
 .st-art-anim .st-art-runner,.st-art-anim .st-art-dumbbell{filter:none}
 .st-hero::before{background:none}
+
+/* ══════════ v88 排行榜领奖台标准高低层级 + 金银铜金属装饰 ══════════
+   旧版三卡底对齐、高度随内容走：第 1 名是自己时没有催练按钮，
+   卡片反而最矮、顶部最低，层级是反的。v88 给三卡固定最小高度
+   阶梯（1 名居中最高、2 名左略低、3 名右再低），底部也逐级
+   抬起，内容多少（按钮/徽章行）都不影响高低；蛋白质与按钮
+   锚定卡底。第 1 名加低调金属金皇冠与上下展翅的天使之翼
+   （柔和扇动），第 2 名银色、第 3 名铜色徽章与卡片金属边框，
+   无多余发光；浅色底、深色汇总卡、文字数字按钮底栏不变。 */
+.podium{align-items:flex-end;padding-top:8px}
+.pod{display:flex;flex-direction:column;align-items:center}
+.pod .pod-name,.pod .pod-sub{max-width:100%}
+.pod .pod-sub{margin-bottom:8px}
+.pod .pod-prot{margin-top:auto}
+.pod .cheer-btn{margin-top:9px}
+.pod.p3{min-height:238px;border:1.5px solid #C98A5A;
+  box-shadow:0 10px 24px rgba(28,36,48,.08)}
+.pod.p2{min-height:256px;margin-bottom:5px;border:1.5px solid #B4C0C8;
+  box-shadow:0 10px 24px rgba(28,36,48,.08)}
+.pod.p1{min-height:272px;margin-bottom:12px;padding-top:36px;z-index:2;
+  border:1.5px solid #D9A62E;box-shadow:0 12px 26px rgba(28,36,48,.10)}
+/* 自己在领奖台上：内描边改同色系金属（加粗一圈），不再用橙框盖住金银铜边 */
+.pod.me{outline-width:2px}
+.pod.p1.me{outline-color:rgba(184,134,11,.65)}
+.pod.p2.me{outline-color:rgba(120,140,152,.65)}
+.pod.p3.me{outline-color:rgba(156,90,36,.65)}
+/* 名次徽章金属边框：外圈深金属 + 内圈亮金属描边 */
+.medal.m1{border:2px solid #B8860B;
+  box-shadow:inset 0 0 0 2px rgba(255,240,180,.85),inset 0 2px 3px rgba(255,255,255,.65),inset 0 -3px 6px rgba(120,72,0,.35)}
+.medal.m2{border:2px solid #8FA3AD;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),inset 0 2px 3px rgba(255,255,255,.7),inset 0 -3px 6px rgba(55,71,79,.28)}
+.medal.m3{border:2px solid #9C5A24;
+  box-shadow:inset 0 0 0 2px rgba(255,220,180,.85),inset 0 2px 3px rgba(255,255,255,.6),inset 0 -3px 6px rgba(90,52,16,.32)}
+/* 第 1 名：金皇冠 + 天使之翼（翼在徽章后、皇冠在徽章上） */
+.medal-wrap{position:relative;margin:2px auto 8px}
+.medal-wrap .medal{margin:0;position:relative;z-index:1}
+.pod-crown{position:absolute;left:50%;top:-25px;width:38px;height:26px;z-index:2;
+  transform:translateX(-50%);animation:crownBob 2.6s ease-in-out infinite}
+.pod-wing{position:absolute;top:1px;width:42px;height:38px;z-index:0}
+.pod-wing svg{display:block;width:100%;height:100%}
+.pod-wing.wl{right:calc(100% - 15px);transform-origin:88% 82%;
+  animation:wingFlapL 2.6s ease-in-out infinite}
+.pod-wing.wr{left:calc(100% - 15px);transform-origin:12% 82%;
+  animation:wingFlapR 2.6s ease-in-out infinite}
+.pod-wing.wr svg{transform:scaleX(-1)}
+@keyframes wingFlapL{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-9deg)}}
+@keyframes wingFlapR{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}
+@keyframes crownBob{0%,100%{transform:translateX(-50%) translateY(0)}
+  50%{transform:translateX(-50%) translateY(-2.5px)}}
+@media(prefers-reduced-motion:reduce){.pod-crown,.pod-wing{animation:none}}
 </style>
 </head>
 <body class="auth-locked">
@@ -8941,7 +8991,30 @@ function boardInnerHtml(){
       : "<span>"+(r.trainedToday?"今日已训练":r.trainingToday?"今日训练中":"今日未训练")
         +" · 累计 "+r.totalDays+" 天</span>";
     if(bd)sub+="<span>"+bd+"天徽章</span>";
-    return '<div class="pod p'+(i+1)+(r.me?" me":"")+'"><div class="medal m'+(i+1)+'">'+(i+1)+"</div>"
+    /* v88：第 1 名徽章加金属金皇冠 + 上下展翅天使翼（纯装饰） */
+    var wing='<svg viewBox="0 0 48 40" aria-hidden="true">'
+      +'<path d="M45 34 Q24 30 3 5 Q22 7 40 22 Z" fill="#E9BE4A" stroke="rgba(146,96,8,.55)" stroke-width=".8"/>'
+      +'<path d="M45 35 Q27 34 7 17 Q25 16 41 27 Z" fill="#DFAF35" stroke="rgba(146,96,8,.5)" stroke-width=".8"/>'
+      +'<path d="M45 36 Q31 37 13 28 Q28 25 42 31 Z" fill="#D29E26" stroke="rgba(146,96,8,.45)" stroke-width=".8"/></svg>';
+    var medalHtml=i===0
+      ? '<div class="medal-wrap"><span class="pod-wing wl">'+wing+'</span>'
+        +'<span class="pod-wing wr">'+wing+'</span>'
+        +'<svg class="pod-crown" viewBox="0 0 48 32" aria-hidden="true">'
+        +'<defs><linearGradient id="podGold" x1="0" y1="0" x2="0" y2="1">'
+        +'<stop offset="0" stop-color="#F6D365"/><stop offset=".55" stop-color="#E3AC2E"/>'
+        +'<stop offset="1" stop-color="#B8860B"/></linearGradient></defs>'
+        +'<circle cx="5" cy="8" r="3" fill="url(#podGold)" stroke="#9A6B08" stroke-width=".8"/>'
+        +'<circle cx="24" cy="4" r="3.2" fill="url(#podGold)" stroke="#9A6B08" stroke-width=".8"/>'
+        +'<circle cx="43" cy="8" r="3" fill="url(#podGold)" stroke="#9A6B08" stroke-width=".8"/>'
+        +'<path d="M7 25 L5 11 L16 18 L24 7 L32 18 L43 11 L41 25 Z" fill="url(#podGold)" '
+        +'stroke="#9A6B08" stroke-width="1" stroke-linejoin="round"/>'
+        +'<rect x="7" y="25" width="34" height="4.5" rx="2.2" fill="url(#podGold)" stroke="#9A6B08" stroke-width=".8"/>'
+        +'<circle cx="24" cy="20" r="2.2" fill="#FFF3C4"/>'
+        +'<circle cx="14" cy="21.5" r="1.6" fill="#FFF3C4"/>'
+        +'<circle cx="34" cy="21.5" r="1.6" fill="#FFF3C4"/></svg>'
+        +'<div class="medal m1">1</div></div>'
+      : '<div class="medal m'+(i+1)+'">'+(i+1)+"</div>";
+    return '<div class="pod p'+(i+1)+(r.me?" me":"")+'">'+medalHtml
       +'<div class="pod-name">'+esc(r.nickname)+(r.me?"（我）":"")+"</div>"
       +'<div class="pod-core">'+core+"</div>"
       +'<div class="pod-sub">'+sub+"</div>"
