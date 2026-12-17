@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F6F7F9">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v94">
+<meta name="app-version" content="v95">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -518,7 +518,7 @@ main{padding-top:14px}
 body.auth-locked main,body.auth-locked nav{display:none!important}
 #authGate{position:fixed;inset:0;z-index:90;overflow-y:auto;display:none;
   background:linear-gradient(160deg,var(--hero2) 0%,var(--hero) 55%,#060f09 130%);color:#f2fbe9;
-  padding:calc(28px + env(safe-area-inset-top,0px)) 16px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  padding:calc(28px + env(safe-area-inset-top,0px)) 16px calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 body.auth-locked #authGate{display:block}
 .auth-wrap{max-width:440px;margin:0 auto}
 .auth-brand{text-align:center;padding:18px 0 6px}
@@ -3262,6 +3262,19 @@ html[data-theme="dark"] .board-row .cheer-btn:hover{color:#C7D0D8;border-color:#
   50%{opacity:1;transform:scale(1.08) rotate(10deg)}}
 @media(prefers-reduced-motion:reduce){
   .pod-crown-spark{animation:none;opacity:.85;transform:scale(.95)}}
+/* v95 顺延：今日主题不是原星期那套时，日期旁一个极简小标签 */
+.defer-tag{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.34);
+  color:#fff;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:750;line-height:1.5;white-space:nowrap}
+/* 矮屏手机：登录页紧凑一点，提交按钮不落到手机底栏下面 */
+@media(max-height:820px){
+  #authGate{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+  .auth-brand{padding:2px 0 0}
+  .auth-brand svg{width:64px}
+  .auth-brand h1{font-size:30px;margin:4px 0 2px}
+  .auth-card{margin-top:12px;padding:16px 16px 14px}
+  .auth-tabs{margin-bottom:12px}
+  .auth-field{margin-bottom:9px}
+}
 </style>
 </head>
 <body class="auth-locked">
@@ -3479,9 +3492,10 @@ function defaultState(){
   return {plan:defaultPlan(),checks:{},loads:{},workouts:[],entries:[],weights:[],
     settings:{weightKg:"",proteinPerKg:1.8,proteinTarget:"",kcalTarget:"",kcalMode:"auto",kcalGoal:"maintain"},
     photoUse:{date:"",count:0},member:{active:false,until:""},feedback:[],cheers:[],
-    noticeSeen:false,planSetupDone:false,profile:null};
+    noticeSeen:false,planSetupDone:false,profile:null,defer:null};
 }
 var state;
+var deferDirty=false; /* 顺延状态新建/结算后待持久化（存本机+同步云端） */
 /* 旧记录兼容：只补缺失字段，不改已有数据结构（checks 仍是 {日期:[动作序号]}） */
 function normalizeState(){
   if(!state||typeof state!=="object")state=defaultState();
@@ -3605,6 +3619,26 @@ function normalizeState(){
         toId:_str(c.toId).slice(0,80),toName:_str(c.toName).slice(0,30),
         kind:c.kind==="nudge"?"nudge":"cheer"};
     }).slice(-100);
+  /* 顺延状态 defer：{shift 累计顺延天数, through 已结算到的日期,
+     days {日期:当天实际练的计划序号}}，随整份账号数据同步云端。
+     老数据没有时从今天起算（through=昨天），不拿过去没练的日子追溯顺延。 */
+  if(!state.defer||typeof state.defer!=="object"||Array.isArray(state.defer)){
+    state.defer={shift:0,through:addDays(todayKey(),-1),days:{}};deferDirty=true;
+  }else{
+    var _df=state.defer,_shift=parseInt(_df.shift,10),_days={};
+    if(_df.days&&typeof _df.days==="object"&&!Array.isArray(_df.days)){
+      Object.keys(_df.days).sort().forEach(function(d){
+        var n=parseInt(_df.days[d],10);
+        if(_dateOk(d)&&n>=0&&n<7)_days[d]=n;
+      });
+    }
+    var _dkeys=Object.keys(_days);
+    if(_dkeys.length>800)_dkeys.slice(0,_dkeys.length-800).forEach(function(d){delete _days[d];});
+    var _clean={shift:isFinite(_shift)?Math.min(100000,Math.max(0,_shift)):0,
+      through:_dateOk(_df.through)?_df.through:addDays(todayKey(),-1),days:_days};
+    if(JSON.stringify(_clean)!==JSON.stringify(_df))deferDirty=true;
+    state.defer=_clean;
+  }
   state.noticeSeen=!!state.noticeSeen;
   state.planSetupDone=!!state.planSetupDone;
   /* 问答测评结果 profile：老数据没有时为 null，不弹测评（只在「我的」页可主动测） */
@@ -3702,6 +3736,67 @@ function validChecks(k,day){
     if(Number.isInteger(n)&&n>=0&&n<day.exercises.length&&out.indexOf(n)<0)out.push(n);
   });
   return out;
+}
+/* —— 训练顺延（v95）——
+   训练日当天一个动作都没点（勾选 0 且无任何打卡记录），整套动作自动
+   顺延到下一天，后面的计划整体往后推一天；连续没点，同一套一直留到
+   被做为止，不跳过、不叠加。点过任意一个动作（或有打卡记录）当天就算
+   练了，次日正常进下一套。休息日（无动作或标题以「休息」开头，含
+   「休息 + 轻有氧」）不顺延，正常过。
+   只结算已过去的日期（through 幂等推进）：同一天重复打开/刷新不重复
+   顺延；多天没打开，回来时逐日结算，没做的那套仍停在今天。
+   补记/回填已结算日期的训练不重算（through 已越过它）。
+   连续天数/热力图/历史记录照旧：没练就是没练，不补 streak。 */
+function isRestPlanDay(day){
+  return !day||!day.exercises.length||/^休息/.test(day.title||"");
+}
+/* 某天实际练哪套（计划模板序号 0=周一…6=周日）：
+   已结算日期查 days 映射（统计/负重按当时实际那套算）；
+   顺延功能启用前的日期按原星期；今天/未来按累计偏移推算。 */
+function planIdxForDate(k){
+  var df=state.defer;
+  if(df&&df.days&&df.days[k]!=null)return df.days[k];
+  if(df&&k<=df.through)return weekdayIdx(k);
+  var shift=df?(df.shift||0):0;
+  return ((weekdayIdx(k)-shift)%7+7)%7;
+}
+function todayPlanDay(){return state.plan[planIdxForDate(todayKey())];}
+/* 顺延状态变化后存本机并同步云端（跟着账号走）；本机数据不属于当前
+   账号时（云端还没拉回的占位状态）绝不落盘，避免串号覆盖。 */
+function persistDefer(){
+  if(!deferDirty)return;
+  if(typeof authSession==="undefined"||!authSession)return;
+  if(typeof OWNER_KEY!=="undefined"&&lsGet(OWNER_KEY)!==authSession.user.id)return;
+  deferDirty=false;save();
+}
+function settleDefer(){
+  if(!state.defer)normalizeState();
+  var yesterday=addDays(todayKey(),-1),df=state.defer;
+  if(df.through<yesterday){
+    var d=addDays(df.through,1),guard=0;
+    while(d<=yesterday&&guard++<20000){
+      var idx=((weekdayIdx(d)-df.shift)%7+7)%7;
+      df.days[d]=idx;
+      var day=state.plan[idx];
+      var trained=validChecks(d,day).length>0
+        ||state.workouts.some(function(w){return w.date===d;});
+      if(!isRestPlanDay(day)&&!trained)df.shift++;
+      df.through=d;d=addDays(d,1);
+    }
+    var keys=Object.keys(df.days).sort();
+    if(keys.length>800)keys.slice(0,keys.length-800)
+      .forEach(function(x){delete df.days[x];});
+    deferDirty=true;
+  }
+  persistDefer();
+}
+/* 换新计划（重新定制/重新测评采用）时偏移清零，从新计划重新起算；
+   历史日期的实际映射保留，统计仍按当时那套算。 */
+function resetDefer(){
+  var days={},old=(state.defer&&state.defer.days)||{},tk=todayKey();
+  Object.keys(old).forEach(function(d){if(d<tk)days[d]=old[d];});
+  state.defer={shift:0,through:addDays(tk,-1),days:days};
+  deferDirty=true;
 }
 function dayEntries(k){return state.entries.filter(function(e){return e.date===k;});}
 function dayProtein(k){return Math.round(dayEntries(k).reduce(function(s,e){return s+(e.protein||0);},0)*10)/10;}
@@ -3895,6 +3990,7 @@ function renderNav(){
 function go(t){if(t==="diet"&&tab!=="diet"&&!editingEntryId)manualFoodOpen=false;tab=t;render();window.scrollTo(0,0);}
 function render(){
   if(!authSession)return; /* 未登录只显示登录页，不渲染主页 */
+  settleDefer(); /* 先结算已过去日期的顺延，今日/计划展示才对得上 */
   if(dietDate>todayKey())dietDate=todayKey(); /* 系统日期回拨时饮食页不落到未来 */
   if(tab==="admin"&&!isAdmin())tab="today"; /* 普通账号进不了管理页 */
   document.body.setAttribute("data-tab",tab); /* 每页一个主题色，CSS 按 data-tab 换色 */
@@ -3927,7 +4023,7 @@ function exMetaHtml(e){
   return parts.join(" · ");
 }
 function viewToday(){
-  var k=todayKey(), wi=weekdayIdx(k), day=state.plan[wi];
+  var k=todayKey(), wi=weekdayIdx(k), ti=planIdxForDate(k), day=state.plan[ti];
   var st=streaks(), ws=weekStart(k);
   var doneDays={};state.workouts.forEach(function(w){if(w.date<=k)doneDays[w.date]=1;});
   var weekCount=WEEK.filter(function(_,i){return doneDays[addDays(ws,i)];}).length;
@@ -3943,7 +4039,8 @@ function viewToday(){
      下方进度条 + 紧凑周历（已练白底绿勾 / 今日白圈 / 未练半透明） */
   var h='<section class="hero hero-compact"><div class="hero-top"><div class="hero-main">'
     +'<div class="hero-greet"><span class="greet">'+greet+"，"+esc(myNickname())+"</span>"
-    +'<span class="hero-date">'+(d.getMonth()+1)+"月"+d.getDate()+"日 · 周"+WEEK[wi]+"</span></div>"
+    +'<span class="hero-date">'+(d.getMonth()+1)+"月"+d.getDate()+"日 · 周"+WEEK[wi]+"</span>"
+    +(ti!==wi?'<span class="defer-tag">已顺延</span>':"")+"</div>"
     +"<h1>"+esc(day.title)+"</h1>"
     +'<p class="hero-sub">'+(total?("已完成 "+checks.length+" / "+total+" 项 · 约 "+(day.durationMin||"—")+" 分钟"):"休息日，恢复也是训练的一部分")+"</p>"
     +"</div>"
@@ -4059,7 +4156,7 @@ function lastLoadFor(name){
   var k=todayKey();
   var dates=Object.keys(state.loads||{}).filter(function(d){return d<k;}).sort().reverse();
   for(var a=0;a<dates.length;a++){
-    var d=dates[a],day=state.plan[weekdayIdx(d)],rec=state.loads[d]||{};
+    var d=dates[a],day=state.plan[planIdxForDate(d)],rec=state.loads[d]||{};
     var idxs=Object.keys(rec);
     for(var b=0;b<idxs.length;b++){
       var e=day&&day.exercises[+idxs[b]];
@@ -4343,8 +4440,8 @@ function hasPlanWorkout(k){
   return state.workouts.some(function(w){return w.date===k&&w.source==="plan";});
 }
 function completeCheck(i){
-  captureLoads();
-  var k=todayKey(),day=state.plan[weekdayIdx(k)];
+  settleDefer();captureLoads();
+  var k=todayKey(),day=todayPlanDay();
   if(i<0||i>=day.exercises.length)return;
   var checks=validChecks(k,day);
   if(checks.indexOf(i)>=0)return; /* 已完成，不重复记 */
@@ -4363,7 +4460,8 @@ function completeCheck(i){
   toast(msg);
 }
 function undoCheck(i){
-  var k=todayKey(),day=state.plan[weekdayIdx(k)];
+  settleDefer();
+  var k=todayKey(),day=todayPlanDay();
   if(i<0||i>=day.exercises.length)return;
   var checks=validChecks(k,day),pos=checks.indexOf(i);
   if(pos<0)return; /* 未完成，无可撤销 */
@@ -4380,8 +4478,8 @@ function undoCheck(i){
   toast(msg);
 }
 function completeToday(){
-  captureLoads();
-  var k=todayKey(),day=state.plan[weekdayIdx(k)];
+  settleDefer();captureLoads();
+  var k=todayKey(),day=todayPlanDay();
   if(!state.workouts.some(function(w){return w.date===k&&w.source==="plan";})){
     state.workouts.push({id:uid(),date:k,type:day.title+"（"+day.type+"）",
       durationMin:day.durationMin||0,intensity:"适中",burn:planBurn(day),source:"plan",note:""});
@@ -4401,35 +4499,37 @@ function undoPlanWorkout(){
 }
 function viewPlan(){
   var wi=weekdayIdx(todayKey());
+  var baseTi=planIdxForDate(todayKey()); /* 今天实际练的那套，其余星期顺次轮转 */
+  var tiOf=function(i){return ((baseTi+i-wi)%7+7)%7;};
   var openKey=planOpen==="__today"?String(wi):planOpen;
   var totalEx=state.plan.reduce(function(n,d){return n+d.exercises.length;},0);
   var h='<div class="page-head"><div><h1>计划</h1>'
     +'<p class="sub">'+totalEx+' 个动作</p></div>'
     +'<button type="button" class="btn-sm" onclick="openPlanWizard(false)">重新定制</button></div>'
     +'<div class="week-overview" role="group" aria-label="一周计划总览">'
-    +state.plan.map(function(day,i){
-        var open=openKey===String(i);
+    +WEEK.map(function(_,i){
+        var day=state.plan[tiOf(i)],open=openKey===String(i);
         return '<button type="button" class="wo-day'+(open?" on":"")+(i===wi?" today":"")+'" aria-pressed="'+open+'" onclick="togglePlan(\''+i+'\')">'
           +'<span class="wo-wd">周'+WEEK[i]+(i===wi?'<i aria-hidden="true"></i>':"")+'</span>'
           +'<b>'+esc(day.title)+'</b>'
           +'<span class="wo-n">'+(day.exercises.length?day.exercises.length+" 个动作":"休息")+'</span></button>';
       }).join("")
     +"</div>";
-  state.plan.forEach(function(day,i){
-    var open=openKey===String(i);
+  WEEK.forEach(function(_,i){
+    var ti=tiOf(i),day=state.plan[ti],open=openKey===String(i);
     h+='<section class="acc'+(open?" open":"")+'"><div class="acc-head-wrap">'
       +accHead("plan",String(i),"周"+WEEK[i]+" · "+esc(day.title)+(i===wi?'<span class="badge">今天</span>':""),
         day.exercises.length+" 个动作 · 约 "+(day.durationMin||"—")+" 分钟",open)
-      +'<button class="btn-sm narrow" onclick="openEditDay('+i+')">编辑</button></div>';
+      +'<button class="btn-sm narrow" onclick="openEditDay('+ti+","+i+')">编辑</button></div>';
     if(open){
       h+='<div class="acc-body">';
       if(!day.exercises.length)h+='<div class="empty">暂无动作</div>';
       day.exercises.forEach(function(e,j){
         var cat=catOfExercise(e.name,day.title);
-        h+='<div class="ex"><span class="ex-num">'+(j+1)+'</span><button class="ex-main" onclick="openGuideByIndex('+i+","+j+')"><b>'+esc(e.name)
+        h+='<div class="ex"><span class="ex-num">'+(j+1)+'</span><button class="ex-main" onclick="openGuideByIndex('+ti+","+j+')"><b>'+esc(e.name)
           +'<span class="cat-tag" data-cat="'+esc(cat)+'">'+esc(cat)+"</span></b>"
           +'<span class="ex-meta">'+esc(exMeta(e))+"</span></button>"
-          +'<button class="teach" onclick="openGuideByIndex('+i+","+j+')" aria-label="查看 '+esc(e.name)+' 教学">教学 ›</button></div>';
+          +'<button class="teach" onclick="openGuideByIndex('+ti+","+j+')" aria-label="查看 '+esc(e.name)+' 教学">教学 ›</button></div>';
       });
       h+="</div>";
     }
@@ -5360,7 +5460,7 @@ function loadVolText(e,kg){
   return v>0?"容量 "+fmtVol(v)+"kg":"";
 }
 function setLoad(i,val,typing){
-  var k=todayKey(),day=state.plan[weekdayIdx(k)];
+  var k=todayKey(),day=todayPlanDay();
   var kg=parseLoadKg(val);
   if(!state.loads[k])state.loads[k]={};
   if(kg)state.loads[k][i]=kg;else delete state.loads[k][i];
@@ -5377,7 +5477,7 @@ function setLoad(i,val,typing){
 }
 /* 点完成/打卡前，把输入框里还没失焦保存的负重一并收进来 */
 function captureLoads(){
-  var k=todayKey(),day=state.plan[weekdayIdx(k)];
+  var k=todayKey(),day=todayPlanDay();
   day.exercises.forEach(function(e,i){
     var inp=document.getElementById("load-"+i);
     if(!inp)return;
@@ -5424,7 +5524,7 @@ function completedInRange(start,end){
   var tk=todayKey();
   Object.keys(state.checks).sort().forEach(function(date){
     if(date<start||date>end||date>tk)return; /* 本期还没到的日子不提前计入 */
-    var day=state.plan[weekdayIdx(date)];
+    var day=state.plan[planIdxForDate(date)];
     validChecks(date,day).forEach(function(idx){
       var e=day.exercises[idx],kg=loadFor(date,idx,e);
       out.push({date:date,idx:idx,name:e.name,cat:catOfExercise(e.name,day.title),
@@ -5450,7 +5550,7 @@ function periodStats(range){
   Object.keys(checkDates).forEach(function(date){
     if(workoutDates[date])return;
     partialSessions++;
-    var day=state.plan[weekdayIdx(date)];
+    var day=state.plan[planIdxForDate(date)];
     var est=day.exercises.length?Math.round((day.durationMin||0)*checkDates[date]/day.exercises.length):0;
     duration+=est;dateDuration[date]=(dateDuration[date]||0)+est;
   });
@@ -6679,7 +6779,7 @@ function statsHeatmapHtml(){
   cells.forEach(function(cell){
     var m=mins[cell.dateStr]||0,ck=0;
     if(cell.dateStr<=k){
-      var day=state.plan[cell.dayOfWeek]; /* dayOfWeek 即真实星期：周一=0 … 周日=6 */
+      var day=state.plan[planIdxForDate(cell.dateStr)]; /* 按那天实际练的那套数完成项 */
       if(day)ck=validChecks(cell.dateStr,day).length;
     }
     cell.count=m+ck*9;
@@ -7074,7 +7174,7 @@ function importData(input){
 }
 function resetData(btn){
   if(btn.dataset.armed){
-    state=defaultState();save();tab="today";render();toast("已清空");
+    state=defaultState();normalizeState();save();tab="today";render();toast("已清空");
   }else{
     btn.dataset.armed="1";btn.textContent="再点一次确认清空";
     setTimeout(function(){if(btn.isConnected){btn.dataset.armed="";btn.textContent="清空全部数据";}},4000);
@@ -7132,15 +7232,15 @@ function openGuideByIndex(dayIdx,exIdx){
     +'<p class="sub">'+esc(exMeta(e))+(e.note?" · "+esc(e.note):"")+"</p>"
     +guideHtml(e.name,e.guide));
 }
-var editDraft=null, editDayIdx=null, pickSelected={}, pickCat="胸", pickQuery="";
-function openEditDay(i){
-  editDayIdx=i;
+var editDraft=null, editDayIdx=null, editCalIdx=null, pickSelected={}, pickCat="胸", pickQuery="";
+function openEditDay(i,calIdx){
+  editDayIdx=i;editCalIdx=(calIdx==null?i:calIdx);
   editDraft=JSON.parse(JSON.stringify(state.plan[i]));
   renderEditDay();
 }
 function renderEditDay(){
   var d=editDraft;
-  var h=sheetHead("编辑周"+WEEK[editDayIdx]+"计划")
+  var h=sheetHead("编辑周"+WEEK[editCalIdx==null?editDayIdx:editCalIdx]+"计划")
     +'<div class="grid2"><div><label>标题</label><input id="edTitle" value="'+esc(d.title)+'"></div>'
     +'<div><label>类型</label><select id="edType">'
     +TYPES.map(function(t){return '<option'+(t===d.type?" selected":"")+">"+t+"</option>";}).join("")+"</select></div>"
@@ -7491,6 +7591,7 @@ function wizFinish(plan,msg){
   var required=!!(wiz&&wiz.required);
   var profile=wiz&&wiz.profile;
   state.plan=plan;
+  resetDefer(); /* 新计划重新起算，不带旧计划的顺延偏移 */
   state.planSetupDone=true;
   if(profile)applyQuizProfile(profile); /* 从测评结果进来自由修改：测评的热量/蛋白质/体重目标一并生效 */
   lsSet(OWNER_KEY,authSession.user.id);
@@ -8032,6 +8133,7 @@ function quizAdopt(){
   var required=quiz.required,result=quiz.result;
   hideQuizGate();
   state.plan=result.plan;
+  resetDefer(); /* 新计划重新起算，不带旧计划的顺延偏移 */
   state.planSetupDone=true;
   applyQuizProfile(result.profile);
   if(authSession)lsSet(OWNER_KEY,authSession.user.id);
