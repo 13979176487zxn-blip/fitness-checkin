@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v96">
+<meta name="app-version" content="v97">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -3629,6 +3629,94 @@ html[data-theme="dark"] body[data-tab="today"] .today-ex.done{background:var(--s
 .auth-brand .update-box{background:var(--accent-soft);border:1px solid rgba(30,92,73,.18);color:var(--accent-deep)}
 .auth-brand .update-box.is-updating,.auth-brand .update-box.is-stuck{color:var(--accent-deep)}
 .auth-brand .update-retry{background:var(--card);border:1px solid var(--line);color:var(--sub)}
+
+/* ══════════ v97 改进批：新手任务 / 补签卡 / 我的套餐 / 识别纠错 / 管理活跃 ══
+   全部沿用深墨绿主题变量，青柠只小面积点缀；360px 不溢出不截断。 */
+/* 今日 hero 连续框里的补签卡余量小字 */
+.streak .guard-mini{display:block;margin-top:5px;font-size:11px;font-weight:700;
+  color:#DFF3D8;white-space:nowrap}
+.streak .guard-mini b{display:inline;font-size:11px;color:var(--lime,#C8F169)}
+/* 补签轻提示条 */
+.guard-strip{display:flex;align-items:center;gap:10px;margin:0 0 12px;
+  background:var(--accent-soft);border:1px solid var(--line);border-radius:16px;
+  padding:10px 12px 10px 14px;font-size:13.5px;line-height:1.45}
+.guard-strip p{flex:1;min-width:0;margin:0}
+.guard-strip b{color:var(--accent-deep)}
+.guard-strip button{flex:none;min-height:36px;padding:6px 13px;border-radius:99px;
+  font-size:13px;font-weight:800;background:var(--card);color:var(--accent-deep)}
+/* 新手任务卡 */
+.rookie-card{padding:16px 16px 10px}
+.rookie-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.rookie-head h2{margin:0}
+.rookie-head .rk-count{flex:none;font-size:12.5px;font-weight:800;color:var(--accent-deep);
+  background:var(--accent-soft);border-radius:99px;padding:3px 11px;white-space:nowrap}
+.rk-row{display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+  border:none;border-top:1px solid var(--line);background:transparent;border-radius:0;
+  padding:11px 2px;min-height:48px}
+.rk-row:first-of-type{border-top:none}
+.rk-row .rk-dot{flex:none;width:26px;height:26px;border-radius:50%;
+  border:2px solid var(--line);display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:900;color:#fff;background:transparent}
+.rk-row.done .rk-dot{background:var(--deep2,#1E5C49);border-color:var(--deep2,#1E5C49)}
+.rk-row .rk-txt{flex:1;min-width:0;font-size:15px;font-weight:700}
+.rk-row.done .rk-txt{color:var(--sub);text-decoration:line-through}
+.rk-row .rk-go{flex:none;color:var(--faint,#9AA8A0);font-size:17px;font-weight:800}
+.rk-done-txt{margin:2px 0 8px;font-size:14.5px;line-height:1.6}
+.rk-done-txt b{color:var(--accent-deep)}
+/* 我的页补签卡行 */
+.guard-line{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  margin-top:10px;padding:10px 13px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.10);border-radius:14px;font-size:13px;color:#D7E6DC}
+.guard-line b{color:#fff;white-space:nowrap}
+/* 徽章区 4 格（加新手徽章时） */
+.badge-row.cols4{grid-template-columns:repeat(4,1fr)}
+.badge-row.cols4 .badge-cell b{font-size:12px}
+@media(max-width:380px){.badge-row.cols4{gap:6px}.badge-row.cols4 .badge-cell{padding:8px 2px}}
+/* 我的套餐 */
+.meal-set-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.meal-set{display:flex;align-items:center;gap:10px;background:var(--soft);
+  border:1px solid var(--line);border-radius:16px;padding:10px 8px 10px 14px}
+.meal-set .ms-main{flex:1;min-width:0;text-align:left;border:none;background:transparent;
+  padding:2px 0;min-height:44px;border-radius:10px}
+.meal-set .ms-main b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meal-set .ms-main span{display:block;font-size:12px;color:var(--sub);margin-top:1px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meal-set .ms-add{flex:none;min-height:40px;padding:7px 15px;border-radius:99px;
+  background:linear-gradient(120deg,#2E7D63,#1E5C49 55%,#123B30);color:#fff;
+  border:none;font-size:13.5px;font-weight:850;white-space:nowrap}
+.meal-set .ms-del{flex:none;width:36px;height:40px;min-height:40px;padding:0;border-radius:11px;
+  border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:16px;line-height:1}
+.meal-head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 6px}
+.meal-head-row h3{margin:0}
+.meal-save-btn{flex:none;min-height:34px;padding:5px 12px;border-radius:99px;font-size:12.5px;
+  font-weight:800;background:var(--accent-soft);color:var(--accent-deep);border:1px solid var(--line)}
+.entry .sel-dot{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);
+  background:var(--card);color:#fff;font-size:14px;font-weight:900;padding:0;min-height:26px;
+  display:flex;align-items:center;justify-content:center}
+.entry.picked .sel-dot{background:var(--deep2,#1E5C49);border-color:var(--deep2,#1E5C49)}
+.sel-bar{display:flex;gap:9px;margin-top:12px}
+.sel-bar .btn{flex:1}
+.sel-bar button{min-height:46px;border-radius:14px;font-weight:850}
+/* 拍照识别结果可纠错：名字/克数可改 */
+.auto-item .aname-in{grid-area:name;width:100%;min-width:0;min-height:42px;
+  padding:7px 10px;border-radius:11px;font-weight:800;font-size:15px;
+  border:1.5px solid var(--line);background:var(--card)}
+.auto-item .ag-in{display:inline-flex;align-items:center;gap:3px;grid-area:grams}
+.auto-item .ag-in input{width:76px;min-height:40px;padding:6px 8px;border-radius:11px;
+  font-weight:850;font-size:15px;text-align:right;font-variant-numeric:tabular-nums;
+  border:1.5px solid var(--line);background:var(--card)}
+.auto-item .ag-in small{font-size:11px;font-weight:750;color:var(--sub);white-space:nowrap}
+.auto-fix-tag{display:inline-block;margin-left:6px;background:var(--lime,#C8F169);color:#123B30;
+  border-radius:99px;padding:1px 8px;font-size:11px;font-weight:850;vertical-align:2px;white-space:nowrap}
+.auto-edit-hint{margin:9px 2px 0;color:var(--sub);font-size:12.5px;line-height:1.55}
+/* 管理活跃数据 */
+.admin-stats{margin:2px 0 12px}
+.admin-stats>div{background:var(--soft)}
+@media(max-width:420px){.admin-stats{grid-template-columns:repeat(2,1fr)}
+  .admin-stats span{font-size:12px}}
+.auto-item .ag-in{flex-wrap:wrap;row-gap:4px}
+.auto-item .an{white-space:normal}
+.badge-row.cols4 .badge-cell b{font-size:11.5px;white-space:nowrap;letter-spacing:0}
 </style>
 </head>
 <body class="auth-locked">
@@ -3846,7 +3934,13 @@ function defaultState(){
   return {plan:defaultPlan(),checks:{},loads:{},workouts:[],entries:[],weights:[],
     settings:{weightKg:"",proteinPerKg:1.8,proteinTarget:"",kcalTarget:"",kcalMode:"auto",kcalGoal:"maintain"},
     photoUse:{date:"",count:0},member:{active:false,until:""},feedback:[],cheers:[],
-    noticeSeen:false,planSetupDone:false,profile:null,defer:null};
+    noticeSeen:false,planSetupDone:false,profile:null,defer:null,
+    /* v97 新增（只增不改，老数据缺字段时 normalize 补空）：
+       meals 我的套餐 / foodFix 拍照纠错记忆 / rookie 新手任务 /
+       streakGuard 补签卡 / lastActive 最近打开日期（管理活跃统计）/
+       photoLog 今日成功识别次数（管理统计，会员不限次也计数） */
+    meals:[],foodFix:{},rookie:{started:"",doneAt:"",badge:false,ack:false},
+    streakGuard:null,lastActive:"",photoLog:{date:"",count:0}};
 }
 var state;
 var deferDirty=false; /* 顺延状态新建/结算后待持久化（存本机+同步云端） */
@@ -3993,6 +4087,68 @@ function normalizeState(){
     if(JSON.stringify(_clean)!==JSON.stringify(_df))deferDirty=true;
     state.defer=_clean;
   }
+  /* v97 我的套餐 meals：[{id,name,meal,items:[{name,grams,protein,kcal}]}] */
+  if(!Array.isArray(state.meals))state.meals=[];
+  state.meals=state.meals
+    .filter(function(m){return m&&typeof m==="object"&&!Array.isArray(m)
+      &&_str(m.name).trim()&&Array.isArray(m.items)&&m.items.length;})
+    .map(function(m,i){
+      var items=m.items
+        .filter(function(e){return e&&typeof e==="object"&&_str(e.name).trim();})
+        .map(function(e){
+          var g=_num(e.grams,0,5000),pr=_num(e.protein,0,2000),kc=_num(e.kcal,0,20000);
+          return {name:_str(e.name).slice(0,30),grams:g&&g>0?Math.round(g*10)/10:null,
+            protein:pr==null?0:Math.round(pr*10)/10,kcal:kc==null?0:Math.round(kc)};
+        }).slice(0,20);
+      return {id:_id(m.id,i),name:_str(m.name).trim().slice(0,20),
+        meal:MEALS.indexOf(m.meal)>=0?m.meal:"加餐",items:items};
+    })
+    .filter(function(m){return m.items.length;}).slice(-30);
+  /* v97 拍照纠错记忆 foodFix：{食物名小写:{name,grams,protein,kcal,at}}，最多留 100 条 */
+  if(!state.foodFix||typeof state.foodFix!=="object"||Array.isArray(state.foodFix))state.foodFix={};
+  var _fixKeys=Object.keys(state.foodFix),_fixClean={};
+  _fixKeys.forEach(function(k){
+    var f=state.foodFix[k];
+    if(!f||typeof f!=="object"||Array.isArray(f))return;
+    var g=_num(f.grams,1,2000),pr=_num(f.protein,0,300),kc=_num(f.kcal,0,3000);
+    if(g==null||pr==null||kc==null||!_str(f.name).trim())return;
+    _fixClean[String(k).slice(0,40)]={name:_str(f.name).trim().slice(0,30),
+      grams:Math.round(g),protein:Math.round(pr*10)/10,kcal:Math.round(kc),
+      at:_dateOk(f.at)?f.at:""};
+  });
+  var _fk=Object.keys(_fixClean).sort(function(a,b){
+    return String(_fixClean[a].at).localeCompare(String(_fixClean[b].at));});
+  if(_fk.length>100)_fk.slice(0,_fk.length-100).forEach(function(k){delete _fixClean[k];});
+  state.foodFix=_fixClean;
+  /* v97 新手任务 rookie */
+  if(!state.rookie||typeof state.rookie!=="object"||Array.isArray(state.rookie))
+    state.rookie={started:"",doneAt:"",badge:false,ack:false};
+  state.rookie={started:_dateOk(state.rookie.started)?state.rookie.started:"",
+    doneAt:_dateOk(state.rookie.doneAt)?state.rookie.doneAt:"",
+    badge:!!state.rookie.badge||!!state.rookie.doneAt,ack:!!state.rookie.ack};
+  /* v97 补签卡 streakGuard：{since 启用日, used {月份:补签日期}, ack 已提示的补签日期}。
+     老数据没有时从今天启用，不追溯过去的漏练；used 只留最近 14 个月。 */
+  if(!state.streakGuard||typeof state.streakGuard!=="object"||Array.isArray(state.streakGuard)){
+    state.streakGuard={since:todayKey(),used:{},ack:""};
+  }else{
+    var _sg=state.streakGuard,_used={};
+    if(_sg.used&&typeof _sg.used==="object"&&!Array.isArray(_sg.used)){
+      Object.keys(_sg.used).sort().forEach(function(m){
+        if(/^\d{4}-\d{2}$/.test(m)&&_dateOk(_sg.used[m])&&_sg.used[m].slice(0,7)===m)
+          _used[m]=_sg.used[m];
+      });
+    }
+    var _uk=Object.keys(_used);
+    if(_uk.length>14)_uk.slice(0,_uk.length-14).forEach(function(m){delete _used[m];});
+    state.streakGuard={since:_dateOk(_sg.since)?_sg.since:todayKey(),
+      used:_used,ack:_dateOk(_sg.ack)?_sg.ack:""};
+  }
+  /* v97 最近打开日期 + 今日成功识别次数（管理活跃统计用） */
+  state.lastActive=_dateOk(state.lastActive)?state.lastActive:"";
+  if(!state.photoLog||typeof state.photoLog!=="object"||Array.isArray(state.photoLog))
+    state.photoLog={date:"",count:0};
+  state.photoLog={date:_dateOk(state.photoLog.date)?state.photoLog.date:"",
+    count:Math.min(999,Math.max(0,parseInt(state.photoLog.count,10)||0))};
   state.noticeSeen=!!state.noticeSeen;
   state.planSetupDone=!!state.planSetupDone;
   /* 问答测评结果 profile：老数据没有时为 null，不弹测评（只在「我的」页可主动测） */
@@ -4193,15 +4349,182 @@ function kcalFormulaHtml(kg,goalKey){
   if(!(w>0))return "先填体重";
   return "<b>"+fmtKg(w)+" kg × "+g.perKg+" = "+Math.round(w*g.perKg)+" 千卡</b>（"+g.label+"）";
 }
-function streaks(){
-  /* 只数今天及以前：未来日期的记录不计入连续/最长/累计 */
-  var days={},tk=todayKey();
-  state.workouts.forEach(function(w){if(w.date<=tk)days[w.date]=1;});
-  var cur=0,cursor=days[todayKey()]?todayKey():addDays(todayKey(),-1);
-  while(days[cursor]){cur++;cursor=addDays(cursor,-1);}
-  var sorted=Object.keys(days).sort(),best=0,run=0,prev=null;
-  sorted.forEach(function(d){run=(prev&&addDays(prev,1)===d)?run+1:1;best=Math.max(best,run);prev=d;});
+/* —— 断签保护（v97）——
+   休息日（计划休息/轻有氧日）不算断签：连续链可以跨过休息日，
+   但休息日本身不计入连续天数（只数真练了的天）。
+   每月 1 张补签卡：训练日漏练且当时有连续链在，自动用掉当月补签卡
+   保住链（补签日同样只桥接、不计数）；每月 1 号自动重置（按月份记）。
+   与顺延共存：顺延管计划（漏练那套往后推），补签只管连续天数；
+   漏练日的计划仍是训练日，所以顺延不会把漏练日变成休息日蒙混过关。
+   不追溯：补签只结算启用日（streakGuard.since）之后的漏练。 */
+function calcStreaks(workoutDates,isRest,protectedDays,today){
+  var days={},sorted=[];
+  (workoutDates||[]).forEach(function(d){
+    if(d&&d<=today&&!days[d]){days[d]=1;sorted.push(d);}
+  });
+  sorted.sort();
+  var prot=protectedDays||{};
+  function bridge(d){return !!prot[d]||!!isRest(d);}
+  var cur=0;
+  if(sorted.length){
+    /* 今天还没练（训练日）不算断：链从昨天起算；今天休息/已补签/已练从今天起算 */
+    var cursor=(days[today]||bridge(today))?today:addDays(today,-1);
+    var earliest=sorted[0],guard=0;
+    while(cursor>=earliest&&guard++<5000){
+      if(days[cursor])cur++;
+      else if(!bridge(cursor))break;
+      cursor=addDays(cursor,-1);
+    }
+  }
+  var best=0,run=0,prev=null;
+  sorted.forEach(function(d){
+    if(prev){
+      var ok=true,c=addDays(prev,1),n=0;
+      while(c<d&&n++<400){if(!bridge(c)){ok=false;break;}c=addDays(c,1);}
+      run=ok?run+1:1;
+    }else run=1;
+    best=Math.max(best,run);prev=d;
+  });
   return {cur:cur,best:best,totalDays:sorted.length};
+}
+/* 漏练日前是否有活着的连续链（往回跨休息/补签日能找到训练日）；
+   没有链就不浪费补签卡（新人没练过、或链早已断了都不用卡） */
+function hasChainBefore(d,trained,isRest,guard){
+  var prot={};
+  Object.keys((guard&&guard.used)||{}).forEach(function(m){prot[guard.used[m]]=1;});
+  var c=addDays(d,-1),n=0;
+  while(n++<5000){
+    if(trained[c])return true;
+    if(prot[c]||isRest(c)){c=addDays(c,-1);continue;}
+    return false;
+  }
+  return false;
+}
+/* 结算启用日以来到昨天的漏练：每月第一张漏练且有链在 → 用补签卡。
+   幂等：used 按月份记录，重复打开不重复用卡。返回本次新补的日期。 */
+function settleGuardDays(guard,trained,isRest,today){
+  var newly=[];
+  if(!guard||!guard.since)return newly;
+  if(!guard.used)guard.used={};
+  var yesterday=addDays(today,-1),d=guard.since,n=0;
+  while(d<=yesterday&&n++<5000){
+    if(!trained[d]&&!isRest(d)){
+      var month=d.slice(0,7);
+      if(!guard.used[month]&&hasChainBefore(d,trained,isRest,guard)){
+        guard.used[month]=d;newly.push(d);
+      }
+    }
+    d=addDays(d,1);
+  }
+  return newly;
+}
+function trainedDaySet(){
+  var set={},tk=todayKey();
+  state.workouts.forEach(function(w){if(w.date<=tk)set[w.date]=1;});
+  return set;
+}
+function isRestDate(k){return isRestPlanDay(state.plan[planIdxForDate(k)]);}
+function protectedDaySet(){
+  var set={},used=(state.streakGuard&&state.streakGuard.used)||{};
+  Object.keys(used).forEach(function(m){set[used[m]]=1;});
+  return set;
+}
+function guardLeftToday(){
+  var used=(state.streakGuard&&state.streakGuard.used)||{};
+  return used[todayKey().slice(0,7)]?0:1;
+}
+/* 补签结算落盘：与顺延同规矩，本机数据不属于当前账号时不落盘防串号 */
+function settleStreakGuard(){
+  if(!state.streakGuard)normalizeState();
+  var newly=settleGuardDays(state.streakGuard,trainedDaySet(),isRestDate,todayKey());
+  if(newly.length&&typeof authSession!=="undefined"&&authSession
+    &&typeof OWNER_KEY!=="undefined"&&lsGet(OWNER_KEY)===authSession.user.id)save();
+  return newly;
+}
+/* 待提示的补签日期：最近一次补签还没提示过、且链还活着才提示（不说假话） */
+function guardNoticeDate(cur){
+  var used=(state.streakGuard&&state.streakGuard.used)||{};
+  var dates=Object.keys(used).map(function(m){return used[m];}).sort();
+  if(!dates.length)return "";
+  var last=dates[dates.length-1];
+  if(last<=(state.streakGuard.ack||""))return "";
+  if(last<addDays(todayKey(),-31))return "";
+  if(!(cur>0))return "";
+  return last;
+}
+function ackGuardNotice(){
+  var dates=Object.keys((state.streakGuard&&state.streakGuard.used)||{})
+    .map(function(m){return state.streakGuard.used[m];}).sort();
+  if(dates.length)state.streakGuard.ack=dates[dates.length-1];
+  save();render();
+}
+function streaks(){
+  return calcStreaks(Object.keys(trainedDaySet()),isRestDate,protectedDaySet(),todayKey());
+}
+/* —— 新人 3 天新手任务（v97）——
+   完成测评/定制计划的新用户，今日页出现任务卡：首练 / 记一餐 / 记体重，
+   三项按真实记录判定、可跨天完成；全完成给新手徽章并预告明天练什么，
+   之后卡片消失。老用户（已有训练或饮食记录）永不开启。 */
+function rookieTasks(s){
+  return {train:((s&&s.workouts)||[]).length>0,
+    meal:((s&&s.entries)||[]).length>0,
+    weight:((s&&s.weights)||[]).length>0};
+}
+function rookieAllDone(t){return !!(t&&t.train&&t.meal&&t.weight);}
+function maybeStartRookie(){
+  if(!state.rookie)normalizeState();
+  if(state.rookie.started||state.rookie.doneAt||state.rookie.badge)return false;
+  if(!state.planSetupDone)return false;
+  if(state.workouts.length||state.entries.length)return false; /* 老用户不打扰 */
+  state.rookie.started=todayKey();
+  if(typeof authSession!=="undefined"&&authSession
+    &&typeof OWNER_KEY!=="undefined"&&lsGet(OWNER_KEY)===authSession.user.id)save();
+  return true;
+}
+var rookieJustDone=false;
+function checkRookieDone(){
+  if(!state.rookie||!state.rookie.started||state.rookie.doneAt)return false;
+  if(!rookieAllDone(rookieTasks(state)))return false;
+  state.rookie.doneAt=todayKey();state.rookie.badge=true;rookieJustDone=true;
+  if(typeof authSession!=="undefined"&&authSession
+    &&typeof OWNER_KEY!=="undefined"&&lsGet(OWNER_KEY)===authSession.user.id)save();
+  return true;
+}
+function ackRookie(){state.rookie.ack=true;save();render();}
+function rookieGo(kind){
+  if(kind==="meal")go("diet");
+  else if(kind==="weight"){if(!weightFormOpen)toggleWeightForm();
+    var el=document.querySelector(".today-weight-card");
+    if(el)el.scrollIntoView({block:"center"});}
+  else{var ex=document.querySelector(".today-ex-card");
+    if(ex)ex.scrollIntoView({block:"start"});}
+}
+function rookieCardHtml(){
+  if(!state.rookie)return "";
+  var r=state.rookie;
+  if(r.doneAt){
+    if(r.ack||r.doneAt!==todayKey())return "";
+    var tm=addDays(todayKey(),1),tday=state.plan[planIdxForDate(tm)];
+    var tTxt=isRestPlanDay(tday)?"明天休息，恢复也是训练的一部分"
+      :"明天练"+String(tday.title||"").replace(/\s+/g,"");
+    return '<section class="card rookie-card"><div class="rookie-head"><h2>新手任务完成</h2>'
+      +'<span class="rk-count">新手徽章 ✓</span></div>'
+      +'<p class="rk-done-txt">三项都完成了，新手徽章已进「我的」。<b>'+esc(tTxt)+'</b>，明天见。</p>'
+      +'<button type="button" class="btn btn-big" style="margin-top:4px" onclick="ackRookie()">知道了</button></section>';
+  }
+  if(!r.started)return "";
+  var t=rookieTasks(state);
+  var doneN=(t.train?1:0)+(t.meal?1:0)+(t.weight?1:0);
+  var rows=[["train","完成第一次训练",t.train],["meal","记一餐",t.meal],["weight","记一次体重",t.weight]];
+  return '<section class="card rookie-card"><div class="rookie-head"><h2>新手任务</h2>'
+    +'<span class="rk-count">'+doneN+' / 3</span></div>'
+    +rows.map(function(row){
+      return '<button type="button" class="rk-row'+(row[2]?" done":"")+'" onclick="rookieGo(\''+row[0]+'\')"'
+        +' aria-label="'+row[1]+(row[2]?"，已完成":"")+'">'
+        +'<span class="rk-dot" aria-hidden="true">'+(row[2]?"✓":"")+'</span>'
+        +'<span class="rk-txt">'+row[1]+'</span>'
+        +(row[2]?"":'<span class="rk-go" aria-hidden="true">›</span>')+"</button>";
+    }).join("")+"</section>";
 }
 /* 拍照识别：每天免费 3 次，按账号日期计数存云端数据；
    真正发出 AI 请求时先扣 1 次，识别失败退回，不白扣。 */
@@ -4248,12 +4571,18 @@ function badgeFor(best){
   return got;
 }
 function badgesHtml(best){
-  return '<div class="badge-row" aria-label="连续打卡徽章">'
-    +BADGES.map(function(d){
+  var showRookie=!!(state.rookie&&(state.rookie.badge||state.rookie.started));
+  var cells=BADGES.map(function(d){
       var got=best>=d;
       return '<div class="badge-cell'+(got?" got":"")+'"><div class="b-ic" aria-hidden="true">'
         +ICONS.trophy+"</div><b>"+d+'天徽章</b><span>'+(got?"已获得":"未获得")+"</span></div>";
-    }).join("")+"</div>";
+    }).join("");
+  if(showRookie){
+    var gotR=!!state.rookie.badge;
+    cells='<div class="badge-cell'+(gotR?" got":"")+'"><div class="b-ic" aria-hidden="true">'
+      +ICONS.trophy+'</div><b>新手徽章</b><span>'+(gotR?"已获得":"未获得")+"</span></div>"+cells;
+  }
+  return '<div class="badge-row'+(showRookie?" cols4":"")+'" aria-label="徽章">'+cells+"</div>";
 }
 var toastTimer=null;
 function toast(msg){
@@ -4345,6 +4674,13 @@ function go(t){if(t==="diet"&&tab!=="diet"&&!editingEntryId)manualFoodOpen=false
 function render(){
   if(!authSession)return; /* 未登录只显示登录页，不渲染主页 */
   settleDefer(); /* 先结算已过去日期的顺延，今日/计划展示才对得上 */
+  settleStreakGuard(); /* 再结算补签卡（顺延已定型，漏练日不会被误判休息） */
+  maybeStartRookie(); /* 新人完成测评/定制后开启新手任务，老用户不开启 */
+  checkRookieDone();
+  /* 今日打开记录（管理活跃统计）：只在本机数据属于当前账号时写，防串号 */
+  if(state.lastActive!==todayKey()&&lsGet(OWNER_KEY)===authSession.user.id){
+    state.lastActive=todayKey();save();
+  }
   if(dietDate>todayKey())dietDate=todayKey(); /* 系统日期回拨时饮食页不落到未来 */
   if(tab==="admin"&&!isAdmin())tab="today"; /* 普通账号进不了管理页 */
   document.body.setAttribute("data-tab",tab); /* 每页一个主题色，CSS 按 data-tab 换色 */
@@ -4362,6 +4698,7 @@ function render(){
   checkAdmin(); /* 每次渲染都确保问过管理者身份（内部有节流，不会重复请求） */
   if(tab==="board")maybeLoadBoard();
   if(tab==="admin")maybeLoadAdmin();
+  if(rookieJustDone){rookieJustDone=false;celebrate();toast("新手任务完成，新手徽章已获得");}
   if(tab==="diet"&&document.getElementById("fPresetBox"))foodSelChange();
   if(document.getElementById("muscleCanvas"))initMuscleModel();
 }
@@ -4424,7 +4761,8 @@ function viewToday(){
     +'<p class="hero-motto">'+esc(heroMotto(day,total))+"</p>"
     +'<p class="hero-sub">'+(total?("已完成 "+checks.length+" / "+total+" 项 · 约 "+(day.durationMin||"—")+" 分钟"):"今天没有安排训练")+"</p>"
     +"</div>"
-    +'<div class="streak'+(st.cur>0?" hot":"")+'" aria-label="连续打卡 '+st.cur+' 天"><div class="flame">'+ICONS.flame+"</div><b>"+st.cur+"</b><span>连续打卡天</span></div></div>"
+    +'<div class="streak'+(st.cur>0?" hot":"")+'" aria-label="连续打卡 '+st.cur+' 天，本月补签卡剩 '+guardLeftToday()+' 张"><div class="flame">'+ICONS.flame+"</div><b>"+st.cur+"</b><span>连续打卡天</span>"
+    +'<span class="guard-mini">补签卡 <b>'+guardLeftToday()+'</b> 张</span></div></div>'
     +'<div class="hero-progress"><div class="hp-label"><span>今日进度</span><b>'+pct+"%</b></div>"
     +'<div class="hp-track" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="今日训练进度"><div class="hp-fill" style="width:'+pct+'%"></div></div></div>'
     +'<div class="weekdots" aria-label="本周打卡情况：本周已练 '+weekCount+' 天">'
@@ -4435,6 +4773,14 @@ function viewToday(){
         return '<div class="'+cls+'" aria-label="周'+wd+" "+state+'"><i aria-hidden="true">'+(done?"✓":wd)+"</i>周"+wd+"</div>";
       }).join("")
     +"</div></section>";
+  /* 1.5) 补签轻提示 + 新手任务卡（都没有时不占地方） */
+  var gNotice=guardNoticeDate(st.cur);
+  if(gNotice){
+    h+='<div class="guard-strip" role="status"><p><b>已用补签卡</b> · '
+      +esc(fmtDay(gNotice))+'漏练，连续天数保住了。本月还剩 '+guardLeftToday()+' 张。</p>'
+      +'<button type="button" onclick="ackGuardNotice()">知道了</button></div>';
+  }
+  h+=rookieCardHtml();
   /* 2) 今日动作 v27：极简横向列表（发丝线分隔），圆圈 | 名称/参数 | 步进器+箭头，
      点名称或参数文字手风琴展开教学（默认全折叠），无播放按钮，单行约 54px */
   h+='<section class="card today-ex-card"><div class="sec-head"><h2>今日动作</h2>'
@@ -5249,19 +5595,23 @@ function mealPhotoHtml(){
       var itemsHtml=mealPhotoResult.items.map(function(item,i){
         var n=autoItemNutrition(item);
         return '<div class="auto-item"><div class="auto-item-row">'
-          +'<span class="aname">'+esc(item.name)+"</span>"
+          +'<input class="aname-in" type="text" maxlength="30" value="'+esc(item.name)+'"'
+          +' aria-label="食物名称（可改）" onchange="autoItemName('+i+',this.value)">'
           +'<button type="button" class="ax" aria-label="删掉这一项" onclick="removeAutoItem('+i+')">×</button>'
-          +'<span class="ag">'+item.grams+"g<small>可食部分</small></span>"
-          +'<span class="an">蛋白质 <b>'+fmtNum(n.protein)+"g</b> · "+n.kcal+" 千卡</span></div></div>";
+          +'<span class="ag-in"><input type="number" inputmode="numeric" min="1" max="2000" value="'+item.grams+'"'
+          +' aria-label="'+esc(item.name)+' 可食克数（可改）" oninput="autoItemGrams('+i+',this.value)">'
+          +'<small>g 可食部分</small>'+(item.fromFix?'<span class="auto-fix-tag">已按你的习惯</span>':"")+"</span>"
+          +'<span class="an" id="autoNut-'+i+'">蛋白质 <b>'+fmtNum(n.protein)+"g</b> · "+n.kcal+" 千卡</span></div></div>";
       }).join("");
       body='<div class="auto-result"><div class="auto-result-head"><div><h3>'+esc(mealPhotoResult.title)+"</h3></div>"
         +'<span class="auto-meal">'+esc(mealPhotoResult.meal)+"</span></div>"
         +'<div class="auto-items">'+itemsHtml+"</div>"
-        +'<div class="auto-total"><span>这一餐合计</span><b>蛋白质 '+fmtNum(t.protein)+"g · "+t.kcal+" 千卡</b></div>"
+        +'<p class="auto-edit-hint">名字或克数不对，直接改，改过会记住。</p>'
+        +'<div class="auto-total"><span>这一餐合计</span><b id="autoTotalTxt">蛋白质 '+fmtNum(t.protein)+"g · "+t.kcal+" 千卡</b></div>"
         +'</div>'
         +'<div class="photo-confirm-bar"><button type="button" class="photo-confirm-btn" onclick="confirmAutoMeal()">'
         +"✓ 确认记入"+dayLabel+"（"+esc(mealPhotoResult.meal)+"）"
-        +"<span>蛋白质 "+fmtNum(t.protein)+"g · "+t.kcal+" 千卡</span>"
+        +'<span id="autoConfirmTxt">蛋白质 '+fmtNum(t.protein)+"g · "+t.kcal+" 千卡</span>"
         +"</button></div>";
     }else{
       body='<div class="photo-error"><p>没认出食物，换张清晰点的照片再试</p>'
@@ -5414,14 +5764,28 @@ function parseAiFoodItems(data){
   });
   return items;
 }
+/* 识别失败提示按原因区分（v97）：登录过期 / 额度用完 / 服务繁忙 /
+   照片问题 / 网络问题各说各的。关键：上游模型返回的 401/403
+   （密钥或权限问题）不能误报成「登录过期」——只有明确是登录态
+   （jwt/token/unauthorized 等）才提示重新登录。 */
 function aiErrorMessage(status,data){
-  var err=data&&data.error?data.error:null;
-  var code=err?String(err.code||err.type||""):"";
-  var msg=err?String(err.message||""):"";
-  if(status===429||code==="1302"||code==="1305"||/rate|limit|busy|繁忙|限流/i.test(msg))
-    return "识别太忙了（免费AI限流），稍后再试";
-  if(status===401||status===403)return "登录过期了，重新登录后再试";
-  if(status>=500)return "识别服务暂时不可用，稍后再试";
+  var err=data&&typeof data==="object"?(data.error||data):null;
+  var code=err?String(err.code||err.type||err.status||""):"";
+  var msg=err?String(err.message||err.msg||""):"";
+  var all=(code+" "+msg).toLowerCase();
+  if(/quota|balance|insufficient|额度|欠费|余额不足/.test(all))
+    return "识别额度用完了，请联系管理员";
+  if(status===429||code==="1302"||code==="1305"
+    ||/rate|limit|throttl|busy|繁忙|限流|too many/.test(all))
+    return "识别太忙了，稍后再试";
+  if(/jwt|token|unauthorized|invalid claim|session|未登录|登录过期/.test(all))
+    return "登录过期了，重新登录后再试";
+  if(status===400||/invalid.*image|image.*(large|size|format|invalid)|图片|照片/.test(all))
+    return "照片没法识别，换一张清晰点的再试";
+  if(status===401||status===403)
+    return "识别服务暂时不可用，稍后再试";
+  if(status>=500||status===408||/timeout|timed out|超时/.test(all))
+    return "识别服务暂时不可用，稍后再试";
   return "识别失败，请重试";
 }
 function analyzeMealPhoto(url){
@@ -5440,6 +5804,8 @@ function analyzeMealPhoto(url){
     setMealPhotoStatus("AI识别中…");
     var controller=window.AbortController?new AbortController():null;
     var timer=controller?setTimeout(function(){controller.abort();},90000):null;
+    /* 将来切换识别模型时，请求体可加 model 字段由函数决定用哪个；
+       现有函数不认这个字段，默认不传，避免破坏现有识别。 */
     authedFetch("/functions/v1/clever-responder",{
       method:"POST",
       body:{image:dataUrl},
@@ -5451,7 +5817,12 @@ function analyzeMealPhoto(url){
       var items=parseAiFoodItems(r.data);
       if(!items){refundPhotoUse(reserved);failMealPhoto("AI没返回可用的结果，请重试");return;}
       if(!items.length){refundPhotoUse(reserved);failMealPhoto("没认出食物，换张清晰点的照片再试");return;}
-      mealPhotoResult={title:"AI识别结果",meal:autoMealByHour(),items:items};
+      /* 成功识别计数（管理统计；会员不限次也计数，与 3 次/天额度分开） */
+      state.photoLog={date:todayKey(),
+        count:(state.photoLog&&state.photoLog.date===todayKey()?state.photoLog.count:0)+1};
+      save();
+      mealPhotoResult={title:"AI识别结果",meal:autoMealByHour(),
+        items:applyFoodFix(items,state.foodFix)};
       mealPhotoAnalyzing=false;mealPhotoStatus="";
       refreshMealPhotoPanel();
       pickMeal(mealPhotoResult.meal);
@@ -5466,7 +5837,7 @@ function analyzeMealPhoto(url){
       refundPhotoUse(reserved);
       failMealPhoto(err&&err.name==="AbortError"
         ?"识别超时了，稍后再试"
-        :"识别失败，检查网络后再试");
+        :"网络不通，检查网络后再试");
     });
   };
   img.onerror=function(){
@@ -5474,6 +5845,69 @@ function analyzeMealPhoto(url){
     failMealPhoto("照片打不开，换一张再试");
   };
   img.src=url;
+}
+/* —— 拍照识别纠错记忆（v97）——
+   用户在识别结果里改过的食物名/克数，确认记入后记住（存账号数据）；
+   下次识别到同名食物自动按改过的名字/克数/数值预填，仍可再改。
+   orig* 是 AI 原始值：与原始不同才学习；改回原始值等于更新记忆。 */
+function fixKey(name){return String(name||"").trim().toLowerCase();}
+function applyFoodFix(items,fix){
+  return (items||[]).map(function(it){
+    var out={name:it.name,grams:it.grams,protein:it.protein,kcal:it.kcal,
+      origName:it.name,origGrams:it.grams,fromFix:false};
+    var f=fix&&fix[fixKey(it.name)];
+    if(f&&f.grams>0){
+      out.name=f.name||it.name;out.grams=f.grams;
+      out.protein=f.protein;out.kcal=f.kcal;out.fromFix=true;
+    }
+    return out;
+  });
+}
+function learnFoodFix(fix,items,today){
+  (items||[]).forEach(function(it){
+    if(it.origName==null)return;
+    if(it.name===it.origName&&it.grams===it.origGrams)return;
+    var rec={name:it.name,grams:it.grams,protein:it.protein,kcal:it.kcal,at:today||""};
+    fix[fixKey(it.origName)]=rec;
+    fix[fixKey(it.name)]=rec;
+  });
+  return fix;
+}
+function refreshAutoTotals(){
+  var t=autoMealTotals();
+  var txt="蛋白质 "+fmtNum(t.protein)+"g · "+t.kcal+" 千卡";
+  var a=document.getElementById("autoTotalTxt");if(a)a.textContent=txt;
+  var b=document.getElementById("autoConfirmTxt");if(b)b.textContent=txt;
+}
+function refreshAutoNut(i){
+  var item=mealPhotoResult&&mealPhotoResult.items[i];if(!item)return;
+  var n=autoItemNutrition(item),el=document.getElementById("autoNut-"+i);
+  if(el)el.innerHTML="蛋白质 <b>"+fmtNum(n.protein)+"g</b> · "+n.kcal+" 千卡";
+  refreshAutoTotals();
+}
+/* 改克数：蛋白质/热量按比例跟着变（油不算、可食部分口径不变） */
+function autoItemGrams(i,val){
+  var item=mealPhotoResult&&mealPhotoResult.items[i];if(!item)return;
+  var g=parseFloat(val);
+  if(!(g>0)||!(item.grams>0))return;
+  g=Math.min(2000,Math.max(1,Math.round(g)));
+  item.protein=Math.round(item.protein*g/item.grams*10)/10;
+  item.kcal=Math.round(item.kcal*g/item.grams);
+  item.grams=g;item.fromFix=false;
+  refreshAutoNut(i);
+}
+/* 改名字：改成食物库里有的，按食物库数值重算；库外名字保留原数值 */
+function autoItemName(i,val){
+  var item=mealPhotoResult&&mealPhotoResult.items[i];if(!item)return;
+  var name=String(val||"").trim().slice(0,30);
+  if(!name){refreshMealPhotoPanel();return;}
+  item.name=name;item.fromFix=false;
+  var f=foodByName(name);
+  if(f){
+    item.protein=Math.round(item.grams*f.proteinPer100g/100*10)/10;
+    item.kcal=Math.round(item.grams*f.kcalPer100g/100);
+  }
+  refreshAutoNut(i);
 }
 function removeAutoItem(i){
   if(!mealPhotoResult||!mealPhotoResult.items[i])return;
@@ -5487,6 +5921,8 @@ function confirmAutoMeal(){
   if(dietDate>todayKey()){toast("不能记未来日期");return;}
   var t=autoMealTotals();
   var meal=mealPhotoResult.meal;
+  if(!state.foodFix||typeof state.foodFix!=="object")state.foodFix={};
+  learnFoodFix(state.foodFix,mealPhotoResult.items,todayKey());
   mealPhotoResult.items.forEach(function(item){
     var n=autoItemNutrition(item);
     state.entries.push({id:uid(),date:dietDate,meal:meal,name:item.name,
@@ -5498,6 +5934,98 @@ function confirmAutoMeal(){
   render();
   window.scrollTo(0,0);
   toast("已记入"+(dietDate===todayKey()?"今天":fmtDay(dietDate))+"（"+meal+"）：蛋白质 "+fmtNum(t.protein)+"g · "+t.kcal+" 千卡");
+}
+/* —— 我的套餐（v97）——
+   把某一餐或选中的几样存成套餐（存账号云端数据），之后一键记入；
+   记入到套餐保存时的餐次、当前查看的日期。可删除。 */
+var mealSelMode=false, mealSelIds={}, pendingMealSet=null;
+function mealTotals(items){
+  var t={protein:0,kcal:0};
+  (items||[]).forEach(function(e){t.protein+=e.protein||0;t.kcal+=e.kcal||0;});
+  t.protein=Math.round(t.protein*10)/10;t.kcal=Math.round(t.kcal);
+  return t;
+}
+function buildMealEntries(meal,date,uidFn){
+  return (meal.items||[]).map(function(e){
+    return {id:uidFn(),date:date,meal:meal.meal||"加餐",name:e.name,
+      grams:e.grams,protein:e.protein,kcal:e.kcal};
+  });
+}
+function myMealsHtml(){
+  if(!state.meals||!state.meals.length)return "";
+  return '<p class="quick-label">我的套餐</p><div class="meal-set-list">'
+    +state.meals.map(function(m){
+      var t=mealTotals(m.items);
+      return '<div class="meal-set"><button type="button" class="ms-main" onclick="addMealSet(\''+m.id+'\')"'
+        +' aria-label="一键记入套餐 '+esc(m.name)+'"><b>'+esc(m.name)+'</b>'
+        +'<span>'+esc(m.meal)+' · '+m.items.length+' 样 · 蛋白质 '+fmtNum(t.protein)+'g · '+t.kcal+' 千卡</span></button>'
+        +'<button type="button" class="ms-add" onclick="addMealSet(\''+m.id+'\')">记入</button>'
+        +'<button type="button" class="ms-del" aria-label="删除套餐 '+esc(m.name)+'" onclick="delMealSet(\''+m.id+'\')">×</button></div>';
+    }).join("")+"</div>";
+}
+function addMealSet(id){
+  var m=(state.meals||[]).filter(function(x){return x.id===id;})[0];
+  if(!m)return;
+  if(dietDate>todayKey()){toast("不能记未来日期");return;}
+  buildMealEntries(m,dietDate,uid).forEach(function(e){state.entries.push(e);});
+  var t=mealTotals(m.items);
+  save();render();
+  toast("已记入「"+m.name+"」到"+(dietDate===todayKey()?"今天":fmtDay(dietDate))
+    +"（"+m.meal+"）：蛋白质 "+fmtNum(t.protein)+"g · "+t.kcal+" 千卡");
+}
+function delMealSet(id){
+  var m=(state.meals||[]).filter(function(x){return x.id===id;})[0];
+  if(!m)return;
+  openModal(sheetHead("删除这个套餐？")
+    +'<p>删除「<b>'+esc(m.name)+'</b>」？已记入的饮食记录不受影响。</p>'
+    +'<button type="button" class="btn-delete" style="margin-top:14px" onclick="confirmDelMealSet(\''+m.id+'\')">确认删除</button>'
+    +'<button type="button" class="btn-big btn-ghost" style="margin-top:8px" onclick="closeModal()">取消</button>');
+}
+function confirmDelMealSet(id){
+  state.meals=(state.meals||[]).filter(function(x){return x.id!==id;});
+  closeModal();save();render();toast("套餐已删除");
+}
+function openMealNameModal(items,meal,defName){
+  pendingMealSet={meal:meal,items:items.map(function(e){
+    return {name:e.name,grams:e.grams,protein:e.protein,kcal:e.kcal};})};
+  var t=mealTotals(pendingMealSet.items);
+  openModal(sheetHead("存为套餐")
+    +'<p class="sub">'+items.length+' 样 · 蛋白质 '+fmtNum(t.protein)+'g · '+t.kcal+' 千卡，之后在「记一餐」里一键记入。</p>'
+    +'<div style="margin-top:10px"><label for="mealSetName">套餐名称</label>'
+    +'<input id="mealSetName" type="text" maxlength="20" value="'+esc(defName)+'" placeholder="如：练后餐"></div>'
+    +'<button type="button" class="btn btn-big" onclick="confirmSaveMealSet()">保存套餐</button>');
+  var inp=document.getElementById("mealSetName");
+  if(inp){inp.focus();inp.select();}
+}
+function confirmSaveMealSet(){
+  if(!pendingMealSet)return;
+  var inp=document.getElementById("mealSetName");
+  var name=inp?inp.value.trim():"";
+  if(!name)name=pendingMealSet.meal+"套餐";
+  if(!Array.isArray(state.meals))state.meals=[];
+  state.meals.push({id:uid(),name:name.slice(0,20),
+    meal:pendingMealSet.meal,items:pendingMealSet.items});
+  state.meals=state.meals.slice(-30);
+  pendingMealSet=null;mealSelMode=false;mealSelIds={};
+  closeModal();save();render();toast("已存为套餐「"+name+"」");
+}
+function saveMealSetPrompt(meal){
+  var items=dayEntries(dietDate).filter(function(e){return e.meal===meal;});
+  if(!items.length){toast("这一餐还没有记录");return;}
+  openMealNameModal(items,meal,meal+"套餐");
+}
+function toggleMealSelMode(){
+  mealSelMode=!mealSelMode;mealSelIds={};
+  var y=window.scrollY;render();window.scrollTo(0,y);
+}
+function toggleMealSel(id){
+  if(mealSelIds[id])delete mealSelIds[id];else mealSelIds[id]=1;
+  var y=window.scrollY;render();window.scrollTo(0,y);
+}
+function saveSelMealSet(){
+  var items=dayEntries(dietDate).filter(function(e){return mealSelIds[e.id];});
+  if(!items.length){toast("先选几样食物");return;}
+  openMealNameModal(items,items[0].meal,"我的套餐");
 }
 function viewDiet(){
   var k=dietDate, prot=dayProtein(k), pt=proteinTarget(), kin=dayKcalIn(k), burn=dayBurn(k);
@@ -5534,6 +6062,7 @@ function viewDiet(){
         var c=Math.round(f.servingG*f.kcalPer100g/100);
         return '<button type="button" onclick="quickAdd(\''+q[0]+'\',\''+q[1]+'\')" aria-label="快捷添加 '+q[1]+'"><span class="q-plus" aria-hidden="true">+</span><span class="q-txt"><b>'+q[1]+'</b><span class="q-sub">蛋白质 '+fmtNum(p)+"g · "+c+" 千卡</span></span></button>";
       }).join("")+"</div>"
+      +myMealsHtml()
       +'<div id="manualFoodBody" class="manual-body'+(manualFoodOpen?"":" hidden")+'">'
       +'<div class="food-search"><span class="fs-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span>'
       +'<input id="foodSearch" type="search" placeholder="搜索食物" aria-label="搜索食物" value="'+esc(foodQuery)+'" oninput="onFoodSearch(this.value)">'
@@ -5581,21 +6110,38 @@ function viewDiet(){
   var entries=dayEntries(k);
   h+='<section class="card diet-list-card"><div class="sec-head"><h2>'+fmtDay(k)+"吃了什么</h2>"
     +(entries.length?'<span class="sec-meta">'+entries.length+" 条 · 蛋白质 "+fmtNum(prot)+"g · "+kin+" 千卡</span>":"")
-    +"</div>";
+    +"</div>"
+    +(entries.length&&!mealSelMode
+      ?'<div style="display:flex;justify-content:flex-end"><button type="button" class="meal-save-btn" onclick="toggleMealSelMode()">选几样存套餐</button></div>'
+      :"");
   {
     if(!entries.length)h+='<div class="empty">暂无记录<br>拍照识别，或点上方快捷食物记下这一餐</div>';
     MEALS.forEach(function(meal){
       var list=entries.filter(function(e){return e.meal===meal;});
       if(!list.length)return;
-      h+="<h3>"+meal+"</h3>";
+      h+='<div class="meal-head-row"><h3>'+meal+"</h3>"
+        +(mealSelMode?"":'<button type="button" class="meal-save-btn" onclick="saveMealSetPrompt(\''+meal+'\')">存为套餐</button>')
+        +"</div>";
       list.forEach(function(e){
-        h+='<div class="entry" data-meal="'+esc(meal)+'"><div class="grow"><b>'+esc(e.name)+"</b>"
+        var picked=!!mealSelIds[e.id];
+        h+='<div class="entry'+(picked?" picked":"")+'" data-meal="'+esc(meal)+'">'
+          +(mealSelMode
+            ?'<button type="button" class="sel-dot" aria-pressed="'+picked+'" aria-label="选择 '+esc(e.name)+'" onclick="toggleMealSel(\''+e.id+'\')">'+(picked?"✓":"")+"</button>"
+            :"")
+          +'<div class="grow"><b>'+esc(e.name)+"</b>"
           +(e.grams?' <span class="sub small">'+fmtNum(e.grams)+"g</span>":"")
           +'<div class="ex-meta">蛋白质 '+fmtNum(e.protein)+"g · "+e.kcal+" 千卡</div></div>"
-          +'<button class="btn-sm" onclick="editEntry(\''+e.id+'\')">编辑</button>'
-          +'<button class="btn-sm btn-danger" onclick="delEntry(\''+e.id+'\')">删除</button></div>';
+          +(mealSelMode?""
+            :'<button class="btn-sm" onclick="editEntry(\''+e.id+'\')">编辑</button>'
+            +'<button class="btn-sm btn-danger" onclick="delEntry(\''+e.id+'\')">删除</button>')
+          +"</div>";
       });
     });
+  }
+  if(mealSelMode&&entries.length){
+    var selN=Object.keys(mealSelIds).length;
+    h+='<div class="sel-bar"><button type="button" class="btn" onclick="saveSelMealSet()">存为套餐（'+selN+' 样）</button>'
+      +'<button type="button" onclick="toggleMealSelMode()">取消</button></div>';
   }
   h+="</section>";
   var moreOpen=dietOpen==="more";
@@ -5619,7 +6165,7 @@ function trendHtml(){
   }
   return rows;
 }
-function shiftDiet(n){var nd=addDays(dietDate,n);if(nd>todayKey()){toast("不能记未来日期");return;}dietDate=nd;editingEntryId=null;render();}
+function shiftDiet(n){var nd=addDays(dietDate,n);if(nd>todayKey()){toast("不能记未来日期");return;}dietDate=nd;editingEntryId=null;mealSelMode=false;mealSelIds={};render();}
 function curFood(){
   return FOODS.filter(function(f){return f.name===selectedFood;})[0]||null;
 }
@@ -8773,7 +9319,12 @@ function boardSummary(){
     trained:!!days[k],
     training:Array.isArray(state.checks[k])&&state.checks[k].length>0,
     streak:st.cur,
-    streakDate:st.cur?(days[k]?k:addDays(k,-1)):"",
+    /* v97：休息日/补签日链也活着，streakDate 直接记摘要生成日，
+       否则别人看我休息一天连续就被误判清零 */
+    streakDate:st.cur?k:"",
+    /* 注意：最近打开日期/今日识别次数是管理数据，不进排行榜可见的
+       board 摘要（普通用户能读到摘要）；管理页直接读 user_data 里的
+       data.lastActive / data.photoLog，只有管理者权限能读全表。 */
     totalDays:st.totalDays,
     protein:dayProtein(k),
     best:st.best,
@@ -9468,7 +10019,9 @@ function viewMe(){
     +'<div class="profile-stats"><div><b>'+stMe.cur+'</b><span>连续打卡天</span></div>'
     +'<div><b>'+stMe.totalDays+'</b><span>累计训练天</span></div>'
     +'<div><b>'+stMe.best+'</b><span>最长连续天</span></div></div>'
-    +badgesHtml(stMe.best)+"</section>";
+    +badgesHtml(stMe.best)
+    +'<div class="guard-line"><span>本月补签卡（每月 1 张，1 号重置）</span><b>剩 '
+    +guardLeftToday()+' 张</b></div></section>';
   if(isAdmin()){
     h+='<button type="button" class="menu-btn" onclick="go(\'admin\')"><span class="acc-ic t-slate" aria-hidden="true">'+ICONS.list+'</span><span class="grow"><b>管理者入口</b>'
       +'</span><span class="chev" aria-hidden="true">›</span></button>';
@@ -9683,20 +10236,62 @@ function setBoardMode(m){
   boardMode=m==="week"?"week":"total";
   var y=window.scrollY;render();window.scrollTo(0,y);
 }
-function boardSorted(){
-  var rows=(boardRows||[]).slice();
-  if(boardMode==="week"){
-    rows.sort(function(a,b){
+/* 排行榜排序（v97 改公平）：总榜按连续天数优先（连续→累计→今日蛋白质），
+   今日已练只做状态显示、不再决定名次——连续 30 天没练的人不会被
+   连续 1 天刚练完的人压下去。周榜保持本周训练天数优先。 */
+function boardSortRows(rows,mode){
+  var out=(rows||[]).slice();
+  if(mode==="week"){
+    out.sort(function(a,b){
       return (b.weekDays-a.weekDays)||(b.streak-a.streak)
         ||(b.weekProtein-a.weekProtein)||(b.totalDays-a.totalDays);
     });
   }else{
-    rows.sort(function(a,b){
-      return (b.trainedToday-a.trainedToday)||(b.trainingToday-a.trainingToday)
-        ||(b.streak-a.streak)||(b.protein-a.protein)||(b.totalDays-a.totalDays);
+    out.sort(function(a,b){
+      return (b.streak-a.streak)||(b.totalDays-a.totalDays)||(b.protein-a.protein);
     });
   }
-  return rows;
+  return out;
+}
+function boardSorted(){return boardSortRows(boardRows,boardMode);}
+/* 我的排名横幅文案：并列说并列，差距如实说，永不出现「还差 0 天」，
+   也不再不管差距多大都说「今天练完就能追」。 */
+function boardHintText(rows,idx,mode){
+  function keys(r){
+    return mode==="week"
+      ? [r.weekDays||0,r.streak||0,r.weekProtein||0,r.totalDays||0]
+      : [r.streak||0,r.totalDays||0,r.protein||0];
+  }
+  function tied(a,b){
+    var ka=keys(a),kb=keys(b);
+    for(var i=0;i<ka.length;i++)if(ka[i]!==kb[i])return false;
+    return true;
+  }
+  function fmtG(v){return String(Math.round(v*10)/10);}
+  var me=rows[idx];
+  if(idx===0){
+    if(rows.length>1&&tied(me,rows[1]))
+      return mode==="week"?"本周与第 2 名并列第 1，稳住节奏":"与第 2 名并列第 1，稳住节奏";
+    if(mode==="week")
+      return me.weekDays>0?"本周训练 "+me.weekDays+" 天领跑，稳住节奏":"本周还没练，今天练起来";
+    return me.streak>0?"连续 "+me.streak+" 天领跑，继续保持":"今天练起来，开启连续打卡";
+  }
+  var prev=rows[idx-1];
+  if(tied(me,prev))return "与第 "+idx+" 名并列，稳住节奏";
+  if(mode==="week"){
+    if(prev.weekDays>me.weekDays)
+      return "距第 "+idx+" 名还差 "+(prev.weekDays-me.weekDays)+" 天训练";
+    if(prev.streak>me.streak)
+      return "本周天数相同，连续还差 "+(prev.streak-me.streak)+" 天";
+    if(prev.weekProtein>me.weekProtein)
+      return "本周天数相同，只差蛋白质 "+fmtG(prev.weekProtein-me.weekProtein)+"g";
+    return "本周天数相同，累计还差 "+Math.max(1,prev.totalDays-me.totalDays)+" 天";
+  }
+  if(prev.streak>me.streak)
+    return "距第 "+idx+" 名还差 "+(prev.streak-me.streak)+" 天连续";
+  if(prev.totalDays>me.totalDays)
+    return "连续天数相同，累计还差 "+(prev.totalDays-me.totalDays)+" 天";
+  return "只差蛋白质 "+fmtG(Math.max(0.1,prev.protein-me.protein))+"g 就能追上第 "+idx+" 名";
 }
 /* 今日是否已给某人加油/催练（同日同人只记一次，可切换类型） */
 function myCheerFor(id){
@@ -9755,16 +10350,7 @@ function viewBoard(){
     if(myIdx>=0){
       var me=rows[myIdx];
       var pt=proteinTarget(),pLeft=pt?Math.max(0,Math.round((pt-me.protein)*10)/10):null;
-      var hint;
-      if(boardMode==="week"){
-        hint=myIdx===0?"本周率先领跑，稳住节奏"
-          :"距第 1 名还差 "+Math.max(0,rows[0].weekDays-me.weekDays)+" 天训练";
-      }else if(myIdx===0){
-        hint=me.trainedToday?"今日率先领跑，继续保持"
-          :me.trainingToday?"今日训练中，练完稳坐第 1":"还没练，练完守住第 1 名";
-      }else{
-        hint="距第 "+myIdx+" 名还差一步，今天练完就能追";
-      }
+      var hint=boardHintText(rows,myIdx,boardMode);
       if(pLeft!==null&&pLeft>0)hint+=" · 距离蛋白目标还差 "+fmtNum(pLeft)+"g";
       else if(pLeft===0)hint+=" · 今日蛋白已达标";
       var received=0;
@@ -9964,6 +10550,8 @@ function boardMetrics(row){
     return {id:row.id,updatedAt:row.updated_at||"",nickname:myNickname(),me:true,trainedToday:mine.trained,
       trainingToday:mine.training,streak:mine.streak,totalDays:mine.totalDays,protein:mine.protein,
       best:mine.best,weekDays:mine.weekDays,weekProtein:mine.weekProtein,
+      lastActive:state.lastActive||k,
+      photoToday:state.photoLog&&state.photoLog.date===k?state.photoLog.count:0,
       cheersToday:mine.cheersToday||[],
       feedback:Array.isArray(state.feedback)?state.feedback:[]};
   }
@@ -9985,6 +10573,13 @@ function boardMetrics(row){
     best:Math.max(parseInt(b.best,10)||0,streak),
     weekDays:freshWeek?(parseInt(b.weekDays,10)||0):0,
     weekProtein:freshWeek?(parseFloat(b.weekProtein)||0):0,
+    /* 活跃（管理页专用）：管理页从 user_data.data 里读 lastActive/photoLog
+       （只有管理者能读全表）；排行榜路径没有这两个字段，
+       lastActive 退回摘要日期（最后同步日，本来就公开），识别次数为 0。 */
+    lastActive:/^\d{4}-\d{2}-\d{2}$/.test(row.lastActive||"")?row.lastActive
+      :(/^\d{4}-\d{2}-\d{2}$/.test(b.date||"")?b.date:""),
+    photoToday:row.photoLog&&row.photoLog.date===k
+      ?Math.max(0,parseInt(row.photoLog.count,10)||0):0,
     cheersToday:fresh&&Array.isArray(b.cheersToday)
       ?b.cheersToday.filter(function(c){return c&&c.to;})
         .map(function(c){return {to:String(c.to),kind:c.kind==="nudge"?"nudge":"cheer"};}).slice(0,30)
@@ -10013,10 +10608,7 @@ function loadBoard(manual){
     if(!r.ok){
       boardError=(r.status===403||r.status===404)?"排行榜待开通":"读取失败，点刷新重试";
     }else{
-      boardRows=(Array.isArray(r.data)?r.data:[]).map(boardMetrics).sort(function(a,b){
-        return (b.trainedToday-a.trainedToday)||(b.trainingToday-a.trainingToday)
-          ||(b.streak-a.streak)||(b.protein-a.protein)||(b.totalDays-a.totalDays);
-      });
+      boardRows=boardSortRows((Array.isArray(r.data)?r.data:[]).map(boardMetrics),"total");
       boardFetchedAt=Date.now();
       if(manual)toast("排行榜已刷新");
     }
@@ -10054,14 +10646,36 @@ function fmtUpdatedAt(iso){
   if(dk===addDays(k,-1))return "昨天 "+hm;
   return (d.getMonth()+1)+"月"+d.getDate()+"日 "+hm;
 }
+/* 管理活跃汇总：今日活跃 = 今天打开过，或今天有训练/饮食记录；
+   近 7 天活跃 = 最近打开在 7 天内（含今天）。老数据缺 lastActive 时
+   boardMetrics 已用摘要日期降级，这里只管汇总。 */
+function adminStats(rows,today){
+  var weekAgo=addDays(today,-6);
+  var out={total:(rows||[]).length,activeToday:0,active7:0,photoToday:0,trainedToday:0};
+  (rows||[]).forEach(function(r){
+    var la=r.lastActive||"";
+    var actToday=la===today||!!r.trainedToday||!!r.trainingToday||(r.protein>0);
+    var act7=actToday||(la&&la>=weekAgo&&la<=today);
+    if(actToday)out.activeToday++;
+    if(act7)out.active7++;
+    out.photoToday+=Math.max(0,parseInt(r.photoToday,10)||0);
+    if(r.trainedToday)out.trainedToday++;
+  });
+  return out;
+}
 function adminInnerHtml(){
   if(adminLoading&&!adminRows)return '<div class="empty">加载中…</div>';
   if(adminError&&!adminRows)return '<div class="empty">'+esc(adminError)
     +'<br><button type="button" class="btn-sm" style="margin-top:10px" onclick="loadAdmin(true)">再试一次</button></div>';
   if(!adminRows)return '<div class="empty">加载中…</div>';
   if(!adminRows.length)return '<div class="empty">暂无用户</div>';
-  var trained=adminRows.filter(function(r){return r.trainedToday;}).length;
-  var h='<p class="admin-summary">共 <b>'+adminRows.length+"</b> 位用户 · 今日已训练 <b>"+trained+"</b> 人</p>";
+  var ast=adminStats(adminRows,todayKey());
+  var h='<div class="mini-stats admin-stats" aria-label="活跃数据">'
+    +'<div><b>'+ast.total+'</b><span>注册用户</span></div>'
+    +'<div><b>'+ast.activeToday+'</b><span>今日活跃</span></div>'
+    +'<div><b>'+ast.active7+'</b><span>近7天活跃</span></div>'
+    +'<div><b>'+ast.photoToday+'</b><span>今日识别</span></div></div>'
+    +'<p class="admin-summary">今日已训练 <b>'+ast.trainedToday+"</b> 人</p>";
   h+=adminRows.map(function(r){
     var tag=r.trainedToday?'<span class="board-tag done">今日已训练</span>'
       :r.trainingToday?'<span class="board-tag doing">今日训练中</span>'
@@ -10118,15 +10732,19 @@ function loadAdmin(manual){
   if(box&&!adminRows)box.innerHTML=adminInnerHtml();
   /* 只读昵称、board 摘要和反馈，不拉别人的完整记录；
      反馈字段读法不被接受时退回只读摘要，反馈区显示暂无 */
-  var fetchAdmin=function(withFb){
+  /* 管理数据只从 user_data.data 读（管理者权限），不进排行榜摘要；
+     字段读法不被接受时逐级退回，活跃数据降级显示不报错 */
+  var fetchAdmin=function(level){
+    var extra=level>=2?",data-%3Efeedback,data-%3ElastActive,data-%3EphotoLog"
+      :level===1?",data-%3Efeedback":"";
     return authedFetch("/rest/v1/user_data?select=id,nickname,board,updated_at"
-      +(withFb?",data-%3Efeedback":"")+"&order=updated_at.desc")
+      +extra+"&order=updated_at.desc")
       .then(function(r){
-        if(withFb&&!r.ok&&r.status===400)return fetchAdmin(false);
+        if(level>0&&!r.ok&&r.status===400)return fetchAdmin(level-1);
         return r;
       });
   };
-  fetchAdmin(true)
+  fetchAdmin(2)
   .then(function(r){
     adminLoading=false;
     if(r.status===401){forceLogout("登录已过期，请重新登录");return;}
