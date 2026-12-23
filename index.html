@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v100">
+<meta name="app-version" content="v101">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -4401,6 +4401,100 @@ body[data-tab="today"] .today-cta.is-done{
 /* toast 避开悬浮按钮，移到其上方 */
 body[data-tab="today"] .toast{bottom:calc(146px +
   max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+/* ══════════ v101 编辑每日动作：左分类 + 右列表添加页（参考运动App版式，深墨绿+金） ══════════ */
+.sheet.pick-sheet{padding:0;height:94dvh;max-height:94dvh;display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(180deg,#EAF3ED,var(--bg) 240px)}
+html[data-theme="dark"] .sheet.pick-sheet{background:linear-gradient(180deg,#16241C,var(--bg) 240px)}
+@media(min-width:700px){.sheet.pick-sheet{height:88dvh;max-height:88dvh}}
+.pick-head{display:flex;align-items:center;gap:6px;padding:15px 12px 8px}
+.pick-back{flex:0 0 38px;width:38px;height:38px;border-radius:50%;border:1px solid transparent;background:transparent;
+  font-size:21px;line-height:1;color:var(--ink);display:grid;place-items:center;padding:0}
+.pick-back:hover{border-color:transparent;background:var(--accent-soft)}
+.pick-title{flex:1;min-width:0;text-align:center;font-size:17.5px;font-weight:850;letter-spacing:.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick-title small{display:block;font-size:11.5px;font-weight:650;color:var(--sub);margin-top:1px}
+.pick-custom{flex:0 0 auto;border:none;background:transparent;color:var(--accent-deep);
+  font-size:15.5px;font-weight:800;padding:8px 6px}
+.pick-custom:hover{border-color:transparent}
+.pick-search{position:relative;margin:4px 14px 12px}
+.pick-search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--sub);pointer-events:none}
+.pick-search input{width:100%;height:48px;border-radius:99px;border:1px solid rgba(198,161,91,.35);
+  background:var(--card);padding:0 18px 0 44px;font-size:15.5px;box-shadow:var(--shadow)}
+.pick-body{flex:1;min-height:0;display:flex}
+.pick-cats{flex:0 0 84px;overflow-y:auto;padding:4px 0 104px;scrollbar-width:none}
+.pick-cats::-webkit-scrollbar{display:none}
+.pick-cat{display:block;width:100%;text-align:center;padding:13px 2px;background:transparent;border:none;
+  border-radius:0;color:#41504A;font-size:15px;font-weight:600;position:relative}
+html[data-theme="dark"] .pick-cat{color:var(--sub)}
+.pick-cat:hover{border-color:transparent}
+.pick-cat.on{color:var(--accent-deep);font-weight:900}
+.pick-cat.on::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:3.5px;height:23px;border-radius:99px;background:linear-gradient(180deg,var(--gold),var(--accent))}
+.pick-listwrap{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-bottom:none;
+  border-radius:22px 0 0 0;overflow-y:auto;padding:15px 14px 112px;margin-right:0}
+.pick-listhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:1px 0 6px}
+.pick-listhead b{font-size:17px;font-weight:850}
+.pick-listhead span{font-size:12.5px;color:var(--sub);white-space:nowrap}
+.pick-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.pick-row:last-child{border-bottom:none}
+.pick-ic{flex:0 0 52px;width:52px;height:52px;border-radius:15px;background:var(--soft);
+  display:grid;place-items:center;color:var(--accent)}
+.pick-ic svg{width:31px;height:31px}
+.pick-main{flex:1;min-width:0;text-align:left;background:transparent;border:none;padding:0;border-radius:0}
+.pick-main:hover{border-color:transparent}
+.pick-main b{display:block;font-size:16.5px;font-weight:800;line-height:1.32;overflow-wrap:anywhere;color:var(--ink)}
+.pick-main span{display:block;color:var(--sub);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick-main span .inplan-tag{display:inline;color:var(--gold-deep);font-weight:750}
+.pick-add{flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:none;background:var(--soft);
+  color:var(--ink);font-size:23px;font-weight:450;line-height:1;display:grid;place-items:center;padding:0}
+.pick-add:hover{border-color:transparent;background:var(--accent-soft)}
+.pick-add.sel{background:var(--accent);color:#fff;font-size:17px;font-weight:800}
+.pick-add.inplan{background:linear-gradient(145deg,#2E7D63,var(--accent-deep));color:#fff;
+  font-size:17px;font-weight:800;box-shadow:inset 0 0 0 1.5px rgba(234,217,168,.7)}
+.pick-empty{text-align:center;color:var(--sub);padding:34px 10px;font-size:14.5px}
+.pick-create{display:flex;align-items:center;gap:11px;width:100%;text-align:left;margin-top:12px;
+  padding:13px 14px;border-radius:16px;border:1.5px dashed rgba(30,92,73,.45);background:var(--accent-soft);
+  color:var(--accent-deep);font-weight:800;font-size:15px}
+.pick-create small{display:block;font-weight:600;color:var(--sub);font-size:12.5px;margin-top:1px}
+.pick-foot{position:absolute;left:12px;right:12px;z-index:3;display:flex;align-items:center;gap:11px;
+  bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  padding:10px 10px 10px 17px;border-radius:99px;background:rgba(233,242,236,.9);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid rgba(198,161,91,.4);box-shadow:0 14px 34px rgba(18,43,35,.2)}
+html[data-theme="dark"] .pick-foot{background:rgba(28,42,34,.92)}
+.pf-ic{position:relative;flex:0 0 auto;color:var(--accent-deep);display:grid;place-items:center}
+.pf-ic svg{width:27px;height:27px}
+.pf-badge{position:absolute;top:-7px;right:-9px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;
+  background:linear-gradient(145deg,#D9BC7E,var(--gold));color:#2A2110;font-size:11px;font-weight:900;
+  display:grid;place-items:center}
+.pf-txt{flex:1;min-width:0;font-weight:850;font-size:15.5px;line-height:1.25}
+.pf-txt small{display:block;color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.pf-btn{flex:0 0 auto;background:linear-gradient(120deg,#2E7D63,var(--accent-deep));color:#fff;border:none;
+  border-radius:99px;padding:12px 30px;font-weight:850;font-size:15.5px}
+.pf-btn:hover{border-color:transparent}
+.pf-btn:disabled{opacity:.42;cursor:default}
+.edit-scroll{flex:1;min-height:0;overflow-y:auto;padding:2px 16px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.pick-sheet .edit-ex{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.pick-open{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.pick-open .po-plus{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;
+  background:rgba(255,255,255,.2);font-size:17px;font-weight:700;line-height:1}
+@media(max-width:360px){.pick-cats{flex-basis:76px}.pick-ic{flex-basis:46px;width:46px;height:46px}
+  .pick-main b{font-size:15.5px}.pf-btn{padding:12px 22px}}
+
+/* v101 进度环：沿弧长单一渐变（金→柠檬），100% 整圈金→柠檬→金闭合无接缝；
+   轨道弱化为细金线，不与进度弧抢色 */
+.ring-disc{position:absolute;inset:6.7%;border-radius:50%;background:rgba(4,22,16,.20)}
+.ring-trackline{position:absolute;inset:6.7%;border-radius:50%;
+  border:2.5px solid rgba(234,217,168,.55)}
+.ring-innerline{position:absolute;inset:12.1%;border-radius:50%;
+  border:1px solid rgba(234,217,168,.22)}
+.ring-arc{position:absolute;inset:2.6%;border-radius:50%;
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}
+.ring-cap{position:absolute;width:9px;height:9px;border-radius:50%;background:#C4DC8B;
+  transform:translate(-50%,-50%);box-shadow:0 0 8px rgba(200,241,105,.65)}
+
 </style>
 </head>
 <body class="auth-locked">
@@ -5456,6 +5550,16 @@ function viewToday(){
      右上头像）→ 深绿 hero 卡：左侧金色玻璃进度环，右侧三张毛玻璃
      小卡（连续打卡/今日进度/预计用时），金色地形线+人物剪影纹理，
      底部紧凑周历。补签卡余量并入连续打卡小卡。 */
+  var ringArcBg=function(p){
+    if(p>=100)return "conic-gradient(from 0deg,#EAD9A8 0%,#D9B96A 30%,#C4DC8B 50%,#D9B96A 70%,#EAD9A8 100%)";
+    if(p<=0)return "transparent";
+    return "conic-gradient(from 0deg,#EAD9A8 0%,#D9B96A "+(p*0.55).toFixed(1)
+      +"%,#C4DC8B "+p+"%,transparent "+p+"%)";
+  };
+  var ringCapPos=function(p){
+    var a=(p/100)*2*Math.PI-Math.PI/2;
+    return {x:(50+45.2*Math.cos(a)).toFixed(2),y:(50+45.2*Math.sin(a)).toFixed(2)};
+  };
   var ringC=2*Math.PI*52, ringOff=ringC*(1-pct/100);
   var clockIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
   var checkIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>';
@@ -5478,20 +5582,12 @@ function viewToday(){
     +'<span class="hero-sheen" aria-hidden="true"></span>'
     +'<div class="hero-v98-main">'
     +'<div class="hero-ring" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="今日训练进度 '+pct+'%">'
-    +'<svg viewBox="0 0 120 120" aria-hidden="true"><defs>'
-    +'<linearGradient id="goldRing" x1="0" y1="0" x2="1" y2="1">'
-    +'<stop offset="0" stop-color="#F7E7B8"/><stop offset=".4" stop-color="#E3C57C"/>'
-    +'<stop offset=".78" stop-color="#C8F169"/><stop offset="1" stop-color="#EAD9A8"/></linearGradient>'
-    +'<linearGradient id="goldTrack" x1="0" y1="0" x2="1" y2="1">'
-    +'<stop offset="0" stop-color="#F7E7B8"/><stop offset=".5" stop-color="#D9B96A"/>'
-    +'<stop offset="1" stop-color="#F3DFA8"/></linearGradient></defs>'
-    +'<circle class="ring-halo" cx="60" cy="60" r="52"/>'
-    +'<circle class="ring-track" cx="60" cy="60" r="52" stroke="url(#goldTrack)"/>'
-    +'<circle class="ring-inner" cx="60" cy="60" r="45.5"/>'
-    +'<circle class="ring-val" cx="60" cy="60" r="52" stroke="url(#goldRing)"'
-    +' stroke-dasharray="'+ringC.toFixed(1)+'" stroke-dashoffset="'+ringOff.toFixed(1)+'"/></svg>'
+    +'<span class="ring-disc"></span><span class="ring-trackline"></span>'
+    +'<span class="ring-innerline"></span>'
+    +'<span class="ring-arc" style="background:'+ringArcBg(pct)+'"></span>'
+    +(pct>0&&pct<100?'<span class="ring-cap" style="left:'+ringCapPos(pct).x+'%;top:'+ringCapPos(pct).y+'%"></span>':"")
     +'<div class="ring-center"><b>'+(total?pct+"%":"休")+"</b><span>"+(total?"今日完成":"休息日")+"</span></div></div>"
-    +'<div class="hero-glass-col">'
++'<div class="hero-glass-col">'
     +'<div class="hero-glass" aria-label="连续打卡 '+st.cur+' 天，本月补签卡剩 '+guardLeftToday()+' 张">'
     +'<span class="hg-ic">'+ICONS.flame+'</span><span class="hg-txt"><small>连续打卡</small>'
     +"<b>"+st.cur+' <i>天</i></b></span><span class="hg-guard" aria-hidden="true">补签卡 ×'+guardLeftToday()+'</span></div>'
@@ -8865,10 +8961,10 @@ function resetData(btn){
   }
 }
 
-function openModal(html,locked){
+function openModal(html,locked,cls){
   document.getElementById("modal").innerHTML=
     '<div class="overlay"'+(locked?"":' onclick="if(event.target===this)closeModal()"')
-    +'><div class="sheet" role="dialog">'+html+"</div></div>";
+    +'><div class="sheet'+(cls?" "+cls:"")+'" role="dialog">'+html+"</div></div>";
   document.body.style.overflow="hidden";
 }
 function closeModal(){
@@ -8918,7 +9014,7 @@ function openGuideByIndex(dayIdx,exIdx){
     +'<p class="sub">'+esc(exMeta(e))+(e.note?" · "+esc(e.note):"")+"</p>"
     +guideHtml(e.name,e.guide));
 }
-var editDraft=null, editDayIdx=null, editCalIdx=null, pickSelected={}, pickCat="胸", pickQuery="";
+var editDraft=null, editDayIdx=null, editCalIdx=null, pickSelected={}, pickCat="常用", pickQuery="";
 function openEditDay(i,calIdx){
   editDayIdx=i;editCalIdx=(calIdx==null?i:calIdx);
   editDraft=JSON.parse(JSON.stringify(state.plan[i]));
@@ -8926,8 +9022,9 @@ function openEditDay(i,calIdx){
 }
 function renderEditDay(){
   var d=editDraft;
-  var h=sheetHead("编辑周"+WEEK[editCalIdx==null?editDayIdx:editCalIdx]+"计划")
-    +'<div class="grid2"><div><label>标题</label><input id="edTitle" value="'+esc(d.title)+'"></div>'
+  var h=pickHeadHtml("编辑周"+WEEK[editCalIdx==null?editDayIdx:editCalIdx]+" · "+d.title,
+      d.exercises.length+" 个动作","closeModal()","focusCustom()")
+    +'<div class="edit-scroll"><div class="grid2"><div><label>标题</label><input id="edTitle" value="'+esc(d.title)+'"></div>'
     +'<div><label>类型</label><select id="edType">'
     +TYPES.map(function(t){return '<option'+(t===d.type?" selected":"")+">"+t+"</option>";}).join("")+"</select></div>"
     +'<div><label>时长（分钟）</label><input id="edDur" type="number" inputmode="numeric" min="0" value="'+(d.durationMin||"")+'"></div></div>'
@@ -8945,14 +9042,15 @@ function renderEditDay(){
       +'<div class="row"><div><label>备注</label><input value="'+esc(e.note||"")+'" onchange="draftSet('+i+',\'note\',this.value)"></div></div>'
       +"</div>";
   });
-  h+='<div class="row" style="margin-top:12px"><button class="btn" onclick="openPicker()">从动作库添加</button></div>'
+  h+='<div style="margin-top:14px"><button class="btn btn-big pick-open" onclick="openPicker()">'
+    +'<span class="po-plus">+</span>从动作库添加</button></div>'
     +'<h3>自定义动作</h3><div class="row"><input id="customName" placeholder="动作名称">'
     +'<button class="narrow" onclick="draftAddCustom()">添加</button></div>'
     +'<label style="margin-top:8px">自定义教学</label>'
     +'<textarea id="customGuide" placeholder="教学"></textarea>'
     +'<button class="btn btn-big" onclick="saveEditDay()">保存</button>'
-    +'<button class="btn-big" onclick="closeModal()">取消</button>';
-  openModal(h);
+    +'<button class="btn-big" onclick="closeModal()">取消</button></div>';
+  openModal(h,false,"pick-sheet");
 }
 function syncDraftHead(){
   var t=document.getElementById("edTitle");
@@ -8989,62 +9087,286 @@ function draftAddCustom(){
   editDraft.exercises.push(e);
   renderEditDay();toast("已添加 "+name);
 }
+function focusCustom(){
+  var el=document.getElementById("customName");
+  if(el){el.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){el.focus();},350);}
+}
 function saveEditDay(){
   syncDraftHead();
   state.plan[editDayIdx]=editDraft;
   save();closeModal();render();toast("计划已保存");
 }
-function openPicker(){
-  syncDraftHead();
-  pickSelected={};pickQuery="";
-  renderPicker();
+/* v101 添加动作页：左分类栏 + 右动作列表 + 底部已选条（参考运动App版式） */
+function pickHeadHtml(title,sub,backFn,customFn){
+  return '<div class="pick-head">'
+    +'<button class="pick-back" onclick="'+backFn+'" aria-label="返回">‹</button>'
+    +'<div class="pick-title">'+esc(title)+(sub?'<small>'+esc(sub)+'</small>':"")+'</div>'
+    +(customFn?'<button class="pick-custom" onclick="'+customFn+'">自定义</button>'
+              :'<span style="flex:0 0 38px"></span>')
+    +'</div>';
 }
-function renderPicker(){
-  var count=Object.keys(pickSelected).length;
-  var h='<div class="sheet-head"><h2>从动作库添加</h2>'
-    +'<button class="btn-sm" onclick="renderEditDay()">← 返回</button></div>'
-    +'<input type="search" placeholder="搜索动作" value="'+esc(pickQuery)+'" oninput="pickQuery=this.value;renderPickList()">'
-    +'<div class="chips">'+LIB.map(function(c){
-        return '<button class="chip'+(pickCat===c.label?" on":"")+'" onclick="pickCat=\''+c.label+'\';renderPicker()">'+c.label+" "+c.exercises.length+"</button>";
-      }).join("")+"</div>"
-    +'<div id="pickList">'+pickListHtml()+"</div>"
-    +'<button class="btn btn-big" id="pickConfirm" onclick="confirmPick()">添加已选（'+count+" 个）</button>"
-    +'';
-  openModal(h);
+function pickLibCat(name){
+  for(var i=0;i<LIB.length;i++)for(var j=0;j<LIB[i].exercises.length;j++)
+    if(LIB[i].exercises[j].name===name)return LIB[i].label;
+  return "";
+}
+function pickInPlan(name){
+  return !!(editDraft&&editDraft.exercises.some(function(e){return e.name===name;}));
+}
+function pickCustomItems(){
+  var seen={},out=[];
+  var scan=function(list){
+    (list||[]).forEach(function(e){
+      if(seen[e.name]||pickLibCat(e.name))return;
+      seen[e.name]=1;
+      out.push({cat:"自定义",custom:true,
+        ex:{name:e.name,sets:e.sets||3,reps:e.reps||"10-12",guide:e.guide||""}});
+    });
+  };
+  scan(editDraft?editDraft.exercises:[]);
+  state.plan.forEach(function(d){scan(d.exercises);});
+  return out;
+}
+function pickCommonItems(){
+  var freq={},order=[];
+  state.plan.forEach(function(d){d.exercises.forEach(function(e){
+    if(!freq[e.name]){freq[e.name]=0;order.push(e.name);}
+    freq[e.name]++;
+  });});
+  var names=order.filter(function(n){return pickLibCat(n);})
+    .sort(function(a,b){return freq[b]-freq[a]||order.indexOf(a)-order.indexOf(b);});
+  /* 当天已选的排最前 */
+  if(editDraft){
+    var inDay=editDraft.exercises.map(function(e){return e.name;})
+      .filter(function(n){return pickLibCat(n);});
+    names=inDay.concat(names.filter(function(n){return inDay.indexOf(n)<0;}));
+  }
+  var out=names.slice(0,18).map(function(n){
+    return {cat:pickLibCat(n),ex:libEx(n)};
+  });
+  if(out.length<8){ /* 新计划没什么常用时，每类先放第一个凑齐 */
+    LIB.forEach(function(c){
+      if(out.length>=12)return;
+      var e=c.exercises[0];
+      if(e&&!out.some(function(it){return it.ex.name===e.name;}))
+        out.push({cat:c.label,ex:e});
+    });
+  }
+  return out;
+}
+function pickItems(){
+  var q=pickQuery.trim();
+  if(q){
+    var out=[];
+    LIB.forEach(function(c){c.exercises.forEach(function(e){
+      var g=GUIDES[e.name];
+      if(e.name.indexOf(q)>=0||c.label.indexOf(q)>=0||(g&&g.m.indexOf(q)>=0))
+        out.push({cat:c.label,ex:e});
+    });});
+    pickCustomItems().forEach(function(it){
+      if(it.ex.name.indexOf(q)>=0)out.push(it);
+    });
+    return out;
+  }
+  if(pickCat==="常用")return pickCommonItems();
+  if(pickCat==="自定义")return pickCustomItems();
+  for(var i=0;i<LIB.length;i++)
+    if(LIB[i].label===pickCat)
+      return LIB[i].exercises.map(function(e){return {cat:pickCat,ex:e};});
+  return [];
+}
+var PICK_ICONS={
+  barbell:'<path d="M3 16h26M7 10v12M11 7v18M21 7v18M25 10v12"/>',
+  dumbbell:'<path d="M9 16h14M9 10v12M13 12v8M19 12v8M23 10v12"/>',
+  cable:'<circle cx="23" cy="7" r="3.4"/><path d="M23 10.4V20M23 20l-7 5M9 28h9M6 25l10-5"/>',
+  pullup:'<path d="M4 6h24M10 6v5M22 6v5"/><circle cx="16" cy="13" r="2.6"/><path d="M16 15.6V21M16 21l-4 6M16 21l4 6"/>',
+  row:'<circle cx="9" cy="8" r="2.6"/><path d="M11 11l7 4M18 15l6-2M18 15l-2 8M16 23l-6 4M16 23l7 3"/>',
+  press:'<circle cx="16" cy="12" r="2.8"/><path d="M16 15v7M16 22l-4 6M16 22l4 6M8 6l5 5M24 6l-5 5M5 6h6M21 6h6"/>',
+  curl:'<path d="M8 27V15a5 5 0 0 1 10 0"/><circle cx="21" cy="11" r="4"/><path d="M18 15l-3 4"/>',
+  pushdown:'<circle cx="10" cy="7" r="2.6"/><path d="M10 10v8M10 18l-3 9M10 18l5 8M12 12l9 6M21 18v6M17 24h8"/>',
+  squat:'<circle cx="13" cy="6" r="2.6"/><path d="M13 9l4 6-6 4M11 19l-1 8M11 19l8 2 1 6M17 15l7-3"/>',
+  hip:'<path d="M5 24h22M9 24l6-9 8 3 4-6"/><circle cx="8" cy="11" r="2.6"/><path d="M10 13l5 2"/>',
+  core:'<circle cx="9" cy="9" r="2.6"/><path d="M11 12l8 6M19 18l7-4M19 18l2 8M5 27h22"/>',
+  calf:'<path d="M12 5v13l-5 6h13l3 3"/><path d="M7 24h18M12 10h7"/>',
+  fly:'<circle cx="16" cy="9" r="2.6"/><path d="M16 12v8M16 20l-4 7M16 20l4 7M6 8a12 12 0 0 1 20 0M6 8l-2 5M26 8l2 5"/>',
+  bench:'<path d="M4 21h20M8 21v5M20 21v5M6 13h20M10 9v8M22 9v8"/>',
+  raise:'<circle cx="16" cy="10" r="2.6"/><path d="M16 13v8M16 21l-4 6M16 21l4 6M5 10l8 4M27 10l-8 4"/>',
+  deadlift:'<circle cx="11" cy="7" r="2.6"/><path d="M12 10l6 6M18 16v8M18 24H8M8 19v10M28 19v10M8 24h20"/>',
+  cardio:'<path d="M3 17h7l3-7 4 13 3-6h9"/>',
+  run:'<circle cx="20" cy="6" r="2.6"/><path d="M18 10l-5 6 5 4-1 7M13 16l-6 2M18 20l6 3M14 12l6 2"/>',
+  custom:'<path d="M21 5l6 6L13 25l-7 2 2-7z"/><path d="M18 8l6 6"/>',
+  star:'<path d="M16 5l3.2 7 7.6.8-5.6 5.1 1.5 7.5L16 21.6l-6.7 3.8 1.5-7.5L5.2 12.8l7.6-.8z"/>'
+};
+function pickIconKey(cat,name){
+  if(/绳索|面拉/.test(name))return "cable";
+  if(/引体|下拉/.test(name))return "pullup";
+  if(/划船/.test(name)&&cat!=="有氧")return "row";
+  if(/哑铃/.test(name))return "dumbbell";
+  if(/杠铃|史密斯|曲杆|T杠/.test(name))return "barbell";
+  if(/推举|肩推|阿诺德/.test(name))return "press";
+  if(/弯举/.test(name))return "curl";
+  if(/下压|臂屈伸/.test(name))return "pushdown";
+  if(/卧推|推胸|俯卧撑/.test(name))return "bench";
+  if(/飞鸟|夹胸/.test(name))return "fly";
+  if(/侧平举|前平举|直立划船|耸肩/.test(name))return "raise";
+  if(/硬拉|山羊挺身/.test(name))return "deadlift";
+  if(/深蹲|蹲|腿举|腿屈伸|腿弯举|弓步|箭步/.test(name))return "squat";
+  if(/提踵|腕|握力/.test(name))return "calf";
+  if(cat==="有氧")return /跑|爬坡|冲刺/.test(name)?"run":"cardio";
+  return {"胸":"bench","背":"row","肩":"press","二头":"curl","三头":"pushdown",
+    "腿":"squat","臀":"hip","腹":"core","前臂/小腿":"calf","自定义":"custom"}[cat]||"star";
+}
+function pickIcon(cat,name){
+  return '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" '
+    +'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    +PICK_ICONS[pickIconKey(cat,name)]+'</svg>';
+}
+function pickMeta(it){
+  var e=it.ex;
+  if(it.cat==="有氧"||/分钟/.test(e.reps))return esc(e.reps);
+  return e.sets+"组 × "+esc(e.reps);
+}
+function pickRowHtml(it){
+  var name=it.ex.name,inPlan=pickInPlan(name),sel=!!pickSelected[name];
+  var state=inPlan?"inplan":(sel?"sel":"");
+  return '<div class="pick-row">'
+    +'<span class="pick-ic">'+pickIcon(it.cat,name)+'</span>'
+    +'<button class="pick-main" onclick="pickGuide(\''+esc(name)+'\')" aria-label="查看 '+esc(name)+' 教学">'
+    +'<b>'+esc(name)+'</b><span>'+pickMeta(it)
+    +(inPlan?' · <span class="inplan-tag">已在计划</span>'
+      :(pickQuery.trim()||pickCat==="常用"?" · "+esc(it.cat==="前臂/小腿"?"前臂小腿":it.cat):""))
+    +'</span></button>'
+    +'<button class="pick-add '+state+'" onclick="togglePick(\''+esc(name)+'\')" '
+    +'aria-label="'+(inPlan?"从当天计划移除 ":sel?"取消选择 ":"选择 ")+esc(name)+'">'
+    +(inPlan||sel?"✓":"+")+'</button></div>';
 }
 function pickListHtml(){
-  var q=pickQuery.trim(),out=[];
-  LIB.forEach(function(c){
-    c.exercises.forEach(function(e){
-      var g=GUIDES[e.name];
-      if(q){
-        if(e.name.indexOf(q)>=0||c.label.indexOf(q)>=0||(g&&g.m.indexOf(q)>=0))out.push({cat:c.label,ex:e});
-      }else if(c.label===pickCat)out.push({cat:c.label,ex:e});
-    });
-  });
-  if(!out.length)return '<div class="empty">没找到</div>';
-  return out.map(function(it){
-    var sel=!!pickSelected[it.ex.name], g=GUIDES[it.ex.name];
-    return '<button class="lib-item'+(sel?" sel":"")+'" onclick="togglePick(\''+esc(it.ex.name)+'\')">'
-      +'<span class="box">✓</span><span class="grow"><b>'+esc(it.ex.name)+'</b>'
-      +'<div class="ex-meta">'+it.cat+" · "+it.ex.sets+" 组 × "+esc(it.ex.reps)+(g?" · "+esc(g.m):"")+"</div></span></button>";
-  }).join("");
+  var items=pickItems();
+  var head=pickQuery.trim()?"搜索结果":(pickCat==="前臂/小腿"?"前臂小腿":pickCat);
+  var h='<div class="pick-listhead"><b>'+esc(head)+'</b><span>'+items.length+' 个动作</span></div>';
+  if(!items.length)
+    h+='<div class="pick-empty">'+(pickCat==="自定义"&&!pickQuery.trim()
+      ?"还没有自定义动作":"没找到这个动作")+'</div>';
+  h+=items.map(pickRowHtml).join("");
+  if(pickCat==="自定义"&&!pickQuery.trim())
+    h+='<button class="pick-create" onclick="openCustomForm()"><span class="pick-ic">'
+      +pickIcon("自定义","")+'</span><span>创建自定义动作<small>自己命名，加入当天计划</small></span></button>';
+  return h;
+}
+function pickFootHtml(){
+  var n=Object.keys(pickSelected).length;
+  var names=Object.keys(pickSelected);
+  return '<span class="pf-ic"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" '
+    +'stroke-linecap="round" aria-hidden="true"><path d="M9 16h14M9 9v14M13 12v8M19 12v8M23 9v14"/></svg>'
+    +(n?'<span class="pf-badge">'+n+'</span>':"")+'</span>'
+    +'<span class="pf-txt">'+(n?"已选 "+n+" 个动作":"还没选动作")
+    +'<small>'+(n?esc(names.join("、")):"点右侧 + 选择，可跨分类多选")+'</small></span>'
+    +'<button class="pf-btn" '+(n?'onclick="confirmPick()"':"disabled")+'>添加</button>';
 }
 function renderPickList(){
   var el=document.getElementById("pickList");
   if(el)el.innerHTML=pickListHtml();
-  var btn=document.getElementById("pickConfirm");
-  if(btn)btn.textContent="添加已选（"+Object.keys(pickSelected).length+" 个）";
+  var foot=document.getElementById("pickFoot");
+  if(foot)foot.innerHTML=pickFootHtml();
+}
+function pickGoCat(c){
+  pickCat=c;pickQuery="";
+  renderPicker();
+  var on=document.querySelector(".pick-cat.on");
+  if(on&&on.scrollIntoView)on.scrollIntoView({block:"nearest"});
+}
+function openPicker(){
+  syncDraftHead();
+  pickSelected={};pickQuery="";pickCat="常用";
+  renderPicker();
+}
+function renderPicker(){
+  var cats=["常用"].concat(LIB.map(function(c){return c.label;})).concat(["自定义"]);
+  var dayTitle=editDraft?editDraft.title:"";
+  var h=pickHeadHtml("编辑周"+WEEK[editCalIdx==null?editDayIdx:editCalIdx]+" · "+dayTitle,
+      "添加动作","renderEditDay()","openCustomForm()")
+    +'<div class="pick-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    +'stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/>'
+    +'<path d="M20 20l-3.8-3.8"/></svg>'
+    +'<input type="search" placeholder="搜索动作" value="'+esc(pickQuery)+'" '
+    +'oninput="pickQuery=this.value;renderPickList()" aria-label="搜索动作"></div>'
+    +'<div class="pick-body"><div class="pick-cats" role="tablist" aria-label="动作分类">'
+    +cats.map(function(c){
+        return '<button class="pick-cat'+(pickCat===c&&!pickQuery.trim()?" on":"")
+          +'" role="tab" aria-selected="'+(pickCat===c)+'" onclick="pickGoCat(\''+c+'\')">'
+          +(c==="前臂/小腿"?"前臂小腿":c)+'</button>';
+      }).join("")
+    +'</div><div class="pick-listwrap" id="pickList">'+pickListHtml()+'</div></div>'
+    +'<div class="pick-foot" id="pickFoot">'+pickFootHtml()+'</div>';
+  openModal(h,false,"pick-sheet");
+}
+function pickGuide(name){
+  var guide="";
+  pickCustomItems().forEach(function(it){if(it.ex.name===name)guide=it.ex.guide||"";});
+  openModal(pickHeadHtml(name,"文字教学","renderPicker()",null)
+    +'<div class="edit-scroll">'+guideHtml(name,guide)
+    +'<button class="btn btn-big" onclick="renderPicker()">返回添加动作</button></div>',
+    false,"pick-sheet");
 }
 function togglePick(name){
-  if(pickSelected[name])delete pickSelected[name];else pickSelected[name]=1;
+  if(pickInPlan(name)){ /* 已在当天计划：再点对勾移除，并立即保存同步 */
+    editDraft.exercises=editDraft.exercises.filter(function(e){return e.name!==name;});
+    delete pickSelected[name];
+    state.plan[editDayIdx]=JSON.parse(JSON.stringify(editDraft));
+    save();renderPickList();toast("已移除 "+name);
+    return;
+  }
+  if(pickSelected[name])delete pickSelected[name];
+  else{
+    var custom=null;
+    pickCustomItems().forEach(function(it){if(it.ex.name===name)custom=it.ex;});
+    pickSelected[name]=custom
+      ?{sets:custom.sets,reps:custom.reps,guide:custom.guide||"",custom:true}
+      :{custom:false};
+  }
   renderPickList();
 }
 function confirmPick(){
   var names=Object.keys(pickSelected);
-  if(!names.length){toast("先勾选动作");return;}
-  names.forEach(function(n){editDraft.exercises.push(mkEx(n));});
-  renderEditDay();toast("已添加 "+names.length+" 个");
+  if(!names.length){toast("先点 + 选择动作");return;}
+  names.forEach(function(n){
+    var sel=pickSelected[n],e=mkEx(n);
+    if(sel&&sel.custom){e.sets=sel.sets;e.reps=sel.reps;e.guide=sel.guide||"";}
+    editDraft.exercises.push(e);
+  });
+  pickSelected={};
+  state.plan[editDayIdx]=JSON.parse(JSON.stringify(editDraft));
+  save();render();renderEditDay();
+  toast("已添加 "+names.length+" 个动作");
+}
+function openCustomForm(){
+  var h=pickHeadHtml("自定义动作","创建后直接加入当天计划","renderPicker()",null)
+    +'<div class="edit-scroll">'
+    +'<label>动作名称</label><input id="pickCustomName" placeholder="如：弹力带面拉">'
+    +'<div class="row" style="margin-top:10px">'
+    +'<div><label>组数</label><input id="pickCustomSets" type="number" inputmode="numeric" min="1" value="3"></div>'
+    +'<div><label>次数 / 时长</label><input id="pickCustomReps" value="10-12"></div></div>'
+    +'<label style="margin-top:10px">自定义教学</label>'
+    +'<textarea id="pickCustomGuide" placeholder="教学（可不填）"></textarea>'
+    +'<button class="btn btn-big" onclick="saveCustomForm()">创建并加入当天</button>'
+    +'<button class="btn-big" onclick="renderPicker()">取消</button></div>';
+  openModal(h,false,"pick-sheet");
+  var el=document.getElementById("pickCustomName");
+  if(el)setTimeout(function(){el.focus();},80);
+}
+function saveCustomForm(){
+  var name=document.getElementById("pickCustomName").value.trim();
+  if(!name){toast("先填动作名称");return;}
+  var e=mkEx(name);
+  var sets=parseInt(document.getElementById("pickCustomSets").value,10);
+  e.sets=sets>0?Math.min(20,sets):3;
+  e.reps=document.getElementById("pickCustomReps").value.trim()||"10-12";
+  e.guide=document.getElementById("pickCustomGuide").value.trim();
+  editDraft.exercises.push(e);
+  state.plan[editDayIdx]=JSON.parse(JSON.stringify(editDraft));
+  save();render();
+  pickCat="自定义";pickQuery="";
+  renderPicker();toast("已添加 "+name);
 }
 
 /* ============================================================
