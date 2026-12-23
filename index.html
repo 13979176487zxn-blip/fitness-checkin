@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v101">
+<meta name="app-version" content="v102">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -4494,6 +4494,86 @@ html[data-theme="dark"] .pick-foot{background:rgba(28,42,34,.92)}
   mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}
 .ring-cap{position:absolute;width:9px;height:9px;border-radius:50%;background:#C4DC8B;
   transform:translate(-50%,-50%);box-shadow:0 0 8px rgba(200,241,105,.65)}
+/* ══════════ v102 进度环端点 + 自绘底部选择器 ══════════
+   环：SVG 描边弧 round cap，端点圆头直径=弧宽、圆心在轨道
+   中心线上，不再有 conic 平切口 + 外扩小圆点；0% 不画弧，
+   100% 两端圆头在顶部相接闭合。 */
+.hero-ring .ring-svg{position:absolute;inset:0;width:100%;height:100%;
+  transform:rotate(-90deg);overflow:visible;filter:none}
+.hero-ring .ring-arc-line{fill:none;stroke:url(#ringArcGrad);stroke-width:9;
+  stroke-linecap:round}
+.ring-arc,.ring-cap{display:none}
+
+/* —— 选择字段（替代原生 select 的触发钮，外观同输入框） —— */
+.field-pick{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;
+  padding:11px 13px;background:var(--input);border:1.5px solid var(--line);
+  border-radius:14px;color:var(--ink);font-weight:650;text-align:left}
+.field-pick:hover{border-color:var(--accent)}
+.field-pick .fp-val{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field-pick .fp-chev{flex:none;display:flex;color:var(--sub)}
+.field-pick .fp-chev svg{width:17px;height:17px}
+
+/* —— 自绘底部选择器 —— */
+.opt-overlay{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;
+  justify-content:center;background:rgba(7,20,15,.52);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  animation:optFade .24s ease both}
+.opt-overlay.closing{animation:optFadeOut .2s ease both}
+@keyframes optFade{from{opacity:0}to{opacity:1}}
+@keyframes optFadeOut{from{opacity:1}to{opacity:0}}
+.opt-sheet{position:relative;width:100%;max-width:560px;max-height:86dvh;overflow-y:auto;
+  background:linear-gradient(180deg,#FFFFFF,#F7FAF7);border-radius:28px 28px 0 0;
+  padding:14px 16px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  box-shadow:0 -18px 50px rgba(10,32,24,.30),inset 0 1px 0 rgba(255,255,255,.9);
+  animation:optUp .34s cubic-bezier(.22,1,.36,1) both}
+.opt-overlay.closing .opt-sheet{animation:optDown .2s ease both}
+@keyframes optUp{from{transform:translateY(56px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes optDown{from{transform:none;opacity:1}to{transform:translateY(56px);opacity:0}}
+.opt-sheet::before{content:"";position:absolute;top:9px;left:50%;transform:translateX(-50%);
+  width:44px;height:5px;border-radius:99px;background:linear-gradient(90deg,var(--gold,#C6A15B),#D9BC7E)}
+.opt-head{display:flex;align-items:center;gap:10px;margin:12px 2px 12px}
+.opt-head h2{flex:1;min-width:0;margin:0;font-size:19px;font-weight:850;letter-spacing:-.01em}
+.opt-head h2::before{display:none}
+.opt-cancel{flex:none;min-height:38px;padding:7px 16px;border-radius:99px;
+  background:var(--soft);border:1px solid var(--line);color:var(--sub);font-weight:750;font-size:14px}
+.opt-list{display:flex;flex-direction:column;gap:8px}
+.opt-item{display:flex;align-items:center;gap:13px;width:100%;text-align:left;
+  padding:11px 14px 11px 11px;border-radius:19px;background:var(--card);
+  border:1.5px solid var(--line);box-shadow:0 2px 10px rgba(18,43,35,.04)}
+.opt-item:hover{border-color:#B9D2C2}
+.opt-item:active{transform:scale(.985)}
+.opt-ic{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
+  color:var(--deep2,#1E5C49);
+  background:linear-gradient(145deg,#EDF4EE,#E0EDE3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(30,92,73,.08)}
+.opt-ic svg{width:24px;height:24px}
+.opt-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.opt-txt b{font-size:16.5px;font-weight:800}
+.opt-txt small{font-size:12.5px;color:var(--sub);font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt-check{flex:none;width:27px;height:27px;border-radius:50%;
+  border:1.8px solid #C9D6CC;display:grid;place-items:center;color:transparent}
+.opt-check svg{width:15px;height:15px}
+.opt-item.on{border-color:var(--gold,#C6A15B);
+  background:linear-gradient(120deg,#EFF6EF,#F7F3E4);
+  box-shadow:0 6px 18px rgba(30,92,73,.10),inset 0 1px 0 rgba(255,255,255,.9)}
+.opt-item.on .opt-ic{color:#fff;
+  background:linear-gradient(145deg,#2E7D63,#123B30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(18,59,48,.28)}
+.opt-item.on .opt-check{background:linear-gradient(145deg,#2E7D63,#123B30);
+  border-color:transparent;color:#fff;box-shadow:0 4px 10px rgba(18,59,48,.30)}
+html[data-theme="dark"] .opt-sheet{background:linear-gradient(180deg,#182219,#121A14)}
+html[data-theme="dark"] .opt-ic{background:linear-gradient(145deg,#223128,#1B2820);color:#BFE3CC}
+html[data-theme="dark"] .opt-item.on{background:linear-gradient(120deg,#1E2E22,#2A2A1C)}
+html[data-theme="dark"] .opt-check{border-color:#3A4A3E}
+@media(min-width:700px){.opt-overlay{align-items:center;padding:20px}
+  .opt-sheet{border-radius:28px}}
+@media(max-width:360px){.opt-sheet{padding-left:13px;padding-right:13px}
+  .opt-ic{width:42px;height:42px;border-radius:13px}
+  .opt-txt b{font-size:15.5px}}
+@media(prefers-reduced-motion:reduce){
+  .opt-overlay,.opt-sheet,.opt-overlay.closing,.opt-overlay.closing .opt-sheet{animation:none}}
+
 
 </style>
 </head>
@@ -5550,17 +5630,24 @@ function viewToday(){
      右上头像）→ 深绿 hero 卡：左侧金色玻璃进度环，右侧三张毛玻璃
      小卡（连续打卡/今日进度/预计用时），金色地形线+人物剪影纹理，
      底部紧凑周历。补签卡余量并入连续打卡小卡。 */
-  var ringArcBg=function(p){
-    if(p>=100)return "conic-gradient(from 0deg,#EAD9A8 0%,#D9B96A 30%,#C4DC8B 50%,#D9B96A 70%,#EAD9A8 100%)";
-    if(p<=0)return "transparent";
-    return "conic-gradient(from 0deg,#EAD9A8 0%,#D9B96A "+(p*0.55).toFixed(1)
-      +"%,#C4DC8B "+p+"%,transparent "+p+"%)";
+  /* v102 进度弧：SVG 描边 + round cap。dash 长扣掉一个弧宽、
+     起点前移半个弧宽，两端圆头的外缘正好落在 0 与 pct 角度上：
+     起点圆头与轨道对齐不外凸，终点圆头直径=弧宽不外扩；
+     0% 不画弧（避免 round cap 在零长 dash 上留一个点），
+     100% 两圆头在顶部相接、渐变连续闭合无凸点无接缝。 */
+  var ringArcSvg=function(p){
+    if(p<=0)return "";
+    var R=60,W=9,C=2*Math.PI*R;
+    /* 100% 画完整实心环：两圆头相接会留一道小腰线，整圈描边最干净 */
+    var dash=p>=100?"":(' stroke-dasharray="'
+      +Math.max(0.1,p/100*C-W).toFixed(2)+" "
+      +(C-Math.max(0.1,p/100*C-W)).toFixed(2)+'" stroke-dashoffset="'+(-W/2)+'"');
+    return '<svg class="ring-svg" viewBox="0 0 136 136" aria-hidden="true">'
+      +'<defs><linearGradient id="ringArcGrad" x1="1" y1="0" x2="0" y2="1">'
+      +'<stop offset="0" stop-color="#EAD9A8"/><stop offset=".45" stop-color="#D9B96A"/>'
+      +'<stop offset="1" stop-color="#C4DC8B"/></linearGradient></defs>'
+      +'<circle class="ring-arc-line" cx="68" cy="68" r="'+R+'"'+dash+'/></svg>';
   };
-  var ringCapPos=function(p){
-    var a=(p/100)*2*Math.PI-Math.PI/2;
-    return {x:(50+45.2*Math.cos(a)).toFixed(2),y:(50+45.2*Math.sin(a)).toFixed(2)};
-  };
-  var ringC=2*Math.PI*52, ringOff=ringC*(1-pct/100);
   var clockIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
   var checkIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>';
   var h='<div class="today-head"><div class="th-main">'
@@ -5584,8 +5671,7 @@ function viewToday(){
     +'<div class="hero-ring" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="今日训练进度 '+pct+'%">'
     +'<span class="ring-disc"></span><span class="ring-trackline"></span>'
     +'<span class="ring-innerline"></span>'
-    +'<span class="ring-arc" style="background:'+ringArcBg(pct)+'"></span>'
-    +(pct>0&&pct<100?'<span class="ring-cap" style="left:'+ringCapPos(pct).x+'%;top:'+ringCapPos(pct).y+'%"></span>':"")
+    +ringArcSvg(pct)
     +'<div class="ring-center"><b>'+(total?pct+"%":"休")+"</b><span>"+(total?"今日完成":"休息日")+"</span></div></div>"
 +'<div class="hero-glass-col">'
     +'<div class="hero-glass" aria-label="连续打卡 '+st.cur+' 天，本月补签卡剩 '+guardLeftToday()+' 张">'
@@ -8753,11 +8839,9 @@ function viewRecord(){
   if(addOpen){
     h+='<div class="acc-body"><div class="grid2" style="margin-top:12px">'
       +'<div><label for="wDate">日期</label><input id="wDate" type="date" max="'+todayKey()+'" value="'+todayKey()+'"></div>'
-      +'<div><label for="wType">类型</label><select id="wType">'
-      +TYPES.concat(["爬楼机","跑步"]).map(function(t){return "<option>"+t+"</option>";}).join("")+"</select></div>"
+      +'<div><label>类型</label>'+optFieldHtml("wType","类型",TYPES[0])+"</div>"
       +'<div><label for="wDur">时长（分钟）</label><input id="wDur" type="number" inputmode="numeric" min="1" value="60"></div>'
-      +'<div><label for="wInt">强度</label><select id="wInt">'
-      +INTENS.map(function(t){return '<option'+(t==="适中"?" selected":"")+">"+t+"</option>";}).join("")+"</select></div>"
+      +'<div><label>强度</label>'+optFieldHtml("wInt","强度","适中")+"</div>"
       +'</div><button class="btn btn-big" onclick="addWorkout()">添加打卡</button>'
       +'</div>';
   }
@@ -8961,6 +9045,102 @@ function resetData(btn){
   }
 }
 
+/* ═══ v102 自绘底部选择器：全 App 原生 select 下拉全部替换 ═══
+   字段 = 隐藏 input（id 不变，原有 .value 读取照常）+ 触发钮；
+   点钮从底部弹出选择层（独立于 #modal，编辑页里打开不毁草稿），
+   点选即回填并关闭，点遮罩/取消不改值。 */
+var OPT_PICKERS={
+  edType:{title:"训练类型",options:function(){return TYPES;}},
+  wType:{title:"训练类型",options:function(){return TYPES.concat(["爬楼机","跑步"]);}},
+  wInt:{title:"训练强度",options:function(){return INTENS;}}
+};
+var OPT_SUBS={
+  "力量":"器械与自重抗阻训练","有氧":"跑步、骑行、心肺耐力",
+  "瑜伽拉伸":"柔韧、放松与恢复","球类":"篮球、羽毛球等球类运动",
+  "户外":"徒步、登山与户外活动","其他":"其他形式的运动",
+  "爬楼机":"爬楼机有氧","跑步":"户外或跑步机跑步",
+  "轻松":"呼吸平稳，能轻松聊天","适中":"微微出汗，节奏刚好",
+  "高强度":"大汗淋漓，全力冲刺"
+};
+function optIcon(name){
+  var p={
+    "力量":'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+    "有氧":'<path d="M3 12h4l2.5-6 4 11 2.5-5H21"/>',
+    "瑜伽拉伸":'<circle cx="12" cy="5" r="2.2"/><path d="M12 8v4M5 20c2.2-1.6 4.5-2.4 7-2.4S16.8 18.4 19 20M7.5 11.5L12 13l4.5-1.5"/>',
+    "球类":'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6c2 1.8 2 10.2 0 12M18 6c-2 1.8-2 10.2 0 12"/>',
+    "户外":'<circle cx="17.5" cy="6.5" r="2.5"/><path d="M3 20l6-9 4 5 3-3.5L21 20z"/>',
+    "其他":'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+    "爬楼机":'<path d="M4 20h4v-4h4v-4h4V8h4"/><circle cx="15" cy="4.5" r="1.8"/>',
+    "跑步":'<circle cx="14.5" cy="4.5" r="2"/><path d="M13 8l-3.5 3L6 10M9.5 11L8 15l-3.5 3M8 15l3.5 2 1 4M13 8l3 2.5L19.5 12"/>',
+    "轻松":'<path d="M5 19C5 11 11 5 20 4c-.5 9-5.5 15-13 15M5 19c2-5 5-8.5 9-11"/>',
+    "适中":'<path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1.4"/>',
+    "高强度":'<path d="M12 3c1 3.5-3.5 5.5-3.5 9a3.8 3.8 0 0 0 7.6 0c0-1.8-1-3-1.9-4.2-.3 1-.9 1.7-1.7 2.1C13.3 7.4 13 5 12 3z"/><path d="M6.5 13.5A6.5 6.5 0 1 0 17.5 13"/>'
+  }[name]||'<circle cx="12" cy="12" r="8"/>';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
+    +'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+"</svg>";
+}
+function optFieldHtml(id,label,val){
+  return '<input type="hidden" id="'+id+'" value="'+esc(val)+'">'
+    +'<button type="button" class="field-pick" data-pick-for="'+id+'" '
+    +'onclick="openOptPicker(\''+id+'\')" aria-haspopup="listbox" '
+    +'aria-label="'+esc(label)+"："+esc(val)+'，点击选择">'
+    +'<span class="fp-val">'+esc(val)+'</span>'
+    +'<span class="fp-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" '
+    +'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
+    +'<path d="M6 9.5l6 6 6-6"/></svg></span></button>';
+}
+var optPickTarget=null;
+function openOptPicker(id){
+  var cfg=OPT_PICKERS[id], input=document.getElementById(id);
+  if(!cfg||!input)return;
+  optPickTarget=id;
+  var cur=input.value;
+  var root=document.getElementById("optPickerRoot");
+  if(!root){root=document.createElement("div");root.id="optPickerRoot";document.body.appendChild(root);}
+  root.innerHTML='<div class="opt-overlay" onclick="if(event.target===this)closeOptPicker()">'
+    +'<div class="opt-sheet" role="dialog" aria-modal="true" aria-label="'+esc(cfg.title)+'">'
+    +'<div class="opt-head"><h2>'+esc(cfg.title)+'</h2>'
+    +'<button type="button" class="opt-cancel" onclick="closeOptPicker()">取消</button></div>'
+    +'<div class="opt-list" role="listbox" aria-label="'+esc(cfg.title)+'">'
+    +cfg.options().map(function(o){
+      var on=o===cur;
+      return '<button type="button" class="opt-item'+(on?" on":"")+'" role="option" '
+        +'aria-selected="'+on+'" onclick="chooseOpt(\''+esc(o)+'\')">'
+        +'<span class="opt-ic" aria-hidden="true">'+optIcon(o)+'</span>'
+        +'<span class="opt-txt"><b>'+esc(o)+'</b>'
+        +(OPT_SUBS[o]?'<small>'+esc(OPT_SUBS[o])+'</small>':"")+'</span>'
+        +'<span class="opt-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" '
+        +'stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'
+        +'<path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>';
+    }).join("")
+    +"</div></div></div>";
+  document.addEventListener("keydown",optPickKey);
+}
+function optPickKey(e){if(e.key==="Escape")closeOptPicker();}
+function closeOptPicker(){
+  var root=document.getElementById("optPickerRoot");
+  document.removeEventListener("keydown",optPickKey);
+  optPickTarget=null;
+  if(!root||!root.firstChild)return;
+  var ov=root.firstChild;
+  ov.classList.add("closing");
+  setTimeout(function(){if(ov.parentNode===root)root.innerHTML="";},210);
+}
+function chooseOpt(val){
+  var id=optPickTarget, input=id?document.getElementById(id):null;
+  if(input){
+    input.value=val;
+    var btn=document.querySelector('[data-pick-for="'+id+'"]');
+    if(btn){
+      var v=btn.querySelector(".fp-val");if(v)v.textContent=val;
+      var lb=btn.getAttribute("aria-label")||"";
+      btn.setAttribute("aria-label",lb.replace(/：.*，点击选择$/,"："+val+"，点击选择"));
+    }
+    input.dispatchEvent(new Event("change",{bubbles:true}));
+  }
+  closeOptPicker();
+}
+
 function openModal(html,locked,cls){
   document.getElementById("modal").innerHTML=
     '<div class="overlay"'+(locked?"":' onclick="if(event.target===this)closeModal()"')
@@ -9025,8 +9205,7 @@ function renderEditDay(){
   var h=pickHeadHtml("编辑周"+WEEK[editCalIdx==null?editDayIdx:editCalIdx]+" · "+d.title,
       d.exercises.length+" 个动作","closeModal()","focusCustom()")
     +'<div class="edit-scroll"><div class="grid2"><div><label>标题</label><input id="edTitle" value="'+esc(d.title)+'"></div>'
-    +'<div><label>类型</label><select id="edType">'
-    +TYPES.map(function(t){return '<option'+(t===d.type?" selected":"")+">"+t+"</option>";}).join("")+"</select></div>"
+    +'<div><label>类型</label>'+optFieldHtml("edType","类型",d.type)+"</div>"
     +'<div><label>时长（分钟）</label><input id="edDur" type="number" inputmode="numeric" min="0" value="'+(d.durationMin||"")+'"></div></div>'
     +"<h3>动作（"+d.exercises.length+" 个）</h3>";
   if(!d.exercises.length)h+='<div class="empty">暂无动作</div>';
