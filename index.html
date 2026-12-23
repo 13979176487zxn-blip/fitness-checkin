@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v98">
+<meta name="app-version" content="v99">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -960,7 +960,7 @@ label{font-size:12.5px;font-weight:600}
 .acc{margin:14px 0}
 .acc-head{padding:15px 8px 15px 15px;min-height:66px}
 .acc-head .acc-t b{font-size:16.5px;font-weight:750}
-.acc-head .acc-t>span{font-size:12.5px;margin-top:2px}
+.acc-head .acc-t>span{font-size:12px;margin-top:2px}
 .acc-body{padding:4px 18px 20px}
 .acc-chev{width:32px;height:32px;background:var(--soft)}
 .acc.open .acc-chev{background:var(--accent-soft);color:var(--accent)}
@@ -1123,7 +1123,7 @@ main{max-width:800px;padding:10px 14px 6px}
 .sync-bar{max-width:800px;padding:10px 18px 0}
 .page-head{margin:8px 2px 10px;align-items:center}
 .page-head h1{font-size:25px}
-.page-head .sub{font-size:12.5px;margin-top:2px}
+.page-head .sub{font-size:12px;margin-top:2px}
 .card{padding:16px;margin:12px 0}
 .acc{margin:10px 0}
 .acc-head{min-height:58px;padding:10px 6px 10px 13px}
@@ -4060,6 +4060,235 @@ body[data-tab="today"] .today-ex .tick{box-shadow:none;border-color:#C9D6CC}
 @media (prefers-reduced-motion: reduce){
   .hero-ring .ring-val,.duo-bar i{transition:none}
 }
+
+/* ══════════ v99 定稿图对齐修正（实际 vs 预览逐项）══════════
+   去 hero 周历、金环轨道+高光 bloom、剪影融合、窄玻璃卡、
+   动作行单层细环+重量纯文字、共N项、双卡/按钮上首屏、贴底底栏 */
+body{padding-bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+main{padding:12px 16px 10px}
+
+/* —— 贴底毛玻璃底栏：细线图标，选中深绿+金短线+微光 —— */
+nav{left:0;right:0;bottom:0;max-width:none;margin:0;border:none;border-radius:0;
+  border-top:1px solid rgba(18,43,35,.09);
+  padding:7px 10px calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:rgba(255,255,255,.88);backdrop-filter:blur(20px) saturate(1.6);
+  -webkit-backdrop-filter:blur(20px) saturate(1.6);
+  box-shadow:0 -8px 28px rgba(18,43,35,.07)}
+html[data-theme="dark"] nav{background:rgba(18,28,22,.9);border-top-color:rgba(255,255,255,.08)}
+nav button{min-height:50px;border-radius:12px;font-size:11px;font-weight:650;
+  color:#8A968F;background:transparent;box-shadow:none;gap:3px;padding:4px 0 7px}
+nav button .ic svg{width:23px;height:23px}
+nav button .ic-home{fill:none}
+nav button:nth-child(n).on{background:transparent;color:#123B30;font-weight:850;box-shadow:none}
+nav button:nth-child(n).on .ic{color:#1E5C49;
+  filter:drop-shadow(0 2px 7px rgba(30,92,73,.38))}
+nav button:nth-child(n).on .ic-home{fill:currentColor}
+nav button:nth-child(n).on::after{bottom:1px;width:18px;margin-left:-9px;height:2.5px;
+  background:linear-gradient(90deg,#1E5C49,#C6A15B);
+  box-shadow:0 1px 6px rgba(198,161,91,.55)}
+html[data-theme="dark"] nav button:nth-child(n).on{color:#EAF3EC}
+html[data-theme="dark"] nav button:nth-child(n).on .ic{color:#8FD0AE}
+
+/* —— 今日标题区贴近定稿：大标题更紧 —— */
+.today-head{margin:6px 2px 13px}
+.today-date{font-size:13.5px}
+.today-head h1{font-size:40px;line-height:1.1;margin:4px 0 5px;letter-spacing:0}
+.today-motto{font-size:14.5px}
+.ava-today{width:44px;height:44px}
+.today-ava-btn{margin-top:15px}
+
+/* —— Hero：深邃墨绿+右上光晕+剪影融合+斜射光泽 —— */
+.hero.hero-v98{padding:15px 16px;margin:0 0 15px;border-radius:24px;
+  background:
+    radial-gradient(300px 190px at 104% -12%,rgba(247,231,184,.42),rgba(234,217,168,.12) 46%,transparent 68%),
+    radial-gradient(280px 210px at -12% 118%,rgba(53,163,124,.32),transparent 65%),
+    linear-gradient(150deg,#20634E 0%,#123B30 52%,#07231A 122%);
+  box-shadow:inset 0 0 0 1px rgba(216,183,106,.42),inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 -18px 34px rgba(3,16,11,.35),
+    0 22px 44px rgba(11,42,32,.32),0 4px 12px rgba(11,42,32,.18)}
+.hero-sil{position:absolute;right:0;top:0;height:100%;width:132px;object-fit:cover;
+  object-position:right center;pointer-events:none;opacity:1;
+  filter:brightness(1.42) contrast(1.08) saturate(1.12);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 40%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 40%)}
+.hero-sheen{position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(112deg,transparent 26%,rgba(255,242,205,.13) 44%,
+    rgba(255,255,255,.05) 52%,transparent 66%),
+    linear-gradient(180deg,rgba(255,255,255,.10),transparent 34%)}
+.hero-topo{width:82%;height:100%;opacity:.85;z-index:0}
+.hero-v98-main{z-index:2;gap:14px;justify-content:flex-start}
+
+/* 金环：0% 轨道也是金色细环+柔光 bloom，进度弧金→柠檬 */
+.hero-ring{width:136px;height:136px}
+.hero-ring svg{filter:drop-shadow(0 0 7px rgba(227,197,124,.55))
+  drop-shadow(0 0 20px rgba(216,183,106,.28))}
+.hero-ring .ring-halo{fill:none;stroke:rgba(227,197,124,.30);stroke-width:13;
+  filter:blur(7px)}
+.hero-ring .ring-track{fill:rgba(4,22,16,.34);stroke:url(#goldTrack);stroke-width:7;opacity:1}
+.hero-ring .ring-inner{fill:none;stroke:rgba(234,217,168,.30);stroke-width:1}
+.hero-ring .ring-val{stroke-width:7.5;
+  filter:drop-shadow(0 0 5px rgba(247,231,184,.9)) drop-shadow(0 0 14px rgba(200,241,105,.45))}
+.ring-center b{font-size:35px;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.ring-center span{font-size:11.5px}
+
+/* 毛玻璃小卡：更窄更精致，边缘高光 */
+.hero-glass-col{flex:none;width:140px;gap:6px}
+.hero-glass{position:relative;padding:5px 11px;border-radius:14px;gap:7px;
+  background:linear-gradient(150deg,rgba(255,255,255,.20),rgba(255,255,255,.06) 58%,rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.06),
+    inset 1px 0 0 rgba(255,255,255,.14),0 8px 20px rgba(4,20,14,.26)}
+.hg-ic{width:24px;height:24px;color:#EAD9A8;
+  filter:drop-shadow(0 1px 5px rgba(234,217,168,.45))}
+.hg-ic svg{width:21px;height:21px}
+.hg-txt small{font-size:11px;color:rgba(234,243,236,.78)}
+.hg-txt b{font-size:17.5px;line-height:1.22}
+.hg-txt b i{font-size:11.5px}
+.hg-guard{position:absolute;bottom:7px;right:8px;font-size:9px;font-weight:700;
+  color:#EAD9A8;border:1px solid rgba(234,217,168,.42);border-radius:99px;
+  padding:1px 6px;line-height:1.5;background:rgba(198,161,91,.16);white-space:nowrap}
+
+/* —— 今日动作：共N项 + 分组白卡干净列表 —— */
+body[data-tab="today"] .today-ex-card{margin:0 0 12px}
+body[data-tab="today"] .today-ex-card .sec-head{margin:0 2px 9px;align-items:baseline}
+body[data-tab="today"] .today-ex-card .sec-head h2{font-size:20.5px}
+.sec-more{margin-left:auto;border:none;background:none;padding:4px 0;min-height:0;
+  font-size:13.5px;font-weight:650;color:var(--sub);cursor:pointer;font-family:inherit}
+.sec-more span{color:#B7C2BA;font-size:16px;font-weight:700}
+body[data-tab="today"] .today-ex-list{border-radius:20px;padding:0;gap:0}
+body[data-tab="today"] .today-ex .ex-row{gap:9px;padding:9px 15px 9px 13px;min-height:54px}
+/* 单层细环（修双层粗环）；完成深绿实心+金细外圈高光 */
+body[data-tab="today"] .today-ex .tick{width:40px;height:40px;min-height:40px;
+  margin:0;border:none;background:transparent;box-shadow:none}
+body[data-tab="today"] .today-ex .tick::before{width:27px;height:27px;
+  border:1.5px solid #D3DCD5;background:var(--card);box-shadow:none}
+body[data-tab="today"] .today-ex.next .tick::before{border-color:#1E5C49;border-width:1.8px;
+  box-shadow:0 0 0 3px rgba(30,92,73,.10)}
+body[data-tab="today"] .today-ex .tick.on{border:none;background:transparent;font-size:14px}
+body[data-tab="today"] .today-ex .tick.on::before{border-color:transparent;
+  background:linear-gradient(150deg,#2E7D63,#123B30);
+  box-shadow:0 0 0 2px #fff,0 0 0 3.5px rgba(198,161,91,.85),
+    0 5px 12px rgba(18,59,48,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+html[data-theme="dark"] body[data-tab="today"] .today-ex .tick.on::before{
+  box-shadow:0 0 0 2px var(--card),0 0 0 3.5px rgba(198,161,91,.7),0 5px 12px rgba(0,0,0,.4)}
+body[data-tab="today"] .today-ex .ex-name{font-size:16.5px;font-weight:760;line-height:1.3}
+body[data-tab="today"] .today-ex.done .ex-name,body[data-tab="today"] .today-ex.done .ex-name-t{color:var(--ink)}
+body[data-tab="today"] .today-ex .ex-undo{text-decoration:none;color:#9AA8A0;font-size:11.5px}
+body[data-tab="today"] .today-ex .ex-meta{font-size:13px;color:var(--sub)}
+body[data-tab="today"] .today-ex .next-tag{font-size:9.5px;padding:2.5px 7px;letter-spacing:.03em}
+body[data-tab="today"] .today-ex .ex-right{gap:3px;align-items:center}
+body[data-tab="today"] .today-ex .ex-chev{width:20px;height:36px;min-height:36px;color:#C2CCC4}
+body[data-tab="today"] .today-ex .ex-chev svg{width:15px;height:15px}
+body[data-tab="today"] .today-ex.open .ex-chev svg{transform:rotate(90deg)}
+/* 重量默认纯文字「55 kg ›」，点按展开小步进 */
+.load-wrap{display:inline-flex;align-items:center;gap:6px}
+.load-show{border:none;background:none;padding:8px 2px;min-height:0;cursor:pointer;
+  font-family:inherit;font-size:16px;font-weight:560;color:#46544B;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.load-show b{font-weight:650;color:var(--ink)}
+.load-show.is-zero,.load-show.is-zero b{color:#A7B3AA}
+html[data-theme="dark"] .load-show{color:var(--sub)}
+html[data-theme="dark"] .load-show b{color:var(--ink)}
+body[data-tab="today"] .today-ex .load-wrap:not(.open) .load-step{display:none}
+body[data-tab="today"] .today-ex .load-wrap.open .load-step{display:inline-flex}
+.load-wrap.open .load-show{display:none}
+.load-wrap.open .load-step{display:inline-flex;height:34px;border:1px solid #DCE5DE;
+  border-radius:99px;background:#F7FAF7;overflow:hidden;align-items:stretch}
+html[data-theme="dark"] .load-wrap.open .load-step{background:var(--soft);border-color:var(--line)}
+.load-wrap.open .load-step button{flex:none;width:25px;min-height:0;padding:0;border:none;
+  background:transparent;color:#1E5C49;font-size:17px;font-weight:800;line-height:1;cursor:pointer}
+.load-wrap.open .load-field{display:flex;align-items:center;gap:1px;padding:0 1px}
+.load-wrap.open .load-step input{width:38px;min-height:0;height:100%;padding:0;border:none;
+  background:transparent;box-shadow:none;text-align:right;font-size:15px;font-weight:800;
+  color:var(--ink);font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.load-wrap.open .load-step input:focus{outline:none;border:none;box-shadow:none}
+.load-wrap.open .load-unit{font-size:10.5px;font-weight:700;color:var(--sub)}
+body[data-tab="today"] .today-ex:has(.load-wrap.open) .next-tag{display:none}
+.load-done{display:none;border:none;background:none;padding:6px 2px;min-height:0;cursor:pointer;
+  font-family:inherit;font-size:13px;font-weight:800;color:#1E5C49;white-space:nowrap}
+.load-wrap.open .load-done{display:block}
+html[data-theme="dark"] .load-done{color:#8FD0AE}
+
+/* —— 双卡收紧上首屏 —— */
+.today-diet-duo{gap:11px;margin:0 0 12px}
+.duo-card{border-radius:20px;padding:12px 14px 11px}
+.duo-sub{font-size:11px;white-space:nowrap;letter-spacing:-.01em}
+.duo-num{margin-top:8px}
+.duo-num b{font-size:29px}
+.duo-bar{height:5px;margin-top:9px}
+.duo-sub{margin-top:8px}
+
+/* —— 完成按钮在双卡下方：深绿+顶部 sheen+金边微光 —— */
+body[data-tab="today"] .today-cta{position:static;width:100%;margin:0;min-height:54px;
+  border-radius:16px;font-size:16px;font-weight:800;letter-spacing:.05em;color:#fff;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 46%),
+    linear-gradient(118deg,#20634E,#123B30 68%,#0B2A20);
+  box-shadow:inset 0 0 0 1px rgba(216,183,106,.45),inset 0 1px 0 rgba(255,255,255,.30),
+    0 16px 32px rgba(18,59,48,.30),0 3px 10px rgba(18,59,48,.18)}
+body[data-tab="today"] .today-cta.all-done{
+  background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0) 46%),
+    linear-gradient(118deg,#2E7D63,#1E5C49 70%);
+  box-shadow:inset 0 0 0 1px rgba(234,217,168,.65),inset 0 1px 0 rgba(255,255,255,.32),
+    0 16px 34px rgba(30,92,73,.38),0 0 0 2px rgba(200,241,105,.35)}
+body[data-tab="today"] .today-cta.is-done{background:#EAF1EC;color:#123B30;
+  box-shadow:inset 0 0 0 1px rgba(30,92,73,.16)}
+.cta-arrow{display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:27px;height:27px;margin-left:9px;border-radius:50%;
+  border:1.2px solid rgba(234,217,168,.75);color:#EAD9A8;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 0 10px rgba(216,183,106,.35)}
+.cta-arrow svg{width:15px;height:15px}
+.cta-burn{text-align:center;margin:7px 0 12px;font-size:12px}
+
+@media(min-width:560px){.hero-v98-main{max-width:452px;margin:0 auto}.hero-sil{width:150px}}
+@media(max-width:380px){
+  .today-head h1{font-size:36px}
+  .hero-ring{width:122px;height:122px}
+  .ring-center b{font-size:31px}
+  .hero-glass-col{width:130px}
+  .hg-txt b{font-size:16px}
+  .hero-sil{width:88px}
+  .load-show{font-size:15px}
+  body[data-tab="today"] .today-ex .ex-row{padding:10px 12px 10px 11px;gap:7px}
+  body[data-tab="today"] .today-ex .ex-name{font-size:15.5px}
+}
+
+/* —— v99 排行榜：头像进奖牌圆面 + 名次小徽章 —— */
+.pod.p1 .medal-wrap{height:100px}
+.pod.p2 .medal-wrap,.pod.p3 .medal-wrap{height:70px}
+.pod .medal{position:relative;overflow:visible}
+.medal.m1{width:68px;height:68px}
+.medal.m2,.medal.m3{width:58px;height:58px}
+.medal-ava{position:absolute;inset:5px;border-radius:50%;overflow:hidden;display:block;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 1px 4px rgba(60,40,0,.25)}
+.medal-ava .ava-medal{width:100%;height:100%;font-size:24px;border-radius:50%}
+.pod.p2 .medal-ava .ava-medal,.pod.p3 .medal-ava .ava-medal{font-size:21px}
+.medal-rank{position:absolute;right:-7px;bottom:-5px;z-index:2;width:23px;height:23px;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:900;line-height:1;
+  box-shadow:0 0 0 2px #fff,0 3px 8px rgba(60,40,0,.30),inset 0 1px 0 rgba(255,255,255,.65)}
+.medal.m1 .medal-rank{background:radial-gradient(circle at 32% 28%,#FFF0B8,#F2C230 58%,#C98F06);color:#5C4303}
+.medal.m2 .medal-rank{background:radial-gradient(circle at 32% 28%,#FFFFFF,#D7E4EC 58%,#9DB4C2);color:#3C4F5E}
+.medal.m3 .medal-rank{background:radial-gradient(circle at 32% 28%,#FBE7CC,#E8B98A 58%,#BE7C47);color:#6E3E17}
+html[data-theme="dark"] .medal-rank{box-shadow:0 0 0 2px var(--card),0 3px 8px rgba(0,0,0,.45)}
+.pod .pod-name{margin-top:3px}
+/* 列表行：不换行错位，蛋白质数值与标签同行对齐 */
+body[data-tab="board"] .board-row{gap:9px;padding:12px 13px}
+.board-main{min-width:0}
+.board-main .ex-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:12px;margin-top:2px}
+.board-main b{white-space:nowrap}
+.board-tag{white-space:nowrap}
+.board-prot{flex:none;text-align:right;white-space:nowrap}
+.board-prot b{display:block;font-size:16.5px;line-height:1.25}
+.board-prot span{display:block;font-size:11px;line-height:1.3;white-space:nowrap}
+.board-row .ava-row{width:38px;height:38px;font-size:15px}
+.board-row .board-rank{width:32px;height:32px;flex:none}
+@media(max-width:380px){
+  .board-row .cheer-btn{padding:5px 9px;font-size:12px}
+  .board-main .ex-meta{font-size:11.5px}
+  .board-tag{font-size:10.5px;padding:2px 7px}
+}
 </style>
 </head>
 <body class="auth-locked">
@@ -5021,7 +5250,7 @@ function celebrate(){
   document.body.appendChild(box);
   setTimeout(function(){box.remove();},3400);
 }
-var TABS=[["today","今日",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>'],["plan","计划",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>'],["diet","饮食",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 13.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 9.5c0-2 2-2.2 2-4.2M13.5 9.5c0-2 2-2.2 2-4.2"/></svg>'],["record","统计",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 20v-9M12 20V5M18.5 20v-6.5"/></svg>'],["board","排行榜",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5a2.5 2.5 0 0 0 2.6 4M17 5.5h2.5a2.5 2.5 0 0 1-2.6 4"/><path d="M12 14v3M8.5 20.5h7M12 17c-1.6 0-2.6 1.4-2.8 3.5h5.6C14.6 18.4 13.6 17 12 17z"/></svg>'],["me","我的",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 3.9-5 7-5s5.6 1.6 7 5"/></svg>']];
+var TABS=[["today","今日",'<svg class="ic-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2V20a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 20z"/></svg>'],["plan","计划",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>'],["diet","饮食",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5c.2-2 1.4-3.4 3.2-4 .2 2-.9 3.6-3.2 4z"/><path d="M12 8c1-1.2 2.6-1.8 4.2-1.4 2 .5 3.3 2.3 3.1 4.7-.2 3.4-2.6 8.2-4.9 8.2-1 0-1.4-.5-2.4-.5s-1.4.5-2.4.5c-2.3 0-4.7-4.8-4.9-8.2C4.5 8.9 5.8 7.1 7.8 6.6 9.4 6.2 11 6.8 12 8z"/></svg>'],["record","统计",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 20v-8M12 20V5M18.5 20v-5.5"/></svg>'],["board","排行榜",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5a2.5 2.5 0 0 0 2.6 4M17 5.5h2.5a2.5 2.5 0 0 1-2.6 4"/><path d="M12 14v3M8.5 20.5h7M12 17c-1.6 0-2.6 1.4-2.8 3.5h5.6C14.6 18.4 13.6 17 12 17z"/></svg>'],["me","我的",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 3.9-5 7-5s5.6 1.6 7 5"/></svg>']];
 function renderNav(){
   /* 底部固定六个入口；管理页从「我的」进入，进管理页时高亮「我的」 */
   document.getElementById("nav").innerHTML=TABS.map(function(t){
@@ -5109,6 +5338,7 @@ function viewToday(){
   var greet=hour<6?"夜深了":hour<9?"早上好":hour<12?"上午好":hour<14?"中午好":hour<18?"下午好":hour<23?"晚上好":"夜深了";
   var total=day.exercises.length, pct=total?Math.round(checks.length/total*100):0;
   var allDone=total>0&&checks.length===total;
+  var todayCta="";
   var planWorkout=state.workouts.filter(function(w){return w.date===k&&w.source==="plan";})[0];
   /* 1) v98 今日页（定稿图）：白底大标题区（日期小字+今天练X+励志句+
      右上头像）→ 深绿 hero 卡：左侧金色玻璃进度环，右侧三张毛玻璃
@@ -5125,44 +5355,40 @@ function viewToday(){
     +'<button type="button" class="today-ava-btn" onclick="go(\'me\')" aria-label="我的头像，去我的页更换">'
     +avatarHtml(myNickname(),state.avatar,"ava-today")+"</button></div>"
     +'<section class="hero hero-v98">'
+    /* 定稿图右侧人物剪影+金色地形线裁切，左缘渐隐融进深绿底，无矩形边 */
+    +'<img class="hero-sil" src="data:image/webp;base64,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" alt="" aria-hidden="true">'
     +'<svg class="hero-topo" viewBox="0 0 360 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">'
-    +'<g fill="none" stroke="rgba(216,183,106,.28)" stroke-width="1">'
-    +'<path d="M300 228 C318 196 342 184 372 178"/><path d="M322 228 C334 204 352 194 372 190"/>'
-    +'<path d="M196 -8 C250 22 306 18 372 -14"/><path d="M214 -8 C262 14 314 10 372 -6"/>'
-    +'<path d="M238 -8 C278 8 322 6 372 0"/></g>'
-    /* 人物剪影（背部轮廓，金线勾勒，低透明度融进深绿底） */
-    +'<g fill="rgba(6,26,19,.42)" stroke="rgba(232,201,138,.5)" stroke-width="1.4" stroke-linejoin="round">'
-    +'<path d="M330 26 c7 0 12 5 12 12 c0 5-2 9-6 11 c14 3 24 10 30 22 c4 8 5 16 4 26'
-    +' l-3 34 c-1 10-3 18-3 28 l1 69 -14 0 -4-58 c-1-12-4-20-8-27 c-3 6-6 14-7 24'
-    +' l-3 61 -14 0 0-70 c0-10-1-19-3-28 l-3-30 c-1-11 1-20 6-28 c6-9 15-15 26-18'
-    +' c-4-2-6-6-6-11 c0-7 5-12 12-12 z"/></g></svg>'
+    +'<g fill="none" stroke="rgba(222,192,120,.34)" stroke-width="1">'
+    +'<path d="M168 -10 C226 26 292 20 372 -16"/><path d="M190 -10 C240 16 300 12 372 -4"/>'
+    +'<path d="M216 -10 C256 6 312 4 372 6"/><path d="M246 -10 C278 0 324 0 372 16"/>'
+    +'<path d="M252 230 C282 196 326 182 372 176"/><path d="M278 230 C300 204 334 192 372 188"/>'
+    +'<path d="M306 230 C322 212 348 202 372 200"/></g></svg>'
+    +'<span class="hero-sheen" aria-hidden="true"></span>'
     +'<div class="hero-v98-main">'
     +'<div class="hero-ring" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="今日训练进度 '+pct+'%">'
     +'<svg viewBox="0 0 120 120" aria-hidden="true"><defs>'
     +'<linearGradient id="goldRing" x1="0" y1="0" x2="1" y2="1">'
-    +'<stop offset="0" stop-color="#F3DFA8"/><stop offset=".45" stop-color="#D8B76A"/>'
-    +'<stop offset=".75" stop-color="#B98F3E"/><stop offset="1" stop-color="#EAD9A8"/></linearGradient></defs>'
-    +'<circle class="ring-track" cx="60" cy="60" r="52"/>'
+    +'<stop offset="0" stop-color="#F7E7B8"/><stop offset=".4" stop-color="#E3C57C"/>'
+    +'<stop offset=".78" stop-color="#C8F169"/><stop offset="1" stop-color="#EAD9A8"/></linearGradient>'
+    +'<linearGradient id="goldTrack" x1="0" y1="0" x2="1" y2="1">'
+    +'<stop offset="0" stop-color="#F7E7B8"/><stop offset=".5" stop-color="#D9B96A"/>'
+    +'<stop offset="1" stop-color="#F3DFA8"/></linearGradient></defs>'
+    +'<circle class="ring-halo" cx="60" cy="60" r="52"/>'
+    +'<circle class="ring-track" cx="60" cy="60" r="52" stroke="url(#goldTrack)"/>'
+    +'<circle class="ring-inner" cx="60" cy="60" r="45.5"/>'
     +'<circle class="ring-val" cx="60" cy="60" r="52" stroke="url(#goldRing)"'
     +' stroke-dasharray="'+ringC.toFixed(1)+'" stroke-dashoffset="'+ringOff.toFixed(1)+'"/></svg>'
     +'<div class="ring-center"><b>'+(total?pct+"%":"休")+"</b><span>"+(total?"今日完成":"休息日")+"</span></div></div>"
     +'<div class="hero-glass-col">'
     +'<div class="hero-glass" aria-label="连续打卡 '+st.cur+' 天，本月补签卡剩 '+guardLeftToday()+' 张">'
-    +'<span class="hg-ic">'+ICONS.flame+'</span><span class="hg-txt"><small>连续打卡·补签卡'+guardLeftToday()+'张</small>'
-    +"<b>"+st.cur+' <i>天</i></b></span></div>'
+    +'<span class="hg-ic">'+ICONS.flame+'</span><span class="hg-txt"><small>连续打卡</small>'
+    +"<b>"+st.cur+' <i>天</i></b></span><span class="hg-guard" aria-hidden="true">补签卡 ×'+guardLeftToday()+'</span></div>'
     +'<div class="hero-glass"><span class="hg-ic">'+checkIc+'</span><span class="hg-txt"><small>今日进度</small>'
     +"<b>"+checks.length+"/"+total+' <i>个动作</i></b></span></div>'
     +'<div class="hero-glass"><span class="hg-ic">'+clockIc+'</span><span class="hg-txt"><small>预计用时</small>'
     +"<b>"+(total?("约 "+(day.durationMin||"—")+' <i>分钟</i>'):"休息恢复")+"</b></span></div>"
     +"</div></div>"
-    +'<div class="weekdots" aria-label="本周打卡情况：本周已练 '+weekCount+' 天">'
-    +WEEK.map(function(wd,i){
-        var dk=addDays(ws,i),done=!!doneDays[dk],isToday=dk===k;
-        var cls=((done?"done":"")+(isToday?" today":"")+(dk>k?" future":"")).trim();
-        var state=done?"已练":isToday?"今日":"未练";
-        return '<div class="'+cls+'" aria-label="周'+wd+" "+state+'"><i aria-hidden="true">'+(done?"✓":wd)+"</i>周"+wd+"</div>";
-      }).join("")
-    +"</div></section>";
++"</div></section>";
   /* 1.5) 补签轻提示 + 新手任务卡（都没有时不占地方） */
   var gNotice=guardNoticeDate(st.cur);
   if(gNotice){
@@ -5174,9 +5400,7 @@ function viewToday(){
   /* 2) 今日动作 v27：极简横向列表（发丝线分隔），圆圈 | 名称/参数 | 步进器+箭头，
      点名称或参数文字手风琴展开教学（默认全折叠），无播放按钮，单行约 54px */
   h+='<section class="card today-ex-card"><div class="sec-head"><h2>今日动作</h2>'
-    +'<span class="today-head-r">'
-    +'<span class="sec-meta">'+checks.length+" / "+total+" 项</span></span></div>"
-    +(total?'<div class="ex-progress" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="今日动作完成进度"><i style="width:'+pct+'%"></i></div>':"");
+    +'<button type="button" class="sec-more" onclick="go(\'plan\')" aria-label="共 '+total+' 项，去计划页">共 '+total+' 项 <span aria-hidden="true">›</span></button></div>';
   if(!total){
     h+='<div class="empty"><span class="empty-ic">'+ICONS.calendar+'</span><b>休息日</b><br><button type="button" class="btn btn-sm" style="margin-top:11px" onclick="go(\'plan\')">去计划</button></div>';
   }else{
@@ -5209,16 +5433,20 @@ function viewToday(){
         +'<div class="ex-right">';
       if(showLoad){
         h+='<label class="sr-only" for="load-'+i+'">'+esc(e.name)+' 负重</label>'
+          +'<span class="load-wrap" id="loadWrap-'+i+'">'
+          +'<button type="button" class="load-show'+(loadVal?"":" is-zero")+'" id="loadShow-'+i+'"'
+          +' aria-expanded="false" aria-label="'+esc(e.name)+' 负重 '+(loadVal?fmtKg(loadVal):"0")+' kg，点按修改"'
+          +' onclick="toggleLoad('+i+')"><b>'+(loadVal?fmtKg(loadVal):"0")+'</b> kg</button>'
           +'<span class="load-step">'
           +'<button type="button" aria-label="'+esc(e.name)+' 负重减少 2.5 kg" onclick="stepLoad('+i+',-2.5)">−</button>'
           +'<span class="load-field"><input id="load-'+i+'" type="number" inputmode="decimal" min="0" max="500" step="2.5" placeholder="0"'
           +' value="'+(loadVal?fmtKg(loadVal):"")+'" aria-label="'+esc(e.name)+' 负重（kg）"'
           +' oninput="setLoad('+i+',this.value,true)" onchange="setLoad('+i+',this.value)"><span class="load-unit">kg</span></span>'
           +'<button type="button" aria-label="'+esc(e.name)+' 负重增加 2.5 kg" onclick="stepLoad('+i+',2.5)">+</button>'
-          +"</span>";
+          +'</span><button type="button" class="load-done" onclick="toggleLoad('+i+')" aria-label="收起负重修改">完成</button></span>';
       }
       h+='<button type="button" class="ex-chev"'+tog+' aria-label="展开或收起 '+esc(e.name)+' 教学" title="教学">'
-        +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>'
+        +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>'
         +"</div></div>"
         +'<div class="ex-guide" id="todayGuide-'+i+'" role="region" aria-label="'+esc(e.name)+' 教学" aria-hidden="true">'
         +'<div class="ex-guide-in"><div class="ex-guide-body">'
@@ -5229,15 +5457,18 @@ function viewToday(){
     });
     h+="</div>";
     if(planWorkout){
-      h+='<button class="btn btn-big today-cta is-done" onclick="undoPlanWorkout()">✓ 已打卡 · '+planWorkout.burn+' 千卡 · 撤销</button>';
+      todayCta='<button class="btn btn-big today-cta is-done" onclick="undoPlanWorkout()">✓ 已打卡 · '+planWorkout.burn+' 千卡 · 撤销</button>';
     }else{
-      h+='<button class="btn btn-big today-cta'+(allDone?" all-done":"")+'" onclick="completeToday()">'+(allDone?"全部完成，立即打卡":"完成今日训练 · 打卡")+"</button>"
-        +'<p class="sub small" style="text-align:center;margin-bottom:0">'+planBurnText(day)+"</p>";
+      todayCta='<button class="btn btn-big today-cta'+(allDone?" all-done":"")+'" onclick="completeToday()">'
+        +(allDone?"全部完成，立即打卡":"完成今日训练")
+        +'<span class="cta-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13.5 6l6 6-6 6"/></svg></span></button>'
+        +'<p class="sub small cta-burn">'+planBurnText(day)+"</p>";
     }
   }
   h+="</section>";
   /* 3) 今日饮食摘要：横向 3 项大数字（蛋白质 / 热量摄入 / 剩余可吃），
      右上角 + 记一餐快捷按钮 */
+  var todayCta=todayCta||"";
   var kcalLeft=kt?kt-kin:null;
   var protPct=pt?Math.min(100,Math.round(prot/pt*100)):0;
   h+='<section class="today-diet-duo" aria-label="今日饮食摘要">'
@@ -5253,7 +5484,7 @@ function viewToday(){
     +'<span class="duo-lb">'+(kcalLeft!=null&&kcalLeft<0?"已超热量":"还可吃")+'</span><span class="duo-chev" aria-hidden="true">›</span></span>'
     +'<span class="duo-num"><b>'+(kcalLeft==null?"—":Math.abs(kcalLeft))+"</b> 千卡</span>"
     +'<span class="duo-sub">'+(kt?("今日已摄入 "+kin+" / "+kt+" 千卡"):"先记体重算目标")+"</span></button>"
-    +"</section>";
+    +"</section>"+todayCta;
   /* 4) 今日体重轻量化收起：一行紧凑卡，点 + 记录才展开数字输入 */
   var wToday=weightOn(k), wLatest=latestWeight();
   var wLastText=wToday?("今日 "+fmtKg(wToday.kg)+" kg")
@@ -5293,6 +5524,14 @@ function fillLastLoad(i,kg){
   toast("已填上次负重 "+fmtKg(kg)+" kg");
 }
 /* 负重步进器：±2.5kg 一步，减到 0 就清空；保存走 setLoad（容量文案同步更新） */
+/* 负重默认只显示「55 kg」文字（定稿图），点按展开小步进，点完成收起 */
+function toggleLoad(i){
+  var w=document.getElementById("loadWrap-"+i),b=document.getElementById("loadShow-"+i);
+  if(!w)return;
+  var open=w.classList.toggle("open");
+  if(b)b.setAttribute("aria-expanded",open?"true":"false");
+  if(open){var inp=document.getElementById("load-"+i);if(inp)inp.focus();}
+}
 function stepLoad(i,delta){
   var inp=document.getElementById("load-"+i);
   if(!inp)return;
@@ -6802,6 +7041,9 @@ function setLoad(i,val,typing){
   if(!typing){
     var inp=document.getElementById("load-"+i);
     if(inp)inp.value=kg?fmtKg(kg):"";
+    var show=document.getElementById("loadShow-"+i);
+    if(show){show.innerHTML="<b>"+(kg?fmtKg(kg):"0")+"</b> kg";
+      show.classList.toggle("is-zero",!kg);}
   }
 }
 /* 点完成/打卡前，把输入框里还没失焦保存的负重一并收进来 */
@@ -11040,12 +11282,14 @@ function boardInnerHtml(){
     var medalHtml='<div class="medal-wrap"><span class="pod-wing wl">'+wingFor(i)+"</span>"
       +'<span class="pod-wing wr">'+wingFor(i)+"</span>"
       +crownFor(i)
-      +'<div class="medal m'+(i+1)+'">'+(i+1)+"</div></div>";
+      /* v99：头像直接进奖牌圆面，名次数字改右下小金属徽章 */
+      +'<div class="medal m'+(i+1)+'" role="img" aria-label="第 '+(i+1)+' 名 '+esc(r.nickname)+'">'
+      +'<span class="medal-ava">'+avatarHtml(r.nickname,r.avatar,"ava-medal")+"</span>"
+      +'<span class="medal-rank" aria-hidden="true">'+(i+1)+"</span></div></div>";
     /* v93 底部区：蛋白质标签 + 按钮三卡同一基线。第 1 名永远是
        主操作按钮（去训练/继续冲榜），不放累计大胶囊、不催练；
        2/3 名他人催练/加油、自己状态底栏保持不变 */
     return '<div class="pod p'+(i+1)+(r.me?" me":"")+'">'+badgeTag+medalHtml
-      +'<div class="pod-ava">'+avatarHtml(r.nickname,r.avatar,"ava-pod")+"</div>"
       +'<div class="pod-name">'+esc(r.nickname)+(r.me?"（我）":"")+"</div>"
       +'<div class="pod-title-row">'+sub+"</div>"
       +'<div class="pod-core">'+core+"</div>"
@@ -11073,8 +11317,8 @@ function boardInnerHtml(){
       +'<div class="board-main"><b>'+esc(r.nickname)+(r.me?"（我）":"")+"</b>"+tag
       +'<div class="ex-meta">'
       +(week
-        ? "本周训练 "+r.weekDays+" 天 · 连续 "+r.streak+" 天"
-        : "连续 "+r.streak+" 天 · 累计训练 "+r.totalDays+" 天")
+        ? "本周"+r.weekDays+"天·连续"+r.streak+"天"
+        : "连续"+r.streak+"天·累计"+r.totalDays+"天")
       +"</div></div>"
       +'<div class="board-prot"><b>'+fmtNum(week?r.weekProtein:r.protein)+"g</b><span>"
       +(week?"本周蛋白质":"今日蛋白质")+"</span></div>"
