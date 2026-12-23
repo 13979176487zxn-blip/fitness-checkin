@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v99">
+<meta name="app-version" content="v100">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -4289,6 +4289,118 @@ body[data-tab="board"] .board-row{gap:9px;padding:12px 13px}
   .board-main .ex-meta{font-size:11.5px}
   .board-tag{font-size:10.5px;padding:2px 7px}
 }
+
+/* ══════════ v100 光圈去贴图痕迹 + 悬浮打卡按钮恢复 ══════════
+   光晕一律纯 CSS 径向渐变羽化（边缘在容器内完全透明）或
+   带 blur 的圆形 box-shadow；去掉会被 SVG 视口/overflow 裁成
+   方形的 blur 滤镜与硬边 spread 环。高亮保留，像光不像贴图。 */
+
+/* —— Hero 金环：删 SVG 内 blur halo（r52+描边贴视口边被裁成
+   方形亮块）与双层 drop-shadow，改环外径向渐变柔光 —— */
+.hero-ring{overflow:visible}
+.hero-ring::before{content:"";position:absolute;inset:-28px;border-radius:50%;
+  pointer-events:none;
+  background:radial-gradient(circle closest-side,
+    rgba(240,220,160,.26),rgba(216,183,106,.14) 56%,
+    rgba(216,183,106,.045) 74%,transparent 87%)}
+.hero-ring svg{filter:none;overflow:visible;position:relative}
+.hero-ring .ring-halo{display:none}
+.hero-ring .ring-track{fill:rgba(4,22,16,.18)}
+.hero-ring .ring-val{filter:none}
+/* 剪影四边羽化（原只羽化左缘，上下边有贴图直边）；地形线左缘渐隐 */
+.hero-sil{opacity:.95;filter:brightness(1.34) contrast(1.06) saturate(1.1);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 42%),
+    linear-gradient(180deg,transparent 0,#000 15%,#000 85%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0,#000 42%),
+    linear-gradient(180deg,transparent 0,#000 15%,#000 85%,transparent 100%);
+  mask-composite:intersect}
+.hero-topo{opacity:.8;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 36%);
+  mask-image:linear-gradient(90deg,transparent,#000 36%)}
+.hg-ic{filter:drop-shadow(0 1px 4px rgba(234,217,168,.35))}
+
+/* —— 完成圆：硬金环+偏置影改细金边+圆形模糊光晕 —— */
+body[data-tab="today"] .today-ex .tick.on::before{
+  box-shadow:0 0 0 1.5px rgba(198,161,91,.55),0 0 13px rgba(198,161,91,.34),
+    0 4px 10px rgba(18,59,48,.24),inset 0 1px 0 rgba(255,255,255,.35)}
+html[data-theme="dark"] body[data-tab="today"] .today-ex .tick.on::before{
+  box-shadow:0 0 0 1.5px rgba(198,161,91,.5),0 0 13px rgba(198,161,91,.28),
+    0 4px 10px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.25)}
+body[data-tab="today"] .today-ex.next .tick::before{
+  box-shadow:0 0 0 1px rgba(30,92,73,.18),0 0 11px rgba(30,92,73,.16)}
+
+/* —— 计划周圈：列 overflow:hidden 把圆影裁成矩形块，去裁切；
+   硬 spread 环改模糊金光 —— */
+body[data-tab="plan"] .wo-day{overflow:visible}
+body[data-tab="plan"] .wo-day.today .wo-wd,
+body[data-tab="plan"] .wo-day.today.on .wo-wd{
+  box-shadow:0 0 0 1.5px rgba(216,183,106,.55),0 0 18px rgba(216,183,106,.36),
+    0 7px 16px rgba(18,59,48,.25)}
+body[data-tab="plan"] .wo-day.on .wo-wd{
+  box-shadow:0 0 0 1.5px rgba(30,92,73,.35),0 0 14px rgba(30,92,73,.18)}
+
+/* —— 头像金边：硬环改细边+模糊光晕（今日/我的/领奖台/列表）—— */
+.ava-today{box-shadow:0 0 0 1.5px rgba(198,161,91,.6),
+  0 0 16px rgba(198,161,91,.30),0 6px 16px rgba(18,43,35,.16)}
+.ava-profile{box-shadow:0 0 0 2px rgba(198,161,91,.62),
+  0 0 22px rgba(198,161,91,.32),0 10px 24px rgba(18,59,48,.20)}
+.ava-pod{box-shadow:0 0 0 1.5px rgba(198,161,91,.55),0 0 14px rgba(198,161,91,.28)}
+.ava-row{box-shadow:0 0 0 1.5px rgba(30,92,73,.22),0 0 10px rgba(30,92,73,.12)}
+html[data-theme="dark"] .ava-today,html[data-theme="dark"] .ava-profile,
+html[data-theme="dark"] .ava-pod{
+  box-shadow:0 0 0 1.5px rgba(198,161,91,.55),0 0 16px rgba(198,161,91,.26),
+    0 6px 16px rgba(0,0,0,.4)}
+
+/* —— 排行榜奖牌：1 名补径向柔光（与 2/3 名同语言，边缘透明）—— */
+.pod.p1 .medal-wrap::before{content:"";position:absolute;inset:-10px -24px;
+  border-radius:50%;z-index:0;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(242,194,48,.30),
+    rgba(242,194,48,0) 72%)}
+/* 我的页装饰同心圆降对比，不再像贴上去的硬圈 */
+body[data-tab="me"] .profile::after{border-color:rgba(198,161,91,.20);
+  box-shadow:0 0 0 26px rgba(198,161,91,.035),0 0 0 54px rgba(30,92,73,.03)}
+/* 底栏选中微光再柔一点 */
+nav button:nth-child(n).on .ic{filter:drop-shadow(0 2px 6px rgba(30,92,73,.30))}
+nav button:nth-child(n).on::after{box-shadow:0 1px 7px rgba(198,161,91,.42)}
+
+/* —— 悬浮打卡胶囊：固定底栏上方居中略窄，滚动常驻；
+   今日页底部留足 padding，末项/双卡滚到底不被遮 —— */
+body[data-tab="today"]{padding-bottom:calc(156px +
+  max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body[data-tab="today"] .today-cta{position:fixed;left:50%;
+  transform:translateX(-50%);z-index:45;
+  bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:min(400px,calc(100% - 64px));min-height:54px;margin:0;
+  border-radius:99px;font-size:16px;
+  box-shadow:inset 0 0 0 1px rgba(216,183,106,.5),
+    inset 0 1px 0 rgba(255,255,255,.32),
+    0 18px 36px rgba(11,42,32,.34),0 4px 12px rgba(11,42,32,.20)}
+body[data-tab="today"] .today-cta:active{transform:translateX(-50%) scale(.97)}
+body[data-tab="today"] .today-cta.all-done{color:#123B30;
+  background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 46%),
+    linear-gradient(118deg,#DDF79A,#C8F169 55%,#A8DE4E);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),
+    inset 0 1px 0 rgba(255,255,255,.6),
+    0 18px 38px rgba(140,190,60,.42),0 0 22px rgba(200,241,105,.45);
+  animation:ctaFloatPulse 1.6s ease-in-out infinite}
+body[data-tab="today"] .today-cta.all-done .cta-arrow{color:#123B30;
+  border-color:rgba(18,59,48,.42);box-shadow:none}
+body[data-tab="today"] .today-cta.is-done{
+  box-shadow:inset 0 0 0 1px rgba(30,92,73,.20),
+    0 14px 30px rgba(18,43,35,.16),0 3px 10px rgba(18,43,35,.10)}
+@keyframes ctaFloatPulse{0%,100%{transform:translateX(-50%) scale(1)}
+  50%{transform:translateX(-50%) scale(1.015)}}
+@media (prefers-reduced-motion: reduce){
+  body[data-tab="today"] .today-cta.all-done{animation:none}}
+.cta-burn{margin:10px 0 4px}
+/* 360px 双卡不撑宽：列可收缩，长副文案省略 */
+.today-diet-duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.duo-card{min-width:0}
+.duo-sub{overflow:hidden;text-overflow:ellipsis}
+/* toast 避开悬浮按钮，移到其上方 */
+body[data-tab="today"] .toast{bottom:calc(146px +
+  max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 </style>
 </head>
 <body class="auth-locked">
