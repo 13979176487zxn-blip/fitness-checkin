@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v106">
+<meta name="app-version" content="v107">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -4639,11 +4639,12 @@ html[data-theme="dark"] .pick-eq{color:var(--sub)}
 .lib-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
 
 /* ══════════ v104 编辑每日动作：手势紧凑列表（方案三+推荐组合） ══════════
-   大标题+汇总+类型胶囊；单分组白卡一行一动作（GIF小图/名/参数/把手）；
-   点动作行看教学、长按拖动排序、左滑删除、点数字步进器、自动保存无保存钮。
-   v106 去掉右滑教学与滑出教学钮（点不开还闪、易误触），教学改点行直达。 */
+   大标题+汇总+类型胶囊；单分组白卡一行一动作（GIF小图/名/参数/多功能键）；
+   点数字步进器、自动保存无保存钮。
+   v107 入口去重：取消滑动删除（横滑不触发任何功能）；删除收进右侧多功能键
+   菜单（点按出菜单、长按拖动排序）；教学只有一个入口——点动作图打开。 */
 .ed2-head{padding:13px 16px 8px}
-.ed2-circle,.ed2-title,.ed2-type,.ed2-num,.ed2-act,.ed2-handle,.ed2-add,.ed2-chip,.ed2-stepbtn{min-height:0}
+.ed2-circle,.ed2-title,.ed2-type,.ed2-num,.ed2-thumb,.ed2-more,.ed2-add,.ed2-chip,.ed2-stepbtn{min-height:0}
 .ed2-top{display:flex;align-items:center;justify-content:space-between}
 .ed2-circle{flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
   background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;
@@ -4674,37 +4675,35 @@ html[data-theme="dark"] .pick-eq{color:var(--sub)}
 .ed2-card{background:var(--card);border:1px solid var(--line);border-radius:22px;
   box-shadow:0 8px 26px rgba(18,43,35,.06);overflow:hidden}
 .ed2-rowwrap{position:relative}
-.ed2-act{position:absolute;top:0;bottom:0;width:86px;border-radius:0;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:3px;border:none;color:#fff;
-  font-size:13.5px;font-weight:800;padding:0;pointer-events:none}
-.ed2-rowwrap.open-del .ed2-act.del{pointer-events:auto}
-.ed2-act svg{width:21px;height:21px}
-.ed2-act.del{right:0;background:linear-gradient(120deg,#F0554D,#D93A34)}
 .ed2-row{position:relative;z-index:1;display:flex;align-items:center;gap:13px;
-  padding:9px 8px 9px 14px;background:var(--card);min-height:72px;cursor:pointer;
+  padding:9px 8px 9px 14px;background:var(--card);min-height:72px;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
   -webkit-tap-highlight-color:transparent;
   transition:transform .22s cubic-bezier(.22,1,.36,1);touch-action:pan-y}
-.ed2-row:active:not(.swiping):not(.dragging):not(.lift){background:var(--soft)}
-.ed2-row:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .ed2-rowwrap+.ed2-rowwrap .ed2-row{border-top:1px solid var(--line)}
-.ed2-row.swiping,.ed2-row.dragging{transition:none}
-.ed2-rowwrap.open-del .ed2-row{transform:translateX(-86px)}
+.ed2-row.dragging{transition:none}
 .ed2-row.lift,.ed2-row.dragging{border-radius:16px;
   box-shadow:inset 0 0 0 1.5px var(--gold),0 14px 30px rgba(18,43,35,.20)}
 .ed2-row.dragging{z-index:5;background:var(--card)}
-.ed2-thumb{position:relative;flex:0 0 54px;width:54px;height:54px;border-radius:14px;
+.ed2-thumb{position:relative;flex:0 0 56px;width:56px;height:56px;border-radius:14px;
   overflow:hidden;background:#fff;border:1px solid var(--line);display:grid;place-items:center;
-  color:var(--accent);pointer-events:none}
-.ed2-thumb svg{width:30px;height:30px}
-.ed2-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+  color:var(--accent);padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ed2-thumb:hover{border-color:rgba(198,161,91,.65)}
+.ed2-thumb:active{transform:scale(.96)}
+.ed2-thumb:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ed2-thumb>svg{width:30px;height:30px}
+.ed2-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;
+  pointer-events:none}
+.ed2-thumb-badge{position:absolute;right:3px;bottom:3px;width:18px;height:18px;border-radius:50%;
+  display:grid;place-items:center;color:var(--gold-deep);pointer-events:none;
+  background:rgba(255,255,255,.88);border:1px solid rgba(198,161,91,.55);
+  box-shadow:0 2px 6px rgba(18,43,35,.14)}
+.ed2-thumb-badge svg{width:9px;height:9px;margin-left:1px}
 .ed2-main{flex:1;min-width:0;pointer-events:none}
 .ed2-main .ed2-num{pointer-events:auto}
 .ed2-namewrap{display:flex;align-items:center;gap:6px;min-width:0}
 .ed2-name{display:block;flex:0 1 auto;min-width:0;font-size:17px;font-weight:830;line-height:1.3;color:var(--ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ed2-guide-ic{flex:none;display:grid;place-items:center;color:var(--gold-deep);opacity:.8}
-.ed2-guide-ic svg{width:15px;height:15px}
 .ed2-meta{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px;margin-top:3px;
   font-size:13.5px;font-weight:620;color:var(--sub);line-height:1.45}
 .ed2-num{background:none;border:none;padding:2px 3px;margin:-2px -1px;border-radius:7px;
@@ -4719,10 +4718,14 @@ html[data-theme="dark"] .ed2-num.empty{color:#7E9184;border-bottom-color:#3A4A3E
 .ed2-note span{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .ed2-menu-chev{flex:none;display:grid;place-items:center;color:#B7C4BB}
 .ed2-menu-chev svg{width:18px;height:18px}
-.ed2-handle{flex:0 0 38px;width:38px;height:54px;border:none;background:none;color:#A7B5AC;
-  display:grid;place-items:center;padding:0;touch-action:none;cursor:grab;border-radius:12px}
-.ed2-handle:hover{border-color:transparent;color:var(--accent-deep);background:var(--soft)}
-.ed2-handle svg{width:21px;height:21px}
+.ed2-more{flex:0 0 40px;width:40px;height:46px;border:1px solid var(--line);
+  background:var(--soft);color:var(--accent-deep);
+  display:grid;place-items:center;padding:0;touch-action:none;cursor:pointer;border-radius:14px;
+  -webkit-tap-highlight-color:transparent}
+.ed2-more:hover{border-color:rgba(198,161,91,.6)}
+.ed2-more:active{background:var(--accent-soft);transform:scale(.95)}
+.ed2-more:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ed2-more svg{width:20px;height:20px;pointer-events:none}
 .ed2-hint{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:11px;
   font-size:12.5px;font-weight:620;color:var(--sub);text-align:center}
 .ed2-hint svg{width:16px;height:16px;flex:none}
@@ -4797,7 +4800,7 @@ html[data-theme="dark"] .opt-item.danger .opt-ic{background:linear-gradient(145d
   .ed2-thumb{flex-basis:50px;width:50px;height:50px;border-radius:12px}
   .ed2-name{font-size:16px}.ed2-meta{font-size:12.8px}
   .ed2-summary{font-size:13.5px}.ed2-type{font-size:12.8px;padding:6px 11px}
-  .ed2-handle{flex-basis:34px;width:34px}
+  .ed2-more{flex-basis:37px;width:37px;height:44px}
 }
 @media(prefers-reduced-motion:reduce){
   .ed2-row,.ed2-pop{animation:none;transition:none}
@@ -9481,16 +9484,18 @@ function openGuideByIndex(dayIdx,exIdx){
 }
 var editDraft=null, editDayIdx=null, editCalIdx=null, pickSelected={}, pickCat="常用", pickQuery="", pickEquip="全部", pickPins=[];
 var pickMode="add", pickReplaceIdx=null, pickReturnEdit=false;
-/* ═══ v104 编辑每日动作：手势紧凑列表 + 自动保存（v105 修手势误触与无重量动作） ═══
-   一行一个动作：GIF小图 + 名称 + 可点参数 + 拖动把手。
-   点动作行（小图/名称）直接开教学；长按拖动排序（松手出菜单）、左滑删除可撤销、
+/* ═══ v104 编辑每日动作：手势紧凑列表 + 自动保存（v105 修无重量动作） ═══
+   一行一个动作：GIF小图 + 名称 + 可点参数 + 多功能键。
    点组数/次数/重量弹步进器；所有修改即时自动保存，无保存按钮。
-   v106：去掉右滑教学与滑出教学钮——旧教学钮 pointer-events 恒为 none 点不开，
-   右滑松手触发又与回弹/点击抑制打架造成闪动误触；改为点行直达，无中间态。 */
+   v107 入口去重，每个功能只有一个入口：
+   · 教学只点动作图打开（点名称/行空白、菜单里都没有教学）；
+   · 删除只在多功能键菜单里（红色，删后有撤销 toast），横滑不触发任何功能；
+   · 多功能键点按出菜单（复制/替换/备注/删除），长按它或整行拖动排序，
+     长按松手不误开菜单；点按与长按靠 460ms 抬起态 + 点击抑制明确区分。 */
 var editSaveState="已自动保存", editSaveTimer=null, editDurManual=false;
 var editUndo=null, edParam=null, edMenuIdx=null;
-/* 点击抑制只吞紧跟手势的那一次合成 click，吞完即清；新的真实点按
-   （pointerdown）也会清掉它，所以有意点删除/教学永远不会被吞。 */
+/* 点击抑制只吞紧跟手势（长按/拖动/横滑/滚动）的那一次合成 click，吞完即清；
+   新的真实点按（pointerdown）也会清掉它，所以有意点图/多功能键永远不会被吞。 */
 var edClickSuppressUntil=0, edListGuardUntil=0, edGuideOpenedAt=0, edGuideReturn=null, edPopOpenedAt=0;
 function edArmClickSuppress(){edClickSuppressUntil=Date.now()+600;}
 function edConsumeClickSuppress(){
@@ -9566,19 +9571,18 @@ function edMetaHtml(e,i){
 function editRowHtml(e,i){
   var gif=exGifUrl(e.name);
   var h='<div class="ed2-rowwrap" data-i="'+i+'">'
-    +'<button class="ed2-act del" onpointerdown="edClearClickSuppress()" onclick="if(edActGuard())draftDel2('+i+')" aria-label="删除 '+esc(e.name)+'">'
-    +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>删除</button>'
-    +'<div class="ed2-row" tabindex="0" aria-label="查看 '+esc(e.name)+' 教学" onkeydown="edRowKey(event,'+i+')">'
-    +'<span class="ed2-thumb">'+pickIcon(pickLibCat(e.name)||"自定义",e.name)
+    +'<div class="ed2-row">'
+    +'<button type="button" class="ed2-thumb" onclick="edThumbGuide('+i+')" aria-label="查看 '+esc(e.name)+' 教学">'
+    +pickIcon(pickLibCat(e.name)||"自定义",e.name)
     +(gif?'<img src="'+gif+'" alt="" width="180" height="180" loading="lazy" decoding="async" onerror="this.remove()">':"")
-    +'</span>'
-    +'<span class="ed2-main"><span class="ed2-namewrap"><span class="ed2-name">'+esc(e.name)+'</span>'
-    +'<span class="ed2-guide-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span></span>'
+    +'<span class="ed2-thumb-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>'
+    +'</button>'
+    +'<span class="ed2-main"><span class="ed2-namewrap"><span class="ed2-name">'+esc(e.name)+'</span></span>'
     +'<span class="ed2-meta">'+edMetaHtml(e,i)+'</span>'
     +(e.note?'<span class="ed2-note"><i></i><span>'+esc(e.note)+'</span></span>':"")
     +'</span>'
-    +'<button class="ed2-handle" aria-label="拖动排序 '+esc(e.name)+'">'
-    +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
+    +'<button type="button" class="ed2-more" onclick="edMoreTap('+i+')" aria-label="'+esc(e.name)+' 更多操作">'
+    +'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>'
     +'</button></div></div>';
   return h;
 }
@@ -9590,7 +9594,7 @@ function editListHtml(){
   return '<div class="ed2-card" id="edCard">'
     +d.exercises.map(editRowHtml).join("")+'</div>'
     +'<div class="ed2-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>'
-    +'点动作看教学 · 长按拖动排序 · 左滑删除</div>';
+    +'点动作图看教学 · 长按拖动排序 · 点右侧按键更多操作</div>';
 }
 function renderEditDay(){
   var d=editDraft;
@@ -9616,10 +9620,6 @@ function renderEditDay(){
     var ret=edGuideReturn;edGuideReturn=null;
     var sc=document.getElementById("edScroll");
     if(sc&&ret.scroll)sc.scrollTop=ret.scroll;
-    (ret.open||[]).forEach(function(j){
-      var w=document.querySelector('.ed2-rowwrap[data-i="'+j+'"]');
-      if(w)w.classList.add("open-del");
-    });
   }
   /* 刚从教学返回的连点不关编辑页（第二下落在遮罩上会整页闪退） */
   var ov=document.querySelector("#modal .overlay");
@@ -9633,29 +9633,35 @@ function refreshEditList(){
   updateEditSummary();
   bindEditGestures();
 }
-/* 删除钮：只吞滑动松手合成的那一次 click（见 edConsumeClickSuppress）；
-   真实点按删除钮时 pointerdown 已清抑制，点得快也不会被吞。 */
-function edActGuard(){return !edConsumeClickSuppress();}
-function edRowKey(ev,i){
-  if(ev.target!==ev.currentTarget)return;
-  if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();draftGuide(i);}
+/* 教学唯一入口：点动作图。长按/拖动/横滑/滚动松手的合成 click 被抑制吞掉，
+   真实点按时 pointerdown 已清抑制，点得快也不会被吞。 */
+function edThumbGuide(i){
+  if(edConsumeClickSuppress())return;
+  if(Date.now()<edListGuardUntil)return; /* 删除/返回后的连点不误开下一行 */
+  draftGuide(i);
 }
-function closeEditSwipes(except){
-  var wraps=document.querySelectorAll(".ed2-rowwrap.open-del");
-  for(var i=0;i<wraps.length;i++)if(wraps[i]!==except)wraps[i].classList.remove("open-del");
+/* 多功能键点按出菜单；长按拖动松手的 click 同样被抑制，不误开菜单。 */
+function edMoreTap(i){
+  if(edConsumeClickSuppress())return;
+  if(Date.now()<edListGuardUntil)return;
+  openEditMenu(i);
 }
-/* ── 手势：点行教学 / 左滑删除 / 长按拖动或菜单 / 把手拖动（右滑无动作） ── */
+/* ── 手势：长按拖动排序（整行或多功能键）；横滑不触发任何功能 ──
+   点按不走手势：点动作图开教学、点多功能键出菜单、点数字改参数，
+   都是按钮自己的 click。手势只负责三件事：长按抬起后纵向拖动排序、
+   横滑/滚动/长按松手时吞掉紧跟的合成 click 防误触、其余什么都不做。
+   行本身没有 click 处理，点名称/空白处不会开教学也不会闪。 */
 function bindEditGestures(){
   var wraps=document.querySelectorAll(".ed2-rowwrap");
   for(var k=0;k<wraps.length;k++)(function(wrap){
     var row=wrap.querySelector(".ed2-row");
-    var handle=wrap.querySelector(".ed2-handle");
+    var more=wrap.querySelector(".ed2-more");
     var idx=parseInt(wrap.getAttribute("data-i"),10);
     var g=null;
     function clearLong(){if(g&&g.longT){clearTimeout(g.longT);g.longT=null;}}
     function cleanup(){
       clearLong();
-      row.classList.remove("swiping","lift");
+      row.classList.remove("lift");
       g=null;
     }
     function startDrag(){
@@ -9696,7 +9702,7 @@ function bindEditGestures(){
       g.all.forEach(function(w){w.style.transition="";w.style.transform="";});
       row.classList.remove("dragging");
       row.style.transform="";
-      edArmClickSuppress();
+      edArmClickSuppress(); /* 拖动松手的 click 不开教学、不出菜单 */
       if(to!==from){
         var item=editDraft.exercises.splice(from,1)[0];
         editDraft.exercises.splice(to,0,item);
@@ -9704,93 +9710,58 @@ function bindEditGestures(){
         if(navigator.vibrate)navigator.vibrate(10);
       }
     }
-    /* 方向锁定：一次触摸只认先达到阈值的方向。只有左滑（含已展开删除时
-       滑回去取消）会移动行，范围 -96~0；右滑不露任何按钮、不触发教学，
-       只取消本次点按，行纹丝不动，也就不会闪。 */
-    function lockSwipe(){
-      g.mode="swipe";
-      row.classList.add("swiping");
-    }
-    function swipeX(dx){
-      return Math.max(-96,Math.min(0,g.base+dx));
-    }
-    function onDown(ev,viaHandle){
+    function onDown(ev,viaMore){
       if(g)return; /* 已有触摸在进行，忽略第二根手指/鼠标 */
       if(ev.button!=null&&ev.button>0)return;
       edClearClickSuppress(); /* 新的真实点按：之前的抑制不再算数 */
-      if(!viaHandle&&ev.target.closest&&ev.target.closest(".ed2-num"))return;
-      var wasOpen=wrap.classList.contains("open-del");
-      /* 有删除钮展开时，这一下只负责收起，不顺带打开教学 */
-      wrap._edCloseOnly=!!document.querySelector(".ed2-rowwrap.open-del");
-      closeEditSwipes(wasOpen?wrap:null);
+      if(!viaMore&&ev.target.closest&&ev.target.closest(".ed2-num"))return;
       g={id:ev.pointerId,x0:ev.clientX,y0:ev.clientY,lastY:ev.clientY,
-         mode:viaHandle?"handle":null,longT:null,lifted:false,dx:0,dy:0,
-         wasOpen:wasOpen,base:wasOpen?-86:0,fired:false};
-      if(viaHandle){
-        ev.preventDefault();
-        try{handle.setPointerCapture(ev.pointerId);}catch(e){}
-      }else{
-        g.longT=setTimeout(function(){
-          if(!g||g.mode)return;
-          g.lifted=true;
-          row.classList.add("lift");
-          if(navigator.vibrate)navigator.vibrate(14);
-          try{row.setPointerCapture(g.id);}catch(e){}
-        },460);
-      }
+         mode:viaMore?"more":null,longT:null,lifted:false,dx:0,dy:0};
+      /* 点按与长按的分界：460ms 未松手未移动才抬起进入可拖动态；
+         在此之前松手就是普通点按，click 正常触发图/多功能键。 */
+      g.longT=setTimeout(function(){
+        if(!g||(g.mode&&g.mode!=="more"))return;
+        g.lifted=true;
+        row.classList.add("lift");
+        if(navigator.vibrate)navigator.vibrate(14);
+        try{row.setPointerCapture(g.id);}catch(e){}
+      },460);
     }
     function onMove(ev){
       if(!g||ev.pointerId!==g.id)return;
       var dx=ev.clientX-g.x0,dy=ev.clientY-g.y0;
       g.dx=dx;g.dy=dy;g.lastY=ev.clientY;
       if(g.mode==="drag"){ev.preventDefault();moveDrag(dy);return;}
-      if(g.mode==="handle"||g.lifted){
+      if(g.lifted){
         if(Math.abs(dy)>7||Math.abs(dx)>14){
           clearLong();
           if(Math.abs(dy)>=Math.abs(dx)*0.7){startDrag();moveDrag(dy);}
-          else if(g.lifted&&dx<0){row.classList.remove("lift");g.lifted=false;
-            lockSwipe();
-            row.style.transform="translateX("+swipeX(dx)+"px)";}
           else{g.mode="cancel";row.classList.remove("lift");g.lifted=false;}
         }
         return;
       }
-      if(g.mode==="swipe"){
-        ev.preventDefault();
-        row.style.transform="translateX("+swipeX(dx)+"px)";
+      if(g.mode==="scroll"||g.mode==="cancel")return;
+      if(g.mode==="more"){
+        /* 多功能键上先移动再长按不算拖动：取消本次点按，松手不出菜单 */
+        if(Math.abs(dx)>10||Math.abs(dy)>10){clearLong();g.mode="cancel";}
         return;
       }
-      if(g.mode==="scroll"||g.mode==="cancel")return;
+      /* 横滑：行纹丝不动、不露任何按钮，只取消本次点按防误触 */
       if(Math.abs(dx)>11&&Math.abs(dx)>Math.abs(dy)*1.25){
-        clearLong();
-        if(dx<0||g.wasOpen){
-          lockSwipe();
-          try{row.setPointerCapture(ev.pointerId);}catch(e){}
-          ev.preventDefault();
-          row.style.transform="translateX("+swipeX(dx)+"px)";
-        }else g.mode="cancel"; /* 右滑：什么都不露、什么都不触发 */
+        clearLong();g.mode="cancel";
       }else if(Math.abs(dy)>13&&Math.abs(dy)>Math.abs(dx)){
         clearLong();g.mode="scroll";
       }
     }
     function onUp(ev){
       if(!g||ev.pointerId!==g.id)return;
-      var mode=g.mode,lifted=g.lifted,dx=g.dx,base=g.base,fired=g.fired;
+      var mode=g.mode,lifted=g.lifted;
       clearLong();
       if(mode==="drag"){endDrag();g=null;return;}
-      row.classList.remove("swiping","lift");
-      if(mode==="swipe"){
-        row.style.transform="";
-        edArmClickSuppress();
-        /* 左滑过阈值展开删除，未过只回弹/关闭，永不触发教学 */
-        wrap.classList.toggle("open-del",base+dx<-54);
-      }else if(lifted){
-        edArmClickSuppress();
-        if(!fired)openEditMenu(idx);
-      }else if(mode==="handle"||mode==="cancel"||mode==="scroll"){
-        edArmClickSuppress(); /* 把手点按/右滑/滚动松手都不误触教学或菜单 */
-      }
-      /* 普通点按不在这里处理：随后的 click 打开教学（见下方） */
+      row.classList.remove("lift");
+      /* 长按抬起后松手、横滑、滚动：吞掉合成 click，不开教学不出菜单。
+         普通点按（含多功能键点按）不抑制，随后的 click 正常触发。 */
+      if(lifted||mode==="cancel"||mode==="scroll")edArmClickSuppress();
       g=null;
     }
     function onCancel(ev){
@@ -9804,34 +9775,18 @@ function bindEditGestures(){
       cleanup();
     }
     row.addEventListener("pointerdown",function(ev){
-      if(ev.target===handle||(handle.contains&&handle.contains(ev.target)))return;
+      if(ev.target===more||(more.contains&&more.contains(ev.target)))return;
       onDown(ev,false);
     });
     row.addEventListener("pointermove",onMove);
     row.addEventListener("pointerup",onUp);
     row.addEventListener("pointercancel",onCancel);
-    handle.addEventListener("pointerdown",function(ev){onDown(ev,true);});
-    handle.addEventListener("pointermove",onMove);
-    handle.addEventListener("pointerup",onUp);
-    handle.addEventListener("pointercancel",onCancel);
-    row.addEventListener("contextmenu",function(ev){
-      ev.preventDefault();
-      if(g&&(g.mode==="swipe"||g.mode==="drag"||g.mode==="scroll"||g.mode==="cancel"))return;
-      if(g)g.fired=true; /* 本次触摸已出菜单，松手不再重复触发 */
-      openEditMenu(idx);
-    });
-    row.addEventListener("click",function(ev){
-      if(ev.button!=null&&ev.button>0)return;
-      if(edConsumeClickSuppress())return; /* 手势松手的合成 click，只吞这一次 */
-      if(ev.target.closest&&ev.target.closest(".ed2-num,.ed2-handle"))return;
-      if(Date.now()<edListGuardUntil)return; /* 删除/返回后的连点不误开下一行 */
-      if(wrap._edCloseOnly||wrap.classList.contains("open-del")){
-        wrap._edCloseOnly=false;
-        wrap.classList.remove("open-del");
-        return;
-      }
-      draftGuide(idx); /* 点小图/名称/行空白处直接看教学 */
-    });
+    more.addEventListener("pointerdown",function(ev){onDown(ev,true);});
+    more.addEventListener("pointermove",onMove);
+    more.addEventListener("pointerup",onUp);
+    more.addEventListener("pointercancel",onCancel);
+    /* 长按系统菜单一律拦下：菜单只由点按多功能键打开，不双触发 */
+    row.addEventListener("contextmenu",function(ev){ev.preventDefault();});
   })(wraps[k]);
 }
 /* ── 删除 + 撤销 ── */
@@ -9869,10 +9824,7 @@ function draftGuide(i){
   if(document.querySelector("#modal .edit-scroll"))return; /* 教学已开着，不双开不重绘 */
   closeParam();
   var sc=document.getElementById("edScroll");
-  edGuideReturn={scroll:sc?sc.scrollTop:0,
-    open:Array.prototype.map.call(
-      document.querySelectorAll(".ed2-rowwrap.open-del"),
-      function(w){return parseInt(w.getAttribute("data-i"),10);})};
+  edGuideReturn={scroll:sc?sc.scrollTop:0};
   edGuideOpenedAt=Date.now();
   openModal(pickHeadHtml(e.name,"文字教学","backToEditFromGuide()",null)
     +'<div class="edit-scroll">'+guideHtml(e.name,e.guide)
@@ -9911,7 +9863,7 @@ function edMenuItem(icon,title,sub,fn,danger){
     +'<span class="ed2-menu-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></span></button>';
 }
 var ED_ICONS={
-  guide:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>',
   copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg>',
   swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3.5 7.5 7 11"/><path d="M3.5 7.5H17a4 4 0 0 1 4 4"/><path d="M17 20l3.5-3.5L17 13"/><path d="M20.5 16.5H7a4 4 0 0 1-4-4"/></svg>',
   note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
@@ -9925,13 +9877,13 @@ function openEditMenu(i){
     +'<button type="button" class="opt-cancel" onclick="closeEdSheet()">取消</button></div>'
     +'<p class="ed2-sheet-sub">'+esc(exMeta(e))+(EX_EQUIP[e.name]?" · "+esc(EX_EQUIP[e.name]):"")+'</p>'
     +'<div class="opt-list">'
-    +edMenuItem(ED_ICONS.guide,"教学","动作演示与文字要点","menuGuide()")
     +edMenuItem(ED_ICONS.copy,"复制一份","插入到下一行，参数相同","menuCopy()")
     +edMenuItem(ED_ICONS.swap,"替换动作",exHasWeight(e)?"保留组数、次数、重量和备注":"保留组数、次数和备注","menuReplace()")
     +edMenuItem(ED_ICONS.note,"备注",e.note||"添加备注，显示在动作下方","menuNote()")
+    +edMenuItem(ED_ICONS.trash,"删除动作","从当天计划移除，可撤销","menuDelete()",true)
     +'</div>');
 }
-function menuGuide(){var i=edMenuIdx;closeEdSheet(true);draftGuide(i);}
+function menuDelete(){var i=edMenuIdx;closeEdSheet(true);draftDel2(i);}
 function menuCopy(){var i=edMenuIdx;closeEdSheet(true);draftCopy(i);}
 function menuReplace(){var i=edMenuIdx;closeEdSheet(true);openReplacePicker(i);}
 function menuNote(){openNoteEditor(edMenuIdx);}
@@ -9993,7 +9945,6 @@ function settingsCustom(){
 function openParam(i,field,ev){
   if(field==="weight"&&editDraft&&!exHasWeight(editDraft.exercises[i]))return;
   if(ev){ev.stopPropagation();}
-  closeEditSwipes(null);
   var btn=ev&&ev.currentTarget?ev.currentTarget:null;
   var rect=btn?btn.getBoundingClientRect():null;
   edParam={i:i,field:field,rect:rect};
