@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v107">
+<meta name="app-version" content="v108">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -4745,6 +4745,18 @@ html[data-theme="dark"] .ed2-foot{background:rgba(28,42,34,.92)}
 .ed2-add:hover{border-color:transparent}
 .ed2-add .po-plus{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;
   border:1.8px solid rgba(255,255,255,.75);font-size:16px;font-weight:700;line-height:1}
+/* v108 计划页展开列表：与编辑页同一设计语言——分组紧凑行、GIF小图（播放
+   角标）点开教学为唯一入口，无数字方块、无「教学」按钮；查看页不带
+   删除/多功能菜单/拖动，编辑仍走右上「编辑」。行样式复用 ed2-thumb/
+   ed2-name/ed2-note，参数为静态灰字（数字深绿加粗，与编辑页一致）。 */
+.pl2-list{margin:2px -2px 0}
+.pl2-row{display:flex;align-items:center;gap:13px;padding:9px 2px;min-height:72px}
+.pl2-row+.pl2-row{border-top:1px solid var(--line)}
+.pl2-main{flex:1;min-width:0}
+.pl2-meta{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px;margin-top:3px;
+  font-size:13.5px;font-weight:620;color:var(--sub);line-height:1.45}
+.pl2-meta b{font-weight:780;color:var(--accent-deep)}
+.pl2-hint{margin-top:9px}
 /* 点数字步进器浮层（预览图 -/数字/+ 白色小浮卡） */
 .ed2-pop-overlay{position:fixed;inset:0;z-index:96;background:transparent}
 .ed2-pop{position:fixed;z-index:97;background:var(--card);border:1px solid var(--line);
@@ -6459,13 +6471,28 @@ function viewPlan(){
     if(open){
       h+='<div class="acc-body">';
       if(!day.exercises.length)h+='<div class="empty">暂无动作</div>';
-      day.exercises.forEach(function(e,j){
-        var cat=catOfExercise(e.name,day.title);
-        h+='<div class="ex"><span class="ex-num">'+(j+1)+'</span><button class="ex-main" onclick="openGuideByIndex('+ti+","+j+')"><b>'+esc(e.name)
-          +'<span class="cat-tag" data-cat="'+esc(cat)+'">'+esc(cat)+"</span></b>"
-          +'<span class="ex-meta">'+esc(exMeta(e))+"</span></button>"
-          +'<button class="teach" onclick="openGuideByIndex('+ti+","+j+')" aria-label="查看 '+esc(e.name)+' 教学">教学 ›</button></div>';
-      });
+      else{
+        /* v108 与编辑页同款行：GIF小图点开教学（唯一入口），名字/参数
+           不可点；无数字方块、无教学按钮、无删除/菜单（查看页） */
+        h+='<div class="pl2-list">';
+        day.exercises.forEach(function(e,j){
+          var gif=exGifUrl(e.name),equip=EX_EQUIP[e.name]||"";
+          h+='<div class="pl2-row">'
+            +'<button type="button" class="ed2-thumb" onclick="openGuideByIndex('+ti+","+j+')" aria-label="查看 '+esc(e.name)+' 教学">'
+            +pickIcon(pickLibCat(e.name)||catOfExercise(e.name,day.title),e.name)
+            +(gif?'<img src="'+gif+'" alt="" width="180" height="180" loading="lazy" decoding="async" onerror="this.remove()">':"")
+            +'<span class="ed2-thumb-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>'
+            +'</button>'
+            +'<span class="pl2-main"><span class="ed2-name">'+esc(e.name)+'</span>'
+            +'<span class="pl2-meta"><b>'+e.sets+'组</b><span>×</span><b>'+esc(edRepsLabel(e))+'</b>'
+            +(equip?'<span>· '+esc(equip)+'</span>':"")
+            +(e.weight&&exHasWeight(e)?'<span>·</span><b>'+esc(e.weight)+'</b>':"")
+            +'</span>'
+            +(e.note?'<span class="ed2-note"><i></i><span>'+esc(e.note)+'</span></span>':"")
+            +'</span></div>';
+        });
+        h+='</div><div class="ed2-hint pl2-hint">点动作图看教学</div>';
+      }
       h+="</div>";
     }
     h+="</section>";
@@ -6508,8 +6535,9 @@ function libListHtml(){
     return '<button class="lib-item" onclick="openGuide(\''+esc(it.ex.name)+'\')">'
       +'<span class="lib-thumb">'+pickIcon(it.cat,it.ex.name)
       +(gif?'<img src="'+gif+'" alt="" width="180" height="180" loading="lazy" decoding="async" onerror="this.remove()">':"")
+      +'<span class="ed2-thumb-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>'
       +'</span><span class="grow"><b>'+esc(it.ex.name)+'</b><div class="ex-meta">'+it.cat+" · "+it.ex.sets+" 组 × "+esc(it.ex.reps)
-      +(g?" · "+esc(g.m):"")+'</div></span><span class="teach">教学 ›</span></button>';
+      +(g?" · "+esc(g.m):"")+'</div></span></button>';
   }).join("");
 }
 function renderLibList(){
