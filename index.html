@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v105">
+<meta name="app-version" content="v106">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -4518,7 +4518,7 @@ html[data-theme="dark"] .pick-foot{background:rgba(28,42,34,.92)}
   justify-content:center;background:rgba(7,20,15,.52);
   backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
   animation:optFade .24s ease both}
-.opt-overlay.closing{animation:optFadeOut .2s ease both}
+.opt-overlay.closing{animation:optFadeOut .2s ease both;pointer-events:none}
 @keyframes optFade{from{opacity:0}to{opacity:1}}
 @keyframes optFadeOut{from{opacity:1}to{opacity:0}}
 .opt-sheet{position:relative;width:100%;max-width:560px;max-height:86dvh;overflow-y:auto;
@@ -4640,7 +4640,8 @@ html[data-theme="dark"] .pick-eq{color:var(--sub)}
 
 /* ══════════ v104 编辑每日动作：手势紧凑列表（方案三+推荐组合） ══════════
    大标题+汇总+类型胶囊；单分组白卡一行一动作（GIF小图/名/参数/把手）；
-   长按拖动排序、左滑删除、右滑教学、点数字步进器、自动保存无保存钮。 */
+   点动作行看教学、长按拖动排序、左滑删除、点数字步进器、自动保存无保存钮。
+   v106 去掉右滑教学与滑出教学钮（点不开还闪、易误触），教学改点行直达。 */
 .ed2-head{padding:13px 16px 8px}
 .ed2-circle,.ed2-title,.ed2-type,.ed2-num,.ed2-act,.ed2-handle,.ed2-add,.ed2-chip,.ed2-stepbtn{min-height:0}
 .ed2-top{display:flex;align-items:center;justify-content:space-between}
@@ -4678,12 +4679,14 @@ html[data-theme="dark"] .pick-eq{color:var(--sub)}
   font-size:13.5px;font-weight:800;padding:0;pointer-events:none}
 .ed2-rowwrap.open-del .ed2-act.del{pointer-events:auto}
 .ed2-act svg{width:21px;height:21px}
-.ed2-act.guide{left:0;background:linear-gradient(120deg,#2E7D63,var(--accent-deep))}
 .ed2-act.del{right:0;background:linear-gradient(120deg,#F0554D,#D93A34)}
 .ed2-row{position:relative;z-index:1;display:flex;align-items:center;gap:13px;
-  padding:9px 8px 9px 14px;background:var(--card);min-height:72px;
+  padding:9px 8px 9px 14px;background:var(--card);min-height:72px;cursor:pointer;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;
   transition:transform .22s cubic-bezier(.22,1,.36,1);touch-action:pan-y}
+.ed2-row:active:not(.swiping):not(.dragging):not(.lift){background:var(--soft)}
+.ed2-row:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .ed2-rowwrap+.ed2-rowwrap .ed2-row{border-top:1px solid var(--line)}
 .ed2-row.swiping,.ed2-row.dragging{transition:none}
 .ed2-rowwrap.open-del .ed2-row{transform:translateX(-86px)}
@@ -4697,8 +4700,11 @@ html[data-theme="dark"] .pick-eq{color:var(--sub)}
 .ed2-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
 .ed2-main{flex:1;min-width:0;pointer-events:none}
 .ed2-main .ed2-num{pointer-events:auto}
-.ed2-name{display:block;font-size:17px;font-weight:830;line-height:1.3;color:var(--ink);
+.ed2-namewrap{display:flex;align-items:center;gap:6px;min-width:0}
+.ed2-name{display:block;flex:0 1 auto;min-width:0;font-size:17px;font-weight:830;line-height:1.3;color:var(--ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed2-guide-ic{flex:none;display:grid;place-items:center;color:var(--gold-deep);opacity:.8}
+.ed2-guide-ic svg{width:15px;height:15px}
 .ed2-meta{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px;margin-top:3px;
   font-size:13.5px;font-weight:620;color:var(--sub);line-height:1.45}
 .ed2-num{background:none;border:none;padding:2px 3px;margin:-2px -1px;border-radius:7px;
@@ -9477,14 +9483,26 @@ var editDraft=null, editDayIdx=null, editCalIdx=null, pickSelected={}, pickCat="
 var pickMode="add", pickReplaceIdx=null, pickReturnEdit=false;
 /* ═══ v104 编辑每日动作：手势紧凑列表 + 自动保存（v105 修手势误触与无重量动作） ═══
    一行一个动作：GIF小图 + 名称 + 可点参数 + 拖动把手。
-   长按拖动排序（松手出菜单）、左滑删除可撤销、右滑教学、
-   点组数/次数/重量弹步进器；所有修改即时自动保存，无保存按钮。 */
+   点动作行（小图/名称）直接开教学；长按拖动排序（松手出菜单）、左滑删除可撤销、
+   点组数/次数/重量弹步进器；所有修改即时自动保存，无保存按钮。
+   v106：去掉右滑教学与滑出教学钮——旧教学钮 pointer-events 恒为 none 点不开，
+   右滑松手触发又与回弹/点击抑制打架造成闪动误触；改为点行直达，无中间态。 */
 var editSaveState="已自动保存", editSaveTimer=null, editDurManual=false;
-var editUndo=null, edSuppressUntil=0, edParam=null, edMenuIdx=null;
+var editUndo=null, edParam=null, edMenuIdx=null;
+/* 点击抑制只吞紧跟手势的那一次合成 click，吞完即清；新的真实点按
+   （pointerdown）也会清掉它，所以有意点删除/教学永远不会被吞。 */
+var edClickSuppressUntil=0, edListGuardUntil=0, edGuideOpenedAt=0, edGuideReturn=null, edPopOpenedAt=0;
+function edArmClickSuppress(){edClickSuppressUntil=Date.now()+600;}
+function edConsumeClickSuppress(){
+  if(Date.now()<edClickSuppressUntil){edClickSuppressUntil=0;return true;}
+  return false;
+}
+function edClearClickSuppress(){edClickSuppressUntil=0;}
 function openEditDay(i,calIdx){
   editDayIdx=i;editCalIdx=(calIdx==null?i:calIdx);
   editDraft=JSON.parse(JSON.stringify(state.plan[i]));
   editDurManual=false;editUndo=null;editSaveState="已自动保存";
+  edGuideReturn=null;edListGuardUntil=0;edClickSuppressUntil=0;
   renderEditDay();
 }
 function editCardioMin(e){
@@ -9536,29 +9554,30 @@ function edRepsLabel(e){
   var r=String(e.reps||"");
   return /^\d+(-\d+)?$/.test(r)?r+"次":r;
 }
-function editRowHtml(e,i){
-  var gif=exGifUrl(e.name),equip=EX_EQUIP[e.name]||"";
-  var h='<div class="ed2-rowwrap" data-i="'+i+'">'
-    +'<button class="ed2-act guide" onclick="if(edActGuard())draftGuide('+i+')" aria-label="查看 '+esc(e.name)+' 教学">'
-    +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>教学</button>'
-    +'<button class="ed2-act del" onclick="if(edActGuard())draftDel2('+i+')" aria-label="删除 '+esc(e.name)+'">'
-    +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>删除</button>'
-    +'<div class="ed2-row">'
-    +'<span class="ed2-thumb">'+pickIcon(pickLibCat(e.name)||"自定义",e.name)
-    +(gif?'<img src="'+gif+'" alt="" width="180" height="180" loading="lazy" decoding="async" onerror="this.remove()">':"")
-    +'</span>'
-    +'<span class="ed2-main"><span class="ed2-name">'+esc(e.name)+'</span>'
-    +'<span class="ed2-meta">'
-    +'<button class="ed2-num" onclick="openParam('+i+',\'sets\',event)" aria-label="改 '+esc(e.name)+' 组数">'+e.sets+'组</button>'
+function edMetaHtml(e,i){
+  var equip=EX_EQUIP[e.name]||"";
+  return '<button class="ed2-num" onclick="openParam('+i+',\'sets\',event)" aria-label="改 '+esc(e.name)+' 组数">'+e.sets+'组</button>'
     +'<span>×</span>'
     +'<button class="ed2-num" onclick="openParam('+i+',\'reps\',event)" aria-label="改 '+esc(e.name)+' 次数">'+esc(edRepsLabel(e))+'</button>'
     +(equip?'<span>· '+esc(equip)+'</span>':"")
     +(exHasWeight(e)?'<span>·</span>'
-      +'<button class="ed2-num'+(e.weight?"":" empty")+'" onclick="openParam('+i+',\'weight\',event)" aria-label="改 '+esc(e.name)+' 重量">'+esc(e.weight||"重量")+'</button>':"")
+      +'<button class="ed2-num'+(e.weight?"":" empty")+'" onclick="openParam('+i+',\'weight\',event)" aria-label="改 '+esc(e.name)+' 重量">'+esc(e.weight||"重量")+'</button>':"");
+}
+function editRowHtml(e,i){
+  var gif=exGifUrl(e.name);
+  var h='<div class="ed2-rowwrap" data-i="'+i+'">'
+    +'<button class="ed2-act del" onpointerdown="edClearClickSuppress()" onclick="if(edActGuard())draftDel2('+i+')" aria-label="删除 '+esc(e.name)+'">'
+    +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>删除</button>'
+    +'<div class="ed2-row" tabindex="0" aria-label="查看 '+esc(e.name)+' 教学" onkeydown="edRowKey(event,'+i+')">'
+    +'<span class="ed2-thumb">'+pickIcon(pickLibCat(e.name)||"自定义",e.name)
+    +(gif?'<img src="'+gif+'" alt="" width="180" height="180" loading="lazy" decoding="async" onerror="this.remove()">':"")
     +'</span>'
+    +'<span class="ed2-main"><span class="ed2-namewrap"><span class="ed2-name">'+esc(e.name)+'</span>'
+    +'<span class="ed2-guide-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span></span>'
+    +'<span class="ed2-meta">'+edMetaHtml(e,i)+'</span>'
     +(e.note?'<span class="ed2-note"><i></i><span>'+esc(e.note)+'</span></span>':"")
     +'</span>'
-    +'<button class="ed2-handle" aria-label="拖动排序 '+esc(e.name)+'（点按打开菜单）">'
+    +'<button class="ed2-handle" aria-label="拖动排序 '+esc(e.name)+'">'
     +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
     +'</button></div></div>';
   return h;
@@ -9571,7 +9590,7 @@ function editListHtml(){
   return '<div class="ed2-card" id="edCard">'
     +d.exercises.map(editRowHtml).join("")+'</div>'
     +'<div class="ed2-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>'
-    +'长按拖动排序 · 左滑删除 · 右滑教学</div>';
+    +'点动作看教学 · 长按拖动排序 · 左滑删除</div>';
 }
 function renderEditDay(){
   var d=editDraft;
@@ -9593,6 +9612,20 @@ function renderEditDay(){
     +'<span class="po-plus">+</span>添加动作</button></div>';
   openModal(h,false,"pick-sheet");
   bindEditGestures();
+  if(edGuideReturn){
+    var ret=edGuideReturn;edGuideReturn=null;
+    var sc=document.getElementById("edScroll");
+    if(sc&&ret.scroll)sc.scrollTop=ret.scroll;
+    (ret.open||[]).forEach(function(j){
+      var w=document.querySelector('.ed2-rowwrap[data-i="'+j+'"]');
+      if(w)w.classList.add("open-del");
+    });
+  }
+  /* 刚从教学返回的连点不关编辑页（第二下落在遮罩上会整页闪退） */
+  var ov=document.querySelector("#modal .overlay");
+  if(ov)ov.onclick=function(ev){
+    if(ev.target===this&&Date.now()>=edListGuardUntil)closeModal();
+  };
 }
 function refreshEditList(){
   var el=document.getElementById("edList");
@@ -9600,13 +9633,18 @@ function refreshEditList(){
   updateEditSummary();
   bindEditGestures();
 }
-/* 滑动刚结束的点击不算数：防滑回去取消时误触露出的教学/删除钮 */
-function edActGuard(){return Date.now()>=edSuppressUntil;}
+/* 删除钮：只吞滑动松手合成的那一次 click（见 edConsumeClickSuppress）；
+   真实点按删除钮时 pointerdown 已清抑制，点得快也不会被吞。 */
+function edActGuard(){return !edConsumeClickSuppress();}
+function edRowKey(ev,i){
+  if(ev.target!==ev.currentTarget)return;
+  if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();draftGuide(i);}
+}
 function closeEditSwipes(except){
   var wraps=document.querySelectorAll(".ed2-rowwrap.open-del");
   for(var i=0;i<wraps.length;i++)if(wraps[i]!==except)wraps[i].classList.remove("open-del");
 }
-/* ── 手势：左滑删除 / 右滑教学 / 长按拖动或菜单 / 把手拖动 ── */
+/* ── 手势：点行教学 / 左滑删除 / 长按拖动或菜单 / 把手拖动（右滑无动作） ── */
 function bindEditGestures(){
   var wraps=document.querySelectorAll(".ed2-rowwrap");
   for(var k=0;k<wraps.length;k++)(function(wrap){
@@ -9658,7 +9696,7 @@ function bindEditGestures(){
       g.all.forEach(function(w){w.style.transition="";w.style.transform="";});
       row.classList.remove("dragging");
       row.style.transform="";
-      edSuppressUntil=Date.now()+350;
+      edArmClickSuppress();
       if(to!==from){
         var item=editDraft.exercises.splice(from,1)[0];
         editDraft.exercises.splice(to,0,item);
@@ -9666,27 +9704,28 @@ function bindEditGestures(){
         if(navigator.vibrate)navigator.vibrate(10);
       }
     }
-    /* 方向锁定：一次触摸只认先达到阈值的方向。左滑（含已展开删除时
-       滑回去取消）整段触摸绝不触发教学，行也只在 -96~0 之间移动、
-       不越过原位露出教学钮；右滑教学须松手时位移仍 ≥72px 才触发。 */
-    function lockSwipe(dx){
+    /* 方向锁定：一次触摸只认先达到阈值的方向。只有左滑（含已展开删除时
+       滑回去取消）会移动行，范围 -96~0；右滑不露任何按钮、不触发教学，
+       只取消本次点按，行纹丝不动，也就不会闪。 */
+    function lockSwipe(){
       g.mode="swipe";
-      g.dir=g.wasOpen?-1:(dx<0?-1:1);
       row.classList.add("swiping");
     }
     function swipeX(dx){
-      return g.dir<0?Math.max(-96,Math.min(0,g.base+dx))
-                     :Math.max(0,Math.min(96,dx));
+      return Math.max(-96,Math.min(0,g.base+dx));
     }
     function onDown(ev,viaHandle){
       if(g)return; /* 已有触摸在进行，忽略第二根手指/鼠标 */
       if(ev.button!=null&&ev.button>0)return;
+      edClearClickSuppress(); /* 新的真实点按：之前的抑制不再算数 */
       if(!viaHandle&&ev.target.closest&&ev.target.closest(".ed2-num"))return;
       var wasOpen=wrap.classList.contains("open-del");
+      /* 有删除钮展开时，这一下只负责收起，不顺带打开教学 */
+      wrap._edCloseOnly=!!document.querySelector(".ed2-rowwrap.open-del");
       closeEditSwipes(wasOpen?wrap:null);
       g={id:ev.pointerId,x0:ev.clientX,y0:ev.clientY,lastY:ev.clientY,
          mode:viaHandle?"handle":null,longT:null,lifted:false,dx:0,dy:0,
-         dir:0,wasOpen:wasOpen,base:wasOpen?-86:0,fired:false};
+         wasOpen:wasOpen,base:wasOpen?-86:0,fired:false};
       if(viaHandle){
         ev.preventDefault();
         try{handle.setPointerCapture(ev.pointerId);}catch(e){}
@@ -9709,9 +9748,10 @@ function bindEditGestures(){
         if(Math.abs(dy)>7||Math.abs(dx)>14){
           clearLong();
           if(Math.abs(dy)>=Math.abs(dx)*0.7){startDrag();moveDrag(dy);}
-          else if(g.lifted){row.classList.remove("lift");g.lifted=false;
-            lockSwipe(dx);
+          else if(g.lifted&&dx<0){row.classList.remove("lift");g.lifted=false;
+            lockSwipe();
             row.style.transform="translateX("+swipeX(dx)+"px)";}
+          else{g.mode="cancel";row.classList.remove("lift");g.lifted=false;}
         }
         return;
       }
@@ -9720,36 +9760,37 @@ function bindEditGestures(){
         row.style.transform="translateX("+swipeX(dx)+"px)";
         return;
       }
-      if(g.mode==="scroll")return;
+      if(g.mode==="scroll"||g.mode==="cancel")return;
       if(Math.abs(dx)>11&&Math.abs(dx)>Math.abs(dy)*1.25){
-        clearLong();lockSwipe(dx);
-        try{row.setPointerCapture(ev.pointerId);}catch(e){}
-        ev.preventDefault();
-        row.style.transform="translateX("+swipeX(dx)+"px)";
+        clearLong();
+        if(dx<0||g.wasOpen){
+          lockSwipe();
+          try{row.setPointerCapture(ev.pointerId);}catch(e){}
+          ev.preventDefault();
+          row.style.transform="translateX("+swipeX(dx)+"px)";
+        }else g.mode="cancel"; /* 右滑：什么都不露、什么都不触发 */
       }else if(Math.abs(dy)>13&&Math.abs(dy)>Math.abs(dx)){
         clearLong();g.mode="scroll";
       }
     }
     function onUp(ev){
       if(!g||ev.pointerId!==g.id)return;
-      var mode=g.mode,lifted=g.lifted,dx=g.dx,dir=g.dir,base=g.base,fired=g.fired;
+      var mode=g.mode,lifted=g.lifted,dx=g.dx,base=g.base,fired=g.fired;
       clearLong();
       if(mode==="drag"){endDrag();g=null;return;}
       row.classList.remove("swiping","lift");
       if(mode==="swipe"){
         row.style.transform="";
-        edSuppressUntil=Date.now()+350;
-        if(dir<0){
-          /* 左滑意图：过阈值展开删除，未过只回弹/关闭，永不触发教学 */
-          wrap.classList.toggle("open-del",base+dx<-54);
-        }else{
-          wrap.classList.remove("open-del");
-          if(dx>=72&&!fired)draftGuide(idx);
-        }
-      }else if(mode==="handle"||lifted){
-        edSuppressUntil=Date.now()+350;
+        edArmClickSuppress();
+        /* 左滑过阈值展开删除，未过只回弹/关闭，永不触发教学 */
+        wrap.classList.toggle("open-del",base+dx<-54);
+      }else if(lifted){
+        edArmClickSuppress();
         if(!fired)openEditMenu(idx);
+      }else if(mode==="handle"||mode==="cancel"||mode==="scroll"){
+        edArmClickSuppress(); /* 把手点按/右滑/滚动松手都不误触教学或菜单 */
       }
+      /* 普通点按不在这里处理：随后的 click 打开教学（见下方） */
       g=null;
     }
     function onCancel(ev){
@@ -9759,7 +9800,7 @@ function bindEditGestures(){
         row.classList.remove("dragging");
       }
       row.style.transform="";
-      edSuppressUntil=Date.now()+350;
+      edArmClickSuppress();
       cleanup();
     }
     row.addEventListener("pointerdown",function(ev){
@@ -9775,16 +9816,21 @@ function bindEditGestures(){
     handle.addEventListener("pointercancel",onCancel);
     row.addEventListener("contextmenu",function(ev){
       ev.preventDefault();
-      if(g&&(g.mode==="swipe"||g.mode==="drag"||g.mode==="scroll"))return;
+      if(g&&(g.mode==="swipe"||g.mode==="drag"||g.mode==="scroll"||g.mode==="cancel"))return;
       if(g)g.fired=true; /* 本次触摸已出菜单，松手不再重复触发 */
       openEditMenu(idx);
     });
     row.addEventListener("click",function(ev){
-      if(Date.now()<edSuppressUntil)return;
-      if(wrap.classList.contains("open-del")
-         &&!(ev.target.closest&&ev.target.closest(".ed2-num"))){
+      if(ev.button!=null&&ev.button>0)return;
+      if(edConsumeClickSuppress())return; /* 手势松手的合成 click，只吞这一次 */
+      if(ev.target.closest&&ev.target.closest(".ed2-num,.ed2-handle"))return;
+      if(Date.now()<edListGuardUntil)return; /* 删除/返回后的连点不误开下一行 */
+      if(wrap._edCloseOnly||wrap.classList.contains("open-del")){
+        wrap._edCloseOnly=false;
         wrap.classList.remove("open-del");
+        return;
       }
+      draftGuide(idx); /* 点小图/名称/行空白处直接看教学 */
     });
   })(wraps[k]);
 }
@@ -9794,6 +9840,7 @@ function draftDel2(i){
   if(!removed)return;
   editUndo={ex:removed,idx:i};
   editAutosave();refreshEditList();
+  edListGuardUntil=Date.now()+450; /* 连点第二下不误开顶上来的下一行教学 */
   var t=document.getElementById("toast");
   t.innerHTML='<div class="toast ed2-undo"><span>已删除 '+esc(removed.name)
     +'</span><button onclick="undoDelete()">撤销</button></div>';
@@ -9806,21 +9853,40 @@ function undoDelete(){
   editDraft.exercises.splice(at,0,editUndo.ex);
   var name=editUndo.ex.name;editUndo=null;
   editAutosave();refreshEditList();
+  edListGuardUntil=Date.now()+450;
   toast("已恢复 "+name);
 }
 function draftCopy(i){
   var clone=JSON.parse(JSON.stringify(editDraft.exercises[i]));
   editDraft.exercises.splice(i+1,0,clone);
   editAutosave();refreshEditList();
+  edListGuardUntil=Date.now()+450;
   toast("已复制 "+clone.name);
 }
 function draftGuide(i){
-  var e=editDraft.exercises[i];
+  var e=editDraft&&editDraft.exercises[i];
+  if(!e)return;
+  if(document.querySelector("#modal .edit-scroll"))return; /* 教学已开着，不双开不重绘 */
   closeParam();
-  openModal(pickHeadHtml(e.name,"文字教学","renderEditDay()",null)
+  var sc=document.getElementById("edScroll");
+  edGuideReturn={scroll:sc?sc.scrollTop:0,
+    open:Array.prototype.map.call(
+      document.querySelectorAll(".ed2-rowwrap.open-del"),
+      function(w){return parseInt(w.getAttribute("data-i"),10);})};
+  edGuideOpenedAt=Date.now();
+  openModal(pickHeadHtml(e.name,"文字教学","backToEditFromGuide()",null)
     +'<div class="edit-scroll">'+guideHtml(e.name,e.guide)
-    +'<button class="btn btn-big" onclick="renderEditDay()">返回编辑</button></div>',
+    +'<button class="btn btn-big" onclick="backToEditFromGuide()">返回编辑</button></div>',
     false,"pick-sheet");
+  /* 打开瞬间的连点落在遮罩上不关教学（防闪退回计划页） */
+  var ov=document.querySelector("#modal .overlay");
+  if(ov)ov.onclick=function(ev){
+    if(ev.target===this&&Date.now()-edGuideOpenedAt>500)closeModal();
+  };
+}
+function backToEditFromGuide(){
+  edListGuardUntil=Date.now()+450;
+  renderEditDay();
 }
 /* ── 长按菜单 / 备注 / 当天设置（底部小弹层） ── */
 function edSheet(html){
@@ -9829,9 +9895,11 @@ function edSheet(html){
   root.innerHTML='<div class="opt-overlay" onclick="if(event.target===this)closeEdSheet()">'
     +'<div class="opt-sheet" role="dialog" aria-modal="true">'+html+'</div></div>';
 }
-function closeEdSheet(){
+function closeEdSheet(instant){
   var root=document.getElementById("edSheetRoot");
-  if(!root||!root.firstChild)return;
+  if(!root)return;
+  if(instant){root.innerHTML="";return;}
+  if(!root.firstChild)return;
   var ov=root.firstChild;
   ov.classList.add("closing");
   setTimeout(function(){if(ov.parentNode===root)root.innerHTML="";},210);
@@ -9863,9 +9931,9 @@ function openEditMenu(i){
     +edMenuItem(ED_ICONS.note,"备注",e.note||"添加备注，显示在动作下方","menuNote()")
     +'</div>');
 }
-function menuGuide(){var i=edMenuIdx;closeEdSheet();draftGuide(i);}
-function menuCopy(){var i=edMenuIdx;closeEdSheet();draftCopy(i);}
-function menuReplace(){var i=edMenuIdx;closeEdSheet();openReplacePicker(i);}
+function menuGuide(){var i=edMenuIdx;closeEdSheet(true);draftGuide(i);}
+function menuCopy(){var i=edMenuIdx;closeEdSheet(true);draftCopy(i);}
+function menuReplace(){var i=edMenuIdx;closeEdSheet(true);openReplacePicker(i);}
 function menuNote(){openNoteEditor(edMenuIdx);}
 function openNoteEditor(i){
   var e=editDraft.exercises[i];
@@ -9913,11 +9981,11 @@ function saveDaySettings(){
   var dur=parseInt(durRaw,10);
   if(durRaw&&dur>0){editDurManual=true;editDraft.durationMin=Math.min(600,dur);}
   else editDurManual=false;
-  closeEdSheet();editAutosave();renderEditDay();
+  closeEdSheet(true);editAutosave();renderEditDay();
   toast("设置已保存");
 }
 function settingsCustom(){
-  closeEdSheet();
+  closeEdSheet(true);
   pickMode="add";pickReplaceIdx=null;pickReturnEdit=true;
   openCustomForm();
 }
@@ -9931,7 +9999,8 @@ function openParam(i,field,ev){
   edParam={i:i,field:field,rect:rect};
   var root=document.getElementById("edPopRoot");
   if(!root){root=document.createElement("div");root.id="edPopRoot";document.body.appendChild(root);}
-  root.innerHTML='<div class="ed2-pop-overlay" onclick="closeParam()"></div>'
+  edPopOpenedAt=Date.now();
+  root.innerHTML='<div class="ed2-pop-overlay" onclick="closeParamGuard()"></div>'
     +'<div class="ed2-pop" id="edPop" role="dialog" aria-label="修改参数"></div>';
   renderParamPop();
   var pop=document.getElementById("edPop");
@@ -9956,6 +10025,9 @@ function closeParam(){
   var root=document.getElementById("edPopRoot");
   if(root)root.innerHTML="";
   edParam=null;
+}
+function closeParamGuard(){
+  if(Date.now()-edPopOpenedAt>350)closeParam(); /* 打开瞬间的连点不关步进器 */
 }
 function renderParamPop(){
   var pop=document.getElementById("edPop");
@@ -9986,7 +10058,32 @@ function renderParamPop(){
       }).join("")+'</div>';
 }
 function paramApply(){
-  editAutosave();refreshEditList();renderParamPop();
+  editAutosave();
+  /* 只更新这一行的参数文字，GIF 小图和步进器按钮都不重绘：
+     连点 +/- 每下都算数，画面不闪。 */
+  var e=editDraft.exercises[edParam.i];
+  var wrap=document.querySelector('.ed2-rowwrap[data-i="'+edParam.i+'"]');
+  var meta=wrap&&wrap.querySelector(".ed2-meta");
+  if(meta)meta.innerHTML=edMetaHtml(e,edParam.i);
+  updateParamPop();
+}
+function updateParamPop(){
+  var pop=document.getElementById("edPop");
+  if(!pop||!edParam)return;
+  var e=editDraft.exercises[edParam.i],field=edParam.field;
+  if(field==="sets"){
+    var b=pop.querySelector(".ed2-stepval b");
+    if(b)b.textContent=e.sets;
+    return;
+  }
+  var val=field==="reps"?e.reps:(e.weight||"");
+  var input=document.getElementById("edParamInput");
+  if(input&&document.activeElement!==input)input.value=val;
+  var vals=field==="reps"?["6-8","8-10","10-12","12-15","15-20","20分钟"]
+                         :["","20kg","40kg","60kg","80kg"];
+  var chips=pop.querySelectorAll(".ed2-chip");
+  for(var j=0;j<chips.length&&j<vals.length;j++)
+    chips[j].classList.toggle("on",val===vals[j]);
 }
 function paramStep(delta){
   if(!edParam)return;
