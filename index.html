@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v113">
+<meta name="app-version" content="v114">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -1633,6 +1633,63 @@ body[data-tab="record"] .btn:hover{box-shadow:0 8px 20px rgba(15,92,54,.34)}
 .st-empty-note{margin-top:12px;background:var(--soft);border:1.5px dashed var(--line);border-radius:16px;
   padding:13px 15px;text-align:center;color:var(--sub);font-size:13.5px;line-height:1.65}
 .st-empty-note b{color:var(--ink)}
+
+/* —— v114 趋势面积线（方案二下半卡 1:1）：标题+副标题+金色短线、
+   右上浅绿对比胶囊、无纵轴无网格、峰值白胶囊+金线 —— */
+.trend2-head{align-items:flex-start!important}
+.trend2-head .st-card-t h2{font-size:19px;font-weight:850;letter-spacing:.2px}
+.trend2-head .st-card-t p{margin-top:3px;font-size:12.5px}
+.trend2-gold{width:26px;height:3px;border-radius:99px;margin-top:7px;
+  background:linear-gradient(90deg,#E3C26E,#B98A2E)}
+.trend2-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.trend2-compare{display:inline-flex;align-items:center;gap:3px;background:#E2F2E8;color:#17714F;
+  border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:800;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.trend2-compare.down{background:#F3ECE4;color:#9A6A2F}
+.trend2-compare.flat{background:var(--chip);color:var(--sub)}
+html[data-theme="dark"] .trend2-compare{background:#173528;color:#7FC8A9}
+html[data-theme="dark"] .trend2-compare.down{background:#33291A;color:#D8B45A}
+.trend2-chart{color:var(--sub)}
+.trend2-chart svg{display:block;width:100%;height:auto}
+.trend2-mini-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:2px 0 2px}
+.trend2-mini-head b{font-size:16px;font-weight:850;color:var(--ink)}
+.trend2-mini-head p{margin:2px 0 0;font-size:12px;color:var(--sub)}
+body .wgt-chart{background:transparent;border-radius:0;padding:2px 0 0;margin-top:6px;color:var(--sub)}
+.diet-trend-rows{margin-top:4px;border-top:1px solid var(--line)}
+.diet-trend-row{display:grid;grid-template-columns:88px 1fr auto;gap:10px;align-items:center;
+  padding:7px 2px;font-size:12.5px;white-space:nowrap;color:var(--sub);font-variant-numeric:tabular-nums}
+.diet-trend-row+.diet-trend-row{border-top:1px solid var(--line)}
+.diet-trend-row b{color:var(--ink);font-weight:750}
+/* —— v114 肌群人体热力图（方案一）：正背面并排 + 图例 + 排行横条 —— */
+.muscle-date{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
+  border-radius:99px;padding:5px 11px;font-size:12px;font-weight:750;color:var(--sub);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.muscle-date i{width:13px;height:11px;border-radius:2px;flex:none;
+  background:linear-gradient(90deg,#D8B45A 0 3px,transparent 3px 5px,#D8B45A 5px 8px,transparent 8px 10px,#D8B45A 10px 13px)}
+.muscle-heat{max-width:332px;margin:4px auto 0}
+.muscle-heat svg{display:block;width:100%;height:auto}
+.muscle-heat .mh-region{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.muscle-legend2{display:flex;align-items:center;justify-content:flex-end;gap:5px;
+  max-width:332px;margin:2px auto 0;font-size:11px;color:var(--sub)}
+.muscle-legend2 .cells{display:flex;gap:3px;margin:0 2px}
+.muscle-legend2 .cells i{width:15px;height:11px;border-radius:3px;display:block}
+.muscle-pick-line{max-width:360px;margin:10px auto 0;font-size:13px;color:var(--sub);
+  font-variant-numeric:tabular-nums}
+.muscle-pick-line b{color:var(--ink);font-size:14.5px;font-weight:850}
+.muscle-rank{max-width:420px;margin:8px auto 0;display:grid;gap:2px}
+.muscle-rank-row{display:grid;grid-template-columns:34px 40px 1fr 52px;gap:10px;align-items:center;
+  width:100%;min-height:44px;padding:5px 8px;border:none;background:transparent;border-radius:13px;
+  font-size:14.5px;color:var(--ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.muscle-rank-row.on{background:var(--soft);box-shadow:inset 0 0 0 1.5px rgba(201,162,39,.55)}
+.muscle-rank-row .chip1{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;
+  justify-content:center;font-size:13.5px;font-weight:850}
+.muscle-rank-row .nm{font-weight:800;white-space:nowrap}
+.muscle-rank-row .track{height:9px;border-radius:99px;background:var(--chip);overflow:hidden}
+.muscle-rank-row .track i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#35A37C,#14532D)}
+.muscle-rank-row .vl{text-align:right;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
+.muscle-rank-row.none .nm,.muscle-rank-row.none .vl{color:var(--sub);font-weight:700}
+@media(max-width:380px){.muscle-rank-row{grid-template-columns:32px 36px 1fr 48px;gap:8px;font-size:14px}}
 /* 动作表现 */
 .st-perf-card{background:var(--soft);border-radius:18px;padding:14px}
 .st-perf-card .pf-top{display:flex;align-items:center;gap:8px}
@@ -7694,15 +7751,38 @@ function viewDiet(){
   return h;
 }
 function trendHtml(){
-  var rows="";
-  for(var i=6;i>=0;i--){
-    var k=addDays(todayKey(),-i), p=dayProtein(k), c=dayKcalIn(k);
-    var pt=proteinTarget(k); /* 当日目标：按那天体重算，不随今天体重回溯改 */
-    rows+='<div class="trend-row"><span>'+(i===0?"今天":fmtDay(k))+'</span>'
-      +'<span class="bar"><i style="width:'+(pt?Math.min(100,p/pt*100):0)+'%"></i></span>'
-      +'<span class="val">蛋白质 '+fmtNum(p)+(pt?"/"+pt:"")+"g · "+c+" 千卡</span></div>";
+  var days=[],prevProt=0;
+  for(var i=13;i>=0;i--){
+    var k=addDays(todayKey(),-i),p=dayProtein(k);
+    if(i>=7){prevProt+=p;continue;}
+    days.push({k:k,p:p,c:dayKcalIn(k),pt:proteinTarget(k)});
   }
-  return rows;
+  var curProt=days.reduce(function(s,d){return s+d.p;},0);
+  var peakI=0;
+  days.forEach(function(d,i){if(d.p>days[peakI].p)peakI=i;});
+  var maxV=Math.max.apply(null,days.map(function(d){return d.p;}).concat([0]));
+  var points=days.map(function(d){
+    var dd=parseKey(d.k);
+    return {label:(dd.getMonth()+1)+"/"+dd.getDate(),
+      sub:"周"+WEEK[(dd.getDay()+6)%7],value:d.p,
+      title:fmtDay(d.k)+" 蛋白质 "+fmtNum(d.p)+"g · "+d.c+" 千卡"};
+  });
+  var h='<div class="trend2-mini-head"><div><b>蛋白质趋势</b>'
+    +"<p>每日蛋白质（g）</p>"+'<div class="trend2-gold"></div></div>'
+    +trendCompareHtml(curProt,prevProt,"前7天","+"+fmtNum(Math.round(curProt*10)/10)+"g")
+    +"</div>"
+    +'<div class="trend2-chart">'+areaTrendSvg({
+      id:"dietTrendFill",points:points,maxV:maxV,mark:peakI,
+      markText:fmtNum(days[peakI].p)+"g",
+      aria:"最近 7 天蛋白质趋势面积图，峰值 "+fmtNum(days[peakI].p)+" 克"
+    })+"</div>"
+    +'<div class="diet-trend-rows">';
+  days.slice().reverse().forEach(function(d){
+    h+='<div class="diet-trend-row"><span>'+(d.k===todayKey()?"今天":fmtDay(d.k))+"</span>"
+      +"<span>蛋白质 <b>"+fmtNum(d.p)+(d.pt?"/"+d.pt:"")+"g</b></span>"
+      +"<span>"+d.c+" 千卡</span></div>";
+  });
+  return h+"</div>";
 }
 function shiftDiet(n){var nd=addDays(dietDate,n);if(nd>todayKey()){toast("不能记未来日期");return;}dietDate=nd;editingEntryId=null;mealSelMode=false;mealSelIds={};render();}
 function curFood(){
@@ -8086,17 +8166,17 @@ function trendBuckets(range,stats){
   var buckets=[];
   if(statPeriod==="year"){
     var y=parseKey(range.start).getFullYear();
-    for(var m=0;m<12;m++)buckets.push({start:toKey(new Date(y,m,1)),end:toKey(new Date(y,m+1,0)),label:(m+1)+"月"});
+    for(var m=0;m<12;m++)buckets.push({start:toKey(new Date(y,m,1)),end:toKey(new Date(y,m+1,0)),label:(m+1)+"月",sub:""});
   }else if(statPeriod==="quarter"){
     for(var d=range.start;d<=range.end;d=addDays(d,7)){
       var e=addDays(d,6);if(e>range.end)e=range.end;
       var pd=parseKey(d);
-      buckets.push({start:d,end:e,label:(pd.getMonth()+1)+"/"+pd.getDate()});
+      buckets.push({start:d,end:e,label:(pd.getMonth()+1)+"/"+pd.getDate(),sub:"周"+WEEK[(pd.getDay()+6)%7]+"起"});
     }
   }else{
     for(var day=range.start;day<=range.end;day=addDays(day,1)){
       var dd=parseKey(day);
-      buckets.push({start:day,end:day,label:(dd.getMonth()+1)+"/"+dd.getDate()});
+      buckets.push({start:day,end:day,label:(dd.getMonth()+1)+"/"+dd.getDate(),sub:"周"+WEEK[(dd.getDay()+6)%7]});
     }
   }
   buckets.forEach(function(b){
@@ -8156,83 +8236,99 @@ function trendPath(pts,baseY){
   }
   return d;
 }
-/* 趋势图 v113：钳制平滑细线 + 淡渐变面积 + 小峰值点；横轴首尾日期完整显示 */
+/* —— v114 全 App 趋势统一面积线（方案二下半卡 1:1）：
+   细墨绿单调平滑线（trendPath 钳制，0 段平贴基线、绝不下负数）+
+   上深下淡渐变填充到基线 + 峰值小圆点/白胶囊标签（金色下划线）+
+   横轴日期+星期两行；无纵轴刻度、无网格线，大量留白。
+   时长/容量、饮食 7 天、体重共用这一套，数据口径不变 —— */
+function trendCompareHtml(cur,prev,label,curText){
+  if(prev>0){
+    var pct=Math.round((cur-prev)/prev*100);
+    if(pct===0)return '<span class="trend2-compare flat">— 较'+label+'持平</span>';
+    return '<span class="trend2-compare'+(pct<0?" down":"")+'">'+(pct>0?"▲":"▼")
+      +" 较"+label+" "+(pct>0?"+":"−")+Math.abs(pct)+"%</span>";
+  }
+  if(cur>0)return '<span class="trend2-compare">▲ 较'+label+" "+curText+"</span>";
+  return "";
+}
+function areaTrendSvg(o){
+  var pts=o.points,W=o.W||340,H=o.H||198,padL=16,padR=16,padT=42,padB=o.padB||40;
+  var plotW=W-padL-padR,plotH=H-padT-padB,baseY=padT+plotH;
+  var minV=o.minV||0,maxV=o.maxV;
+  if(!(maxV>minV))maxV=minV+1;
+  function X(p,i){return p.x!=null?padL+p.x*plotW
+    :(pts.length>1?padL+plotW*i/(pts.length-1):W/2);}
+  function Y(v){var y=baseY-(v-minV)/(maxV-minV)*plotH;
+    return Math.max(padT,Math.min(baseY,y));}
+  var coords=pts.map(function(p,i){return [X(p,i),Y(p.value)];});
+  var line=trendPath(coords,baseY);
+  var h='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(o.aria||"趋势图")+'">';
+  h+='<defs><linearGradient id="'+o.id+'" x1="0" y1="0" x2="0" y2="1">'
+    +'<stop offset="0%" stop-color="#2E9E7B" stop-opacity="0.36"/>'
+    +'<stop offset="55%" stop-color="#2E9E7B" stop-opacity="0.16"/>'
+    +'<stop offset="100%" stop-color="#2E9E7B" stop-opacity="0.02"/></linearGradient>'
+    +'<filter id="'+o.id+'Sh" x="-30%" y="-40%" width="160%" height="200%">'
+    +'<feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#123B30" flood-opacity="0.16"/>'
+    +"</filter></defs>";
+  h+='<path d="'+line+" L"+coords[coords.length-1][0].toFixed(1)+","+baseY
+    +" L"+coords[0][0].toFixed(1)+","+baseY+' Z" fill="url(#'+o.id+')"/>';
+  h+='<line x1="'+padL+'" y1="'+baseY+'" x2="'+(W-padR)+'" y2="'+baseY
+    +'" stroke="currentColor" stroke-width="1" opacity="0.10"/>';
+  h+='<path d="'+line+'" fill="none" stroke="#17604A" stroke-width="1.9" '
+    +'stroke-linecap="round" stroke-linejoin="round"/>';
+  /* 峰值（或指定点）：虚线垂线 + 小圆点 + 白胶囊标签（金色下划线） */
+  var mi=o.mark!=null?o.mark:0;
+  if(o.mark==null)pts.forEach(function(p,i){if(p.value>pts[mi].value)mi=i;});
+  var mx=coords[mi][0],my=coords[mi][1],mt=o.markText||"";
+  var tw=0;for(var ci=0;ci<mt.length;ci++)tw+=mt.charCodeAt(ci)>255?11.5:7;
+  var capW=Math.max(46,tw+22),capH=25;
+  var capX=Math.min(Math.max(mx-capW/2,2),W-capW-2);
+  var capY=Math.max(3,my-capH-13);
+  h+='<g filter="url(#'+o.id+'Sh)"><rect x="'+capX.toFixed(1)+'" y="'+capY
+    +'" width="'+capW.toFixed(1)+'" height="'+capH+'" rx="9" fill="#ffffff"/></g>'
+    +'<text x="'+(capX+capW/2).toFixed(1)+'" y="'+(capY+16.5)
+    +'" text-anchor="middle" font-size="12.5" font-weight="800" fill="#14231C">'
+    +esc(mt)+"</text>"
+    +'<line x1="'+(capX+capW/2-11).toFixed(1)+'" y1="'+(capY+capH-4.5)
+    +'" x2="'+(capX+capW/2+11).toFixed(1)+'" y2="'+(capY+capH-4.5)
+    +'" stroke="#C9A227" stroke-width="2" stroke-linecap="round"/>';
+  h+='<circle cx="'+mx.toFixed(1)+'" cy="'+my.toFixed(1)+'" r="3.6" fill="#17604A" '
+    +'stroke="#ffffff" stroke-width="2"/>';
+  pts.forEach(function(p,i){
+    h+='<circle cx="'+coords[i][0].toFixed(1)+'" cy="'+coords[i][1].toFixed(1)
+      +'" r="11" fill="transparent"><title>'+esc(p.title||p.label)+"</title></circle>";
+    var show=pts.length<=8||i%Math.ceil(pts.length/7)===0||i===pts.length-1;
+    if(!show)return;
+    var lx=Math.min(Math.max(coords[i][0],20),W-20);
+    h+='<text x="'+lx.toFixed(1)+'" y="'+(baseY+17)+'" text-anchor="middle" '
+      +'font-size="10" fill="currentColor" opacity="0.78">'+esc(p.label)+"</text>";
+    if(p.sub)h+='<text x="'+lx.toFixed(1)+'" y="'+(baseY+31)+'" text-anchor="middle" '
+      +'font-size="9.5" fill="currentColor" opacity="0.58">'+esc(p.sub)+"</text>";
+  });
+  return h+"</svg>";
+}
+/* 统计时长/容量趋势 v114：面积线样式，合计在图下右对齐小字 */
 function trendChartHtml(range,stats,prevStats){
   var buckets=trendBuckets(range,stats);
   var isVol=statMetric==="volume";
   var unit=isVol?"kg":"分钟";
-  var total=isVol?stats.volume:stats.duration;
-  var prevTotal=isVol?prevStats.volume:prevStats.duration;
-  var prevAvg=buckets.length?prevTotal/buckets.length:0;
-  var maxV=Math.max.apply(null,buckets.map(function(b){return b.value;}).concat([prevAvg,0]));
-  var lineCol=isVol?"#35A37C":"#1E5C49";
-  var W=340,H=190,padL=36,padR=18,padT=26,padB=26,plotW=W-padL-padR,plotH=H-padT-padB;
-  var baseY=padT+plotH;
-  var h='<div class="st-chart"><svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+range.label+(isVol?"训练容量":"训练时长")+'平滑趋势折线图">';
-  h+='<defs><linearGradient id="stTrendFill" x1="0" y1="0" x2="0" y2="1">'
-    +'<stop offset="0%" stop-color="'+lineCol+'" stop-opacity="0.20"/>'
-    +'<stop offset="100%" stop-color="'+lineCol+'" stop-opacity="0"/></linearGradient></defs>';
-  [0,0.5,1].forEach(function(f){
-    var yy=padT+f*plotH,val=maxV*(1-f),isBase=f===1;
-    h+='<line x1="'+padL+'" y1="'+yy+'" x2="'+(W-padR)+'" y2="'+yy+'" stroke="currentColor" opacity="'
-      +(isBase?"0.22":"0.10")+'"'+(isBase?"":' stroke-dasharray="2 4"')+'/>'
-      +'<text x="'+(padL-7)+'" y="'+(yy+3.5)+'" text-anchor="end" font-size="9.5" fill="currentColor" opacity="0.62">'
-      +(maxV>0?(isVol?fmtVol(val):Math.round(val)):"")+"</text>";
+  var maxV=Math.max.apply(null,buckets.map(function(b){return b.value;}).concat([0]));
+  var peakI=0;
+  buckets.forEach(function(b,i){if(b.value>buckets[peakI].value)peakI=i;});
+  var points=buckets.map(function(b){
+    return {label:b.label,sub:b.sub||"",value:b.value,
+      title:b.label+(b.sub?" "+b.sub:"")+" "
+        +(isVol?fmtVol(b.value):Math.round(b.value))+" "+unit};
   });
-  var slot=buckets.length>1?plotW/(buckets.length-1):plotW;
-  function X(i){return buckets.length>1?padL+slot*i:padL+plotW/2;}
-  function Y(v){return maxV>0?baseY-v/maxV*plotH:baseY;}
-  if(maxV>0){
-    var pts=buckets.map(function(b,i){return [X(i),Y(b.value)];});
-    var line=trendPath(pts,baseY);
-    h+='<path d="'+line+" L"+X(buckets.length-1).toFixed(1)+","+baseY+" L"+X(0).toFixed(1)+","+baseY
-      +' Z" fill="url(#stTrendFill)"/>';
-    if(prevAvg>0){
-      var ay=Y(prevAvg);
-      h+='<line x1="'+padL+'" y1="'+ay.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+ay.toFixed(1)
-        +'" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" opacity="0.35"/>'
-        +'<text x="'+(W-padR)+'" y="'+Math.max(11,ay-5).toFixed(1)+'" text-anchor="end" font-size="9.5" fill="currentColor">'
-        +range.compareLabel+"平均</text>";
-    }
-    h+='<path d="'+line+'" fill="none" stroke="'+lineCol+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
-    var peakI=0;
-    buckets.forEach(function(b,i){if(b.value>buckets[peakI].value)peakI=i;});
-    buckets.forEach(function(b,i){
-      var isNow=statOffset===0&&todayKey()>=b.start&&todayKey()<=b.end;
-      if(b.value>0||isNow){
-        h+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(b.value).toFixed(1)+'" r="'+(i===peakI?4:isNow?3.2:2.8)
-          +'" fill="'+(isNow&&i!==peakI?lineCol:"#ffffff")+'" stroke="'+(isNow&&i!==peakI?"#ffffff":lineCol)
-          +'" stroke-width="'+(i===peakI?2:1.6)+'"><title>'
-          +b.label+" "+(isVol?fmtVol(b.value):Math.round(b.value))+" "+unit+"</title></circle>";
-      }
-      var showLabel=buckets.length<=8||i%Math.ceil(buckets.length/7)===0||i===buckets.length-1;
-      if(showLabel)h+='<text x="'+Math.min(Math.max(X(i),17),W-17).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.65">'+b.label+"</text>";
-    });
-    if(buckets[peakI].value>0){
-      var px=Math.min(Math.max(X(peakI),padL+26),W-padR-26);
-      h+='<text x="'+px.toFixed(1)+'" y="'+Math.max(12,Y(buckets[peakI].value)-11).toFixed(1)
-        +'" text-anchor="middle" font-size="11" font-weight="700" fill="'+lineCol+'">峰值 '
-        +(isVol?fmtVol(buckets[peakI].value):Math.round(buckets[peakI].value))+" "+unit+"</text>";
-    }
-  }else{
-    var wave=[];
-    for(var wi=0;wi<=8;wi++)
-      wave.push([padL+plotW*wi/8,baseY-plotH*0.34-Math.sin(wi/8*Math.PI*2.2)*plotH*0.13]);
-    h+='<path d="'+smoothPath(wave)+'" fill="none" stroke="'+lineCol+'" stroke-width="2.6" '
-      +'stroke-linecap="round" stroke-dasharray="1 7" opacity="0.55"/>';
-    wave.forEach(function(p,i){
-      if(i%2===0)h+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.4" fill="#ffffff" stroke="'+lineCol+'" stroke-width="2" opacity="0.6"/>';
-    });
-    h+='<text x="'+(W/2)+'" y="'+(padT+16)+'" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">'
-      +"暂无数据</text>";
-    buckets.forEach(function(b,i){
-      var showLabel=buckets.length<=8||i%Math.ceil(buckets.length/7)===0||i===buckets.length-1;
-      if(showLabel)h+='<text x="'+Math.min(Math.max(X(i),17),W-17).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9.5" fill="currentColor" opacity="0.65">'+b.label+"</text>";
-    });
-  }
-  h+="</svg></div>";
-  h+='<p class="st-chart-note">'+range.label+"合计 <b>"+(isVol?fmtVol(total)+" kg":Math.round(total)+" 分钟")+"</b></p>";
-  return h;
+  var total=isVol?stats.volume:stats.duration;
+  return '<div class="st-chart trend2-chart">'+areaTrendSvg({
+    id:"stTrendFill",points:points,maxV:maxV,mark:peakI,
+    markText:(isVol?fmtVol(buckets[peakI].value):Math.round(buckets[peakI].value))+unit,
+    aria:range.label+(isVol?"训练容量":"训练时长")+"趋势面积图，峰值 "
+      +(isVol?fmtVol(buckets[peakI].value):Math.round(buckets[peakI].value))+" "+unit
+  })+'<p class="st-chart-note" style="text-align:right;margin-top:2px">'
+    +range.label+"合计 <b>"+(isVol?fmtVol(total)+" kg":Math.round(total)+" 分钟")
+    +"</b></p></div>";
 }
 
 /* 肌群颜色：未训练灰色，练得越多越红（浅红→深红，按本期最多肌群的组数缩放） */
@@ -9281,29 +9377,159 @@ function donutHtml(byCat,total){
   h+="</div></div>";
   return h;
 }
-/* 肌群分布卡：雷达 / 环形 / 3D 模型三视图切换，默认雷达 */
-function muscleSectionHtml(stats,rangeLabel){
+/* —— v114 肌群人体热力图（方案一）：正背面并排自绘 SVG，
+   肌群区域按本期组数五档墨绿填充（0 组极淡、越多越深，单色五档），
+   下方图例少→多五格 + 排行横条（降序，未训练灰条 0 组）。
+   雷达图 / 环形图 / 3D 模型入口已取消，整卡只留人体图 —— */
+var musclePick=null;
+function pickMuscle(c){
+  musclePick=musclePick===c?null:c;
+  var y=window.scrollY;render();window.scrollTo(0,y);
+}
+var HEAT_COLORS=["#EDF2EF","#CBE3D6","#93C6AC","#4E9A78","#1E6B50","#0F4633"];
+function heatLevel(v,maxV){
+  if(!v||!maxV)return 0;
+  var r=v/maxV;
+  return r<=0.2?1:r<=0.45?2:r<=0.7?3:r<=0.9?4:5;
+}
+function bodyFigureHtml(side,byCat,maxV,pick){
+  var base='fill="#EEF3F0" stroke="#CBD8CF" stroke-width="1.1" stroke-linejoin="round"';
+  function region(cat,d,mirror){
+    var v=byCat[cat]||0,lv=heatLevel(v,maxV),sel=pick===cat;
+    return '<path class="mh-region" d="'+d+'" fill="'+HEAT_COLORS[lv]+'" stroke="'
+      +(sel?"#C9A227":lv?"#ffffff":"#D3DED6")+'" stroke-width="'+(sel?1.7:1.1)
+      +'" stroke-linejoin="round"'
+      +(mirror?' transform="translate(120 0) scale(-1 1)"':"")
+      +' onclick="pickMuscle(\''+cat+'\')"><title>'+cat+" "
+      +(v?v+" 组":"未训练")+"</title></path>";
+  }
+  function pair(cat,d){return region(cat,d,false)+region(cat,d,true);}
+  function shape(d,mirror){
+    return '<path d="'+d+'" '+base
+      +(mirror?' transform="translate(120 0) scale(-1 1)"':"")+"></path>";
+  }
+  function detail(d,mirror,op){
+    return '<path d="'+d+'" fill="none" stroke="#ffffff" stroke-width="1.1" '
+      +'stroke-linecap="round" opacity="'+(op||0.4)+'"'
+      +(mirror?' transform="translate(120 0) scale(-1 1)"':"")+"></path>";
+  }
+  var h="";
+  /* 腿部底形 + 躯干底形（未训练部位的极淡轮廓） */
+  h+=pair("腿","M40,146 C37,176 39,214 43,246 C44,262 45,272 49,276 L57,276 C59,240 59,196 58,156 C52,148 44,144 40,146 Z");
+  h+=shape("M34,50 C42,42 78,42 86,50 C88,74 85,100 80,120 C78,136 80,148 76,156 L44,156 C40,148 42,136 40,120 C35,100 32,74 34,50 Z",false);
+  /* 手臂（肩以下整条）+ 手 */
+  h+=pair("手臂","M24,58 C18,74 16,92 18,108 C19,118 17,130 15,142 C14,150 18,155 23,154 C28,153 30,146 31,136 C32,124 33,112 34,100 C35,86 36,72 34,62 C32,53 26,51 24,58 Z");
+  h+=detail("M18,107 C23,110 29,110 34,107",false,0.35);
+  h+=detail("M18,107 C23,110 29,110 34,107",true,0.35);
+  h+='<ellipse cx="23" cy="163" rx="5.5" ry="8.5" '+base+"></ellipse>"
+    +'<ellipse cx="97" cy="163" rx="5.5" ry="8.5" '+base+"></ellipse>";
+  if(side==="front"){
+    h+=pair("肩","M48,42 C37,40 26,47 22,58 C20,68 24,76 32,78 C41,80 47,75 49,66 C50,57 50,48 48,42 Z");
+    h+=pair("胸","M59,50 C49,46 38,49 35,58 C32,68 36,78 44,81 C51,83 57,80 59,74 Z");
+    h+=pair("核心","M41,84 C44,98 46,113 49,127 L42,129 C39,114 39,98 41,84 Z");
+    h+=region("核心","M50,82 L70,82 C71,96 70,112 68,126 C64,130 56,130 52,126 C50,112 49,96 50,82 Z",false);
+    /* 腹肌分隔线 + 胸下缘线（柔和筋膜感，不堆点） */
+    [94,106,118].forEach(function(y){
+      h+=detail("M52,"+y+" C57,"+(y+2)+" 63,"+(y+2)+" 68,"+y,false,0.5);
+    });
+    h+=detail("M60,84 L60,126",false,0.5);
+    h+=detail("M40,72 C45,77 53,78 58,75",false,0.45);
+    h+=detail("M40,72 C45,77 53,78 58,75",true,0.45);
+    /* 骨盆（极淡） */
+    h+=shape("M40,128 L80,128 C82,141 79,151 72,155 L48,155 C41,151 38,141 40,128 Z",false);
+    h+=pair("腿","M40,150 C37,170 38,192 42,206 C45,215 53,216 57,210 C60,204 60,190 59,172 L59,154 C52,149 44,147 40,150 Z");
+    h+=pair("腿","M42,216 C40,234 41,252 44,265 C46,272 52,273 55,267 C58,258 58,238 56,222 C52,214 45,211 42,216 Z");
+    h+=detail("M50,158 C49,176 50,194 52,208",false,0.4);
+    h+=detail("M50,158 C49,176 50,194 52,208",true,0.4);
+  }else{
+    h+=pair("肩","M48,42 C37,40 26,47 22,58 C20,68 24,76 32,78 C41,80 47,75 49,66 C50,57 50,48 48,42 Z");
+    h+=region("背","M46,68 C52,64 68,64 74,68 C76,94 74,116 68,131 L52,131 C46,116 44,94 46,68 Z",false);
+    h+=region("背","M60,39 C69,47 78,55 83,65 C74,72 67,74 60,74 C53,74 46,72 37,65 C42,55 51,47 60,39 Z",false);
+    h+=pair("背","M35,64 C34,90 37,112 43,128 C48,133 54,134 58,132 C57,110 53,88 46,72 C42,64 37,60 35,64 Z");
+    h+=detail("M44,80 C46,96 49,112 53,124",false,0.4);
+    h+=detail("M44,80 C46,96 49,112 53,124",true,0.4);
+    h+=detail("M60,44 L60,72",false,0.45);
+    h+=region("核心","M52,126 L68,126 C69,133 68,139 66,143 L54,143 C52,139 51,133 52,126 Z",false);
+    h+=pair("臀","M39,140 C37,155 41,168 49,171 C55,173 59,167 59,156 L59,141 C52,137 43,136 39,140 Z");
+    h+=detail("M43,162 C48,166 54,166 58,163",false,0.45);
+    h+=detail("M43,162 C48,166 54,166 58,163",true,0.45);
+    h+=pair("腿","M40,167 C38,186 39,202 43,211 C47,217 54,216 57,209 C59,198 59,181 58,168 C52,163 44,162 40,167 Z");
+    h+=pair("腿","M42,216 C40,233 41,251 44,265 C46,272 52,273 55,267 C58,257 58,237 56,222 C52,214 45,211 42,216 Z");
+    h+=detail("M50,222 C50,238 50,252 51,264",false,0.4);
+    h+=detail("M50,222 C50,238 50,252 51,264",true,0.4);
+  }
+  /* 脚 + 颈 + 头（短圆简化） */
+  h+=shape("M44,274 C42,281 46,285 54,285 L58,285 C59,279 56,275 50,274 Z",false);
+  h+=shape("M44,274 C42,281 46,285 54,285 L58,285 C59,279 56,275 50,274 Z",true);
+  h+=shape("M54,26 L66,26 L67,43 C63,46 57,46 53,43 Z",false);
+  h+='<circle cx="48.5" cy="19" r="3" '+base+"></circle>"
+    +'<circle cx="71.5" cy="19" r="3" '+base+"></circle>"
+    +'<ellipse cx="60" cy="18" rx="11" ry="13" '+base+"></ellipse>";
+  return h;
+}
+function muscleHeatHtml(byCat,total){
+  var order=["胸","背","肩","手臂","核心","臀","腿"];
+  if(byCat["其他"])order.push("其他");
+  var maxV=Math.max.apply(null,order.map(function(c){return byCat[c]||0;}).concat([0]));
+  var topCat=order.slice().sort(function(a,b){return (byCat[b]||0)-(byCat[a]||0);})[0];
+  var pick=(musclePick&&order.indexOf(musclePick)>=0)?musclePick:null;
+  var detailCat=pick||(total?topCat:null);
+  var aria=total?("人体热力图，本期已训练："
+      +order.filter(function(c){return byCat[c];})
+        .map(function(c){return c+" "+byCat[c]+" 组";}).join("，")
+      +"。颜色越深练得越多，点肌群看组数。")
+    :"人体热力图，本期还没有训练记录，肌群为极淡色。";
+  var h='<div class="muscle-heat"><svg viewBox="0 0 272 312" role="img" aria-label="'+esc(aria)+'">'
+    +'<g transform="translate(8 2)">'+bodyFigureHtml("front",byCat,maxV,pick)+"</g>"
+    +'<g transform="translate(144 2)">'+bodyFigureHtml("back",byCat,maxV,pick)+"</g>"
+    +'<text x="68" y="308" text-anchor="middle" font-size="12" fill="currentColor" opacity="0.65">正面</text>'
+    +'<text x="204" y="308" text-anchor="middle" font-size="12" fill="currentColor" opacity="0.65">背面</text>'
+    +"</svg></div>";
+  h+='<div class="muscle-legend2"><span>训练量</span><span>少</span><span class="cells">'
+    +HEAT_COLORS.slice(1).map(function(c){
+        return '<i style="background:'+c+'"></i>';}).join("")
+    +"</span><span>多</span></div>";
+  if(detailCat){
+    var pv=byCat[detailCat]||0;
+    h+='<p class="muscle-pick-line"><b>'+detailCat+"</b> · "
+      +(pv?pv+" 组 · 占 "+Math.round(pv/total*100)+"%":"未训练")+"</p>";
+  }else{
+    h+='<p class="muscle-pick-line">本期还没练到肌群，练完一次这里会亮起来。</p>';
+  }
+  var chipChar={"胸":"胸","背":"背","肩":"肩","手臂":"臂","核心":"核","臀":"臀","腿":"腿","其他":"他"};
+  var ranked=order.slice().sort(function(a,b){
+    return (byCat[b]||0)-(byCat[a]||0)||order.indexOf(a)-order.indexOf(b);});
+  h+='<div class="muscle-rank">';
+  ranked.forEach(function(c){
+    var v=byCat[c]||0,lv=heatLevel(v,maxV);
+    h+='<button type="button" class="muscle-rank-row'+(v?"":" none")+(pick===c?" on":"")
+      +'" aria-pressed="'+(pick===c)+'" aria-label="'+c+" "+(v?v+" 组":"未训练")
+      +'" onclick="pickMuscle(\''+c+'\')">'
+      +'<span class="chip1" style="background:'+HEAT_COLORS[lv]+";color:"
+      +(lv>=3?"#ffffff":lv?"#14532D":"var(--sub)")+'">'+chipChar[c]+"</span>"
+      +'<span class="nm">'+c+"</span>"
+      +'<span class="track"><i style="width:'
+      +(maxV?Math.round(v/maxV*100):0)+'%"></i></span>'
+      +'<span class="vl">'+v+"组</span></button>";
+  });
+  h+="</div>";
+  return h;
+}
+/* 肌群分布卡 v114：只留人体热力图 + 排行横条，无切换栏 */
+function muscleSectionHtml(stats,range){
   var byCat=muscleByCat(stats);
   var total=Object.keys(byCat).reduce(function(s,k){return s+byCat[k];},0);
-  var topCat=Object.keys(byCat).sort(function(a,b){return byCat[b]-byCat[a];})[0];
-  var tabs=[["radar","雷达图"],["donut","环形图"],["3d","3D 模型"]];
-  var h='<section class="st-card"><div class="st-card-head2">'
-    +'<span class="st-ic i-rose" aria-hidden="true">'+ICONS.target+"</span>"
-    +'<div class="st-card-t"><h2>肌群训练分布</h2><p>'
-    +(topCat?(topCat+" "+byCat[topCat]+" 组 · 共 "+total+" 组"):"")
-    +"</p></div></div>";
-  if(!total){
-    return h+statsEmptyHtml(ICONS.target,"本期还没练到肌群",
-      "练完一次，这里会看出哪块肌肉练得多、哪块被落下。","开始今日第一练 →")+"</section>";
-  }
-  h+='<div class="st-muscle-tabs" role="group" aria-label="肌群分布视图">'
-    +tabs.map(function(t){
-        return '<button type="button" class="'+(muscleViewMode===t[0]?"on":"")+'" aria-pressed="'
-          +(muscleViewMode===t[0])+'" onclick="setMuscleViewMode(\''+t[0]+'\')">'+t[1]+"</button>";
-      }).join("")+"</div>";
-  if(muscleViewMode==="3d")h+=muscleHtml(stats);
-  else if(muscleViewMode==="donut")h+=donutHtml(byCat,total);
-  else h+=radarHtml(byCat,total);
+  var dateTxt=(range&&range.start)
+    ?range.start.slice(5).replace("-","/")+" - "+range.end.slice(5).replace("-","/")
+    :"";
+  var h='<section class="st-card"><div class="st-card-head2 trend2-head">'
+    +'<div class="st-card-t"><h2>肌群训练分布</h2><p>按训练组数统计'
+    +(total?" · 共 "+total+" 组":"")+"</p></div>"
+    +(dateTxt?'<span class="muscle-date"><i aria-hidden="true"></i>'+dateTxt+"</span>":"")
+    +"</div>";
+  h+=muscleHeatHtml(byCat,total);
+  if(!total)h+='<button type="button" class="btn btn-go" style="margin-top:12px" '
+    +'onclick="go(\'today\')">开始今日第一练 →</button>';
   h+="</section>";
   return h;
 }
@@ -9474,22 +9700,30 @@ function statsHtml(){
   h+="</section></div>";
   /* —— 区块② 专业分析 —— */
   h+='<div class="st-zone"><div class="st-zone-head"><h2>专业分析</h2></div>';
-  /* —— 趋势：平滑折线，展开；本期无数据用统一空状态，不留空坐标系 —— */
-  h+='<section class="st-card"><div class="st-card-head2">'
-    +'<span class="st-ic i-sky" aria-hidden="true">'+ICONS.chart+"</span>"
-    +'<div class="st-card-t"><h2>'+(statMetric==="volume"?"容量趋势":"时长趋势")+"</h2></div>"
+  /* —— 趋势 v114：方案二面积线 1:1（标题+副标题+金线、右上对比胶囊） —— */
+  var trendIsVol=statMetric==="volume";
+  var trendCur=trendIsVol?cur.volume:cur.duration;
+  var trendPrev=trendIsVol?prev.volume:prev.duration;
+  var trendPer=statPeriod==="year"?"每月":statPeriod==="quarter"?"每周":"每日";
+  h+='<section class="st-card"><div class="st-card-head2 trend2-head">'
+    +'<div class="st-card-t"><h2>'+(trendIsVol?"容量趋势":"时长趋势")+"</h2><p>"
+    +trendPer+(trendIsVol?"训练容量（kg）":"运动时长（分钟）")
+    +'</p><div class="trend2-gold"></div></div>'
+    +'<div class="trend2-side">'
+    +trendCompareHtml(trendCur,trendPrev,range.compareLabel,
+        "+"+(trendIsVol?fmtVol(trendCur)+"kg":Math.round(trendCur)+"分钟"))
     +'<div class="st-seg sm" role="group" aria-label="趋势指标">'
     +'<button type="button" class="'+(statMetric==="volume"?"on":"")+'" aria-pressed="'+(statMetric==="volume")
     +'" onclick="setStatMetric(\'volume\')">容量</button>'
     +'<button type="button" class="'+(statMetric==="duration"?"on":"")+'" aria-pressed="'+(statMetric==="duration")
-    +'" onclick="setStatMetric(\'duration\')">时长</button></div></div>'
+    +'" onclick="setStatMetric(\'duration\')">时长</button></div></div></div>'
     +((statMetric==="volume"?!cur.volume:!cur.duration)
       ?statsEmptyHtml(ICONS.chart,"本期还没有"+(statMetric==="volume"?"容量":"时长")+"数据",
           "完成一次训练并填上负重，这里就会画出你的进步曲线。","开始今日第一练 →")
       :trendChartHtml(range,cur,prev))
     +"</section>";
-  /* —— 肌群分布：雷达 / 环形 / 3D，展开 —— */
-  h+=muscleSectionHtml(cur,range.label);
+  /* —— 肌群分布：人体热力图 + 排行横条 —— */
+  h+=muscleSectionHtml(cur,range);
   /* —— 动作表现：力量榜，展开 —— */
   var perfNames={};
   cur.entries.forEach(function(e){if(e.load)perfNames[e.name]=1;});
@@ -9618,33 +9852,23 @@ function weightChartHtml(){
   var pts=sortedWeights().filter(function(w){return w.date>=start&&w.date<=todayKey();});
   if(!pts.length)return '<div class="empty">暂无记录</div>';
   if(pts.length===1)return '<div class="empty">'+fmtDay(pts[0].date)+" "+fmtKg(pts[0].kg)+' kg</div>';
-  var W=320,H=132,padL=34,padR=10,padT=14,padB=22;
   var kgs=pts.map(function(w){return w.kg;});
   var mn=Math.min.apply(null,kgs),mx=Math.max.apply(null,kgs);
-  var pad=Math.max(0.5,(mx-mn)*0.25);mn-=pad;mx+=pad;
-  function X(date){var off=Math.round((parseKey(date)-parseKey(start))/86400000);
-    return padL+off/(weightRange-1)*(W-padL-padR);}
-  function Y(kg){return padT+(mx-kg)/(mx-mn)*(H-padT-padB);}
-  var line=pts.map(function(w){return X(w.date).toFixed(1)+","+Y(w.kg).toFixed(1);}).join(" ");
-  var area=padL+","+(H-padB)+" "+line+" "+X(pts[pts.length-1].date).toFixed(1)+","+(H-padB);
-  var h='<div class="wgt-chart"><svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="最近 '+weightRange+' 天体重趋势">';
-  [0,0.5,1].forEach(function(f){
-    var y=padT+f*(H-padT-padB), val=mx-f*(mx-mn);
-    h+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="currentColor" opacity="0.12"/>'
-      +'<text x="'+(padL-5)+'" y="'+(y+3.5)+'" text-anchor="end" font-size="9.5" fill="currentColor" opacity="0.55">'+fmtKg(val)+"</text>";
-  });
-  h+='<polygon points="'+area+'" fill="#B9D8C6" opacity="0.18"/>'
-    +'<polyline points="'+line+'" fill="none" stroke="#65b32e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
-  pts.forEach(function(w){
-    h+='<circle cx="'+X(w.date).toFixed(1)+'" cy="'+Y(w.kg).toFixed(1)+'" r="3.6" fill="#1E5C49" stroke="#65b32e" stroke-width="1.6"><title>'
-      +w.date+" "+fmtKg(w.kg)+" kg</title></circle>";
+  var pad=Math.max(0.5,(mx-mn)*0.3);mn-=pad;mx+=pad;
+  var points=pts.map(function(w){
+    var dd=parseKey(w.date);
+    var off=Math.round((dd-parseKey(start))/86400000);
+    return {label:(dd.getMonth()+1)+"/"+dd.getDate(),
+      sub:"周"+WEEK[(dd.getDay()+6)%7],value:w.kg,
+      x:weightRange>1?off/(weightRange-1):0.5,
+      title:w.date+" "+fmtKg(w.kg)+" kg"};
   });
   var last=pts[pts.length-1];
-  h+='<text x="'+Math.min(X(last.date),W-34)+'" y="'+Math.max(10,Y(last.kg)-9)+'" font-size="11" font-weight="700" fill="currentColor">'+fmtKg(last.kg)+" kg</text>"
-    +'<text x="'+padL+'" y="'+(H-6)+'" font-size="9.5" fill="currentColor" opacity="0.55">'+fmtDay(start)+"</text>"
-    +'<text x="'+(W-padR)+'" y="'+(H-6)+'" text-anchor="end" font-size="9.5" fill="currentColor" opacity="0.55">今天</text>'
-    +"</svg></div>";
-  return h;
+  return '<div class="wgt-chart trend2-chart">'+areaTrendSvg({
+    id:"wgtTrendFill",points:points,minV:mn,maxV:mx,H:170,
+    mark:pts.length-1,markText:fmtKg(last.kg)+"kg",
+    aria:"最近 "+weightRange+" 天体重趋势面积图，最新 "+fmtKg(last.kg)+" 公斤"
+  })+"</div>";
 }
 function weightSectionHtml(){
   var ws=sortedWeights(), lw=latestWeight(), tw=weightOn(todayKey());
