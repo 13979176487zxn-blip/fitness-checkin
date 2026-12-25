@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v124">
+<meta name="app-version" content="v125">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -4930,6 +4930,97 @@ body[data-tab="record"] .st-hero-art img.st-art-fade{animation:stArtFade .7s eas
    无矩形边界、无黑晕。 */
 body[data-tab="record"] .st-hero-art,body[data-tab="record"] .st-hero-art img{
   box-shadow:none;filter:none;background:transparent;border:0}
+
+/* ══════════ v125 动态效果层（shadcn/Magic UI 精髓，克制版）══════════
+   只在「进入页面」（切 tab / 首次进入）时播一次：页面淡入、区块与
+   动作列表逐行浮现、hero 金光扫过、进度条生长、趋势图描线生长；
+   数字滚动与进度环生长由 JS 同步驱动（fxAfterRender）。
+   普通重渲染（步进负重、展开教学等）不重播，不阻塞点击；
+   勾选完成时只有刚完成那个圆圈弹跳+金环扩散，进度环从旧值滚到新值。
+   主按钮轻微呼吸（已打卡状态不呼吸）。全部尊重减少动态效果设置。 */
+@keyframes fxPageIn{from{opacity:0}to{opacity:1}}
+@keyframes fxRise{from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:none}}
+@keyframes fxSheen{from{transform:translateX(-135%) skewX(-14deg)}
+  to{transform:translateX(255%) skewX(-14deg)}}
+@keyframes fxBarGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes fxTickPop{0%{transform:scale(.55)}45%{transform:scale(1.22)}
+  70%{transform:scale(.94)}100%{transform:scale(1)}}
+@keyframes fxTickRing{from{opacity:.8;transform:translate(-50%,-50%) scale(.7)}
+  to{opacity:0;transform:translate(-50%,-50%) scale(1.9)}}
+@keyframes fxCtaBreathe{0%,100%{transform:translateX(-50%) scale(1)}
+  50%{transform:translateX(-50%) scale(1.014)}}
+@keyframes fxTrendDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fxTrendArea{from{opacity:0}to{opacity:1}}
+@keyframes fxTrendMark{from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:none}}
+/* 页面切换淡入：#app 只动 opacity（不动 transform，避免悬浮按钮跳位），
+   区块逐个轻浮；悬浮打卡胶囊是 fixed，排除在浮现之外 */
+#app.fx-enter{animation:fxPageIn .3s ease both}
+#app.fx-enter>*:not(.today-cta){
+  animation:fxRise .45s cubic-bezier(.22,1,.36,1) both}
+#app.fx-enter>*:nth-child(2){animation-delay:.04s}
+#app.fx-enter>*:nth-child(3){animation-delay:.08s}
+#app.fx-enter>*:nth-child(4){animation-delay:.12s}
+#app.fx-enter>*:nth-child(5){animation-delay:.16s}
+#app.fx-enter>*:nth-child(n+6){animation-delay:.2s}
+/* 今日动作列表逐行浮现（--i 由渲染时写入，封顶 9 行延迟） */
+#app.fx-enter .today-ex{
+  animation:fxRise .5s cubic-bezier(.22,1,.36,1) both;
+  animation-delay:calc(var(--i,0)*45ms)}
+/* 统计四张关键数字卡逐个浮现，配合数字滚动 */
+#app.fx-enter .st-kpi{
+  animation:fxRise .5s cubic-bezier(.22,1,.36,1) both}
+#app.fx-enter .st-grid .st-kpi:nth-child(2){animation-delay:.06s}
+#app.fx-enter .st-grid .st-kpi:nth-child(3){animation-delay:.12s}
+#app.fx-enter .st-grid .st-kpi:nth-child(4){animation-delay:.18s}
+/* hero 金光扫过一次：斜射金带从左扫到右，位于内容层之下 */
+#app.fx-enter .hero-sheen::after{content:"";position:absolute;
+  top:-12%;bottom:-12%;left:0;width:42%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,
+    rgba(247,231,184,.26) 42%,rgba(255,255,255,.34) 54%,transparent);
+  transform:translateX(-135%) skewX(-14deg);
+  animation:fxSheen 1.15s cubic-bezier(.4,0,.2,1) .3s both}
+/* 进度条生长：蛋白质条、本期小结条、肌群条、计划周进度条 */
+#app.fx-enter .duo-bar i,#app.fx-enter .bar i,#app.fx-enter .wp-bar i{
+  transform-origin:left center;
+  animation:fxBarGrow .85s cubic-bezier(.22,1,.36,1) .15s both}
+/* 统计趋势图生长：折线描线画出、面积渐显、峰值标签最后浮现 */
+body[data-tab="record"] #app.fx-enter .trend2-chart .trend-line{
+  stroke-dasharray:1;stroke-dashoffset:1;
+  animation:fxTrendDraw 1s cubic-bezier(.4,0,.2,1) .1s both}
+body[data-tab="record"] #app.fx-enter .trend2-chart .trend-area{
+  animation:fxTrendArea .9s ease .4s both}
+body[data-tab="record"] #app.fx-enter .trend2-chart .trend-mark{
+  animation:fxTrendMark .45s ease .8s both}
+/* 勾选弹跳庆祝：旧版所有已完成圆圈每次重渲染都 pop，改为只有刚
+   完成的那一个弹跳，并扩散一圈金环 */
+body[data-tab="today"] .today-ex .tick.on{animation:none}
+body[data-tab="today"] .today-ex .tick.fx-pop{
+  animation:fxTickPop .5s cubic-bezier(.22,1.4,.36,1) both}
+body[data-tab="today"] .today-ex .tick.fx-pop::after{content:"";
+  position:absolute;left:50%;top:50%;width:28px;height:28px;
+  border-radius:50%;border:2px solid rgba(198,161,91,.85);
+  pointer-events:none;animation:fxTickRing .55s ease-out both}
+/* 主按钮轻微呼吸：未打卡时缓慢缩放；全部完成保持原有较强脉冲，
+   已打卡（撤销）不呼吸；按压时停呼吸、恢复按压反馈 */
+body[data-tab="today"] .today-cta:not(.is-done):not(.all-done){
+  animation:fxCtaBreathe 2.8s ease-in-out infinite}
+body[data-tab="today"] .today-cta:not(.is-done):active{animation:none}
+@media (prefers-reduced-motion: reduce){
+  #app.fx-enter,#app.fx-enter>*:not(.today-cta),
+  #app.fx-enter .today-ex,#app.fx-enter .st-kpi,
+  #app.fx-enter .hero-sheen::after,
+  #app.fx-enter .duo-bar i,#app.fx-enter .bar i,#app.fx-enter .wp-bar i,
+  body[data-tab="record"] #app.fx-enter .trend2-chart .trend-line,
+  body[data-tab="record"] #app.fx-enter .trend2-chart .trend-area,
+  body[data-tab="record"] #app.fx-enter .trend2-chart .trend-mark,
+  body[data-tab="today"] .today-ex .tick.fx-pop,
+  body[data-tab="today"] .today-ex .tick.fx-pop::after,
+  body[data-tab="today"] .today-cta:not(.is-done):not(.all-done){
+    animation:none}
+  body[data-tab="record"] #app.fx-enter .trend2-chart .trend-line{
+    stroke-dashoffset:0}}
 </style>
 </head>
 <body class="auth-locked">
@@ -6147,9 +6238,81 @@ function renderNav(){
     return '<button class="'+(on?"on":"")+'" aria-current="'+(on?"page":"false")+'" onclick="go(\''+t[0]+'\')"><span class="ic">'+t[2]+"</span>"+t[1]+"</button>";
   }).join("");
 }
-function go(t){if(t!=="record")stArtFaded=false;if(t==="diet"&&tab!=="diet"&&!editingEntryId)manualFoodOpen=false;tab=t;render();window.scrollTo(0,0);}
+/* v125 动态效果驱动：fxEnterPending 只在切 tab / 首次进入时为真，
+   进页面动画（淡入/浮现/金光/条与图生长走 CSS 的 .fx-enter，
+   数字滚动与进度环生长走这里）只播一次，普通重渲染不重播；
+   fxTickPop/fxRingFrom 由勾选/撤销写入，让刚完成圆圈弹跳、
+   进度环与百分比从旧值滚到新值。HTML 里始终是最终数值，
+   动画只是中间帧，关掉动态效果或 JS 异常都不影响读数。 */
+var fxEnterPending=true,fxTickPop=-1,fxRingFrom=null;
+function fxReduced(){
+  try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches;}
+  catch(e){return false;}
+}
+function fxFmt(kind,v,done){
+  if(kind==="vol")return fmtVol(v);
+  if(kind==="num")return done?fmtNum(v):String(Math.round(v));
+  return String(Math.round(v));
+}
+function fxAfterRender(entered){
+  var app=document.getElementById("app");if(!app)return;
+  app.classList.toggle("fx-enter",!!entered);
+  var ringFrom=fxRingFrom;fxRingFrom=null;fxTickPop=-1;
+  if(fxReduced())return;
+  var jobs=[];
+  if(entered){
+    var els=app.querySelectorAll("[data-count]");
+    for(var a=0;a<els.length;a++)
+      jobs.push({el:els[a],from:0,
+        to:parseFloat(els[a].getAttribute("data-count"))||0});
+    if(tab==="today")ringFrom=0;
+  }else if(ringFrom!=null&&tab==="today"){
+    var rb=app.querySelector(".ring-center b[data-count]");
+    if(rb)jobs.push({el:rb,from:ringFrom,
+      to:parseFloat(rb.getAttribute("data-count"))||0});
+  }
+  var arc=app.querySelector(".ring-arc-line"),ringTo=null;
+  if(tab==="today"&&ringFrom!=null){
+    var rb2=app.querySelector(".ring-center b[data-count]");
+    if(rb2)ringTo=parseFloat(rb2.getAttribute("data-count"))||0;
+  }
+  if(!jobs.length&&!(arc&&ringTo!=null))return;
+  var dur=entered?900:560,start=null,C=2*Math.PI*60,W=9;
+  function dashLen(p){
+    if(p<=0)return 0;
+    if(p>=100)return C;
+    return Math.max(0.1,p/100*C-W);
+  }
+  function frame(ts){
+    if(start==null)start=ts;
+    var t=Math.min(1,(ts-start)/dur),e=1-Math.pow(1-t,3),done=t>=1;
+    jobs.forEach(function(j){
+      if(!j.el.isConnected)return;
+      var v=j.from+(j.to-j.from)*e;
+      j.el.textContent=fxFmt(j.el.getAttribute("data-fmt"),done?j.to:v,done)
+        +(j.el.getAttribute("data-suffix")||"");
+    });
+    if(arc&&ringTo!=null&&arc.isConnected){
+      var len=dashLen(ringFrom+(ringTo-ringFrom)*e);
+      if(done&&ringTo>=100){
+        arc.removeAttribute("stroke-dasharray");
+        arc.removeAttribute("stroke-dashoffset");
+      }else if(done&&ringTo<=0){
+        arc.remove(); /* 撤销到 0%：弧收完即移除，不留圆头小点 */
+      }else{
+        arc.setAttribute("stroke-dasharray",
+          len.toFixed(2)+" "+(C-len).toFixed(2));
+        arc.setAttribute("stroke-dashoffset",String(-W/2));
+      }
+    }
+    if(!done)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+function go(t){if(t!==tab)fxEnterPending=true;if(t!=="record")stArtFaded=false;if(t==="diet"&&tab!=="diet"&&!editingEntryId)manualFoodOpen=false;tab=t;render();window.scrollTo(0,0);}
 function render(){
   if(!authSession)return; /* 未登录只显示登录页，不渲染主页 */
+  var fxEntered=fxEnterPending;fxEnterPending=false; /* 进页面动画只播一次 */
   settleDefer(); /* 定型已过去日期实际练的那套；延续只询问、不自动生效，补签卡不自动用 */
   maybeStartRookie(); /* 新人完成测评/定制后开启新手任务，老用户不开启 */
   checkRookieDone();
@@ -6171,6 +6334,7 @@ function render(){
   else if(tab==="admin")body=viewAdmin();
   else body=viewRecord();
   app.innerHTML=body;
+  fxAfterRender(fxEntered); /* v125 数字滚动/进度环生长/进页面动画开关 */
   checkAdmin(); /* 每次渲染都确保问过管理者身份（内部有节流，不会重复请求） */
   if(tab==="board")maybeLoadBoard();
   if(tab==="admin")maybeLoadAdmin();
@@ -6261,7 +6425,8 @@ function viewToday(){
      0% 不画弧（避免 round cap 在零长 dash 上留一个点），
      100% 两圆头在顶部相接、渐变连续闭合无凸点无接缝。 */
   var ringArcSvg=function(p){
-    if(p<=0)return "";
+    /* v125 撤销到 0% 时仍画一条零长弧，让进度环动画收回去（播完移除） */
+    if(p<=0&&!(fxRingFrom>0))return "";
     var R=60,W=9,C=2*Math.PI*R;
     /* 100% 画完整实心环：两圆头相接会留一道小腰线，整圈描边最干净 */
     var dash=p>=100?"":(' stroke-dasharray="'
@@ -6297,11 +6462,11 @@ function viewToday(){
     +'<span class="ring-disc"></span><span class="ring-trackline"></span>'
     +'<span class="ring-innerline"></span>'
     +ringArcSvg(pct)
-    +'<div class="ring-center"><b>'+(total?pct+"%":"休")+"</b><span>"+(total?"今日完成":"休息日")+"</span></div></div>"
+    +'<div class="ring-center"><b'+(total?' data-count="'+pct+'" data-fmt="int" data-suffix="%"':"")+">"+(total?pct+"%":"休")+"</b><span>"+(total?"今日完成":"休息日")+"</span></div></div>"
 +'<div class="hero-glass-col">'
     +'<div class="hero-glass" aria-label="连续打卡 '+st.cur+' 天，本月补签卡剩 '+guardLeftToday()+' 张">'
     +'<span class="hg-ic">'+ICONS.flame+'</span><span class="hg-txt"><small>连续打卡</small>'
-    +"<b>"+st.cur+' <i>天</i></b></span><span class="hg-guard" aria-hidden="true">补签卡 ×'+guardLeftToday()+'</span></div>'
+    +'<b><span data-count="'+st.cur+'" data-fmt="int">'+st.cur+'</span> <i>天</i></b></span><span class="hg-guard" aria-hidden="true">补签卡 ×'+guardLeftToday()+'</span></div>'
     +'<div class="hero-glass"><span class="hg-ic">'+checkIc+'</span><span class="hg-txt"><small>今日进度</small>'
     +"<b>"+checks.length+"/"+total+' <i>个动作</i></b></span></div>'
     +'<div class="hero-glass"><span class="hg-ic">'+clockIc+'</span><span class="hg-txt"><small>预计用时</small>'
@@ -6327,9 +6492,9 @@ function viewToday(){
       var last=showLoad?lastLoadFor(e.name):null;
       var tog=' data-guide-toggle="'+i+'" aria-expanded="false" aria-controls="todayGuide-'+i+'"'
         +' onclick="toggleTodayGuide('+i+')"';
-      h+='<div class="ex today-ex'+(on?" done":"")+(i===nextIdx?" next":"")+'" id="todayEx-'+i+'">'
+      h+='<div class="ex today-ex'+(on?" done":"")+(i===nextIdx?" next":"")+'" id="todayEx-'+i+'" style="--i:'+Math.min(i,9)+'">'
         +'<div class="ex-row">'
-        +'<button class="tick'+(on?" on":"")+'" '+(on?"disabled":"")+' aria-pressed="'+on+'"'
+        +'<button class="tick'+(on?" on":"")+(i===fxTickPop?" fx-pop":"")+'" '+(on?"disabled":"")+' aria-pressed="'+on+'"'
         +' aria-label="'+(on?"已完成 ":"点圆圈完成 ")+esc(e.name)+'" title="'+(on?"已完成":"点圆圈完成这一项")+'"'
         +' onclick="completeCheck('+i+')">'+(on?"✓":"")+"</button>"
         +'<div class="ex-text"><div class="ex-name-row">'
@@ -6387,14 +6552,14 @@ function viewToday(){
     +'<button type="button" class="duo-card" onclick="go(\'diet\')" aria-label="蛋白质 '+fmtNum(prot)+' 克，去饮食页记一餐">'
     +'<span class="duo-top"><span class="duo-ic duo-ic-prot" aria-hidden="true">'+ICONS.target+'</span>'
     +'<span class="duo-lb">蛋白质</span><span class="duo-goal">'+(pt?("目标 "+pt+" g"):"未设目标")+"</span></span>"
-    +'<span class="duo-num"><b>'+fmtNum(prot)+"</b>"+(pt?(" /"+pt+" g"):" g")+"</span>"
+    +'<span class="duo-num"><b data-count="'+prot+'" data-fmt="num">'+fmtNum(prot)+"</b>"+(pt?(" /"+pt+" g"):" g")+"</span>"
     +'<span class="duo-bar" role="progressbar" aria-valuenow="'+protPct+'" aria-valuemin="0" aria-valuemax="100" aria-label="蛋白质完成 '+protPct+'%"><i style="width:'+protPct+'%"></i></span>'
     +(pt&&prot>=pt?'<span class="duo-sub">已达标 ✓</span>':"")+"</button>"
     +'<button type="button" class="duo-card'+(kcalLeft!=null&&kcalLeft<0?" over":"")+'" onclick="go(\'diet\')" aria-label="'
     +(kcalLeft!=null&&kcalLeft<0?"已超热量":"还可吃")+' '+(kcalLeft==null?"":Math.abs(kcalLeft))+' 千卡，去饮食页">'
     +'<span class="duo-top"><span class="duo-ic duo-ic-kcal" aria-hidden="true">'+ICONS.flame+'</span>'
     +'<span class="duo-lb">'+(kcalLeft!=null&&kcalLeft<0?"已超热量":"还可吃")+'</span><span class="duo-chev" aria-hidden="true">›</span></span>'
-    +'<span class="duo-num"><b>'+(kcalLeft==null?"—":Math.abs(kcalLeft))+"</b> 千卡</span>"
+    +'<span class="duo-num"><b'+(kcalLeft==null?"":' data-count="'+Math.abs(kcalLeft)+'" data-fmt="int"')+">"+(kcalLeft==null?"—":Math.abs(kcalLeft))+"</b> 千卡</span>"
     +'<span class="duo-sub">'+(kt?("今日已摄入 "+kin+" / "+kt+" 千卡"):"先记体重算目标")+"</span></button>"
     +"</section>"+todayCta;
   /* 4) 今日体重轻量化收起：一行紧凑卡，点 + 记录才展开数字输入 */
@@ -6723,6 +6888,8 @@ function completeCheck(i){
   if(i<0||i>=day.exercises.length)return;
   var checks=validChecks(k,day);
   if(checks.indexOf(i)>=0)return; /* 已完成，不重复记 */
+  fxRingFrom=day.exercises.length?Math.round(checks.length/day.exercises.length*100):0;
+  fxTickPop=i; /* v125 刚完成圆圈弹跳，进度环从旧百分比滚到新百分比 */
   checks.push(i);
   var msg="已完成："+day.exercises[i].name;
   /* 逐项点到全部完成时，自动记上今日打卡 */
@@ -6743,6 +6910,7 @@ function undoCheck(i){
   if(i<0||i>=day.exercises.length)return;
   var checks=validChecks(k,day),pos=checks.indexOf(i);
   if(pos<0)return; /* 未完成，无可撤销 */
+  fxRingFrom=day.exercises.length?Math.round(checks.length/day.exercises.length*100):0;
   checks.splice(pos,1);
   var msg="已撤销："+day.exercises[i].name;
   /* 撤销一项后今日不再是全部完成：取消整日打卡记录，其他项的完成状态不动 */
@@ -6758,6 +6926,8 @@ function undoCheck(i){
 function completeToday(){
   settleDefer();captureLoads();
   var k=todayKey(),day=todayPlanDay();
+  fxRingFrom=day.exercises.length
+    ?Math.round(validChecks(k,day).length/day.exercises.length*100):0;
   if(!state.workouts.some(function(w){return w.date===k&&w.source==="plan";})){
     state.workouts.push({id:uid(),date:k,type:day.title+"（"+day.type+"）",
       durationMin:day.durationMin||0,intensity:"适中",burn:planBurn(day),source:"plan",note:""});
@@ -6768,7 +6938,9 @@ function completeToday(){
 /* 撤销整天打卡：打卡记录和每个动作的完成状态一起取消，进度归零，
    避免出现「已撤销但动作还全打钩」的状态不一致（负重填写保留） */
 function undoPlanWorkout(){
-  var k=todayKey();
+  var k=todayKey(),day=todayPlanDay();
+  fxRingFrom=day.exercises.length
+    ?Math.round(validChecks(k,day).length/day.exercises.length*100):0;
   state.workouts=state.workouts.filter(function(w){return !(w.date===k&&w.source==="plan");});
   state.checks[k]=[];
   save();
@@ -8256,11 +8428,12 @@ function areaTrendSvg(o){
     +'<filter id="'+o.id+'Sh" x="-30%" y="-40%" width="160%" height="200%">'
     +'<feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#123B30" flood-opacity="0.16"/>'
     +"</filter></defs>";
-  h+='<path d="'+line+" L"+coords[coords.length-1][0].toFixed(1)+","+baseY
+  h+='<path class="trend-area" d="'+line+" L"+coords[coords.length-1][0].toFixed(1)+","+baseY
     +" L"+coords[0][0].toFixed(1)+","+baseY+' Z" fill="url(#'+o.id+')"/>';
   h+='<line x1="'+padL+'" y1="'+baseY+'" x2="'+(W-padR)+'" y2="'+baseY
     +'" stroke="currentColor" stroke-width="1" opacity="0.10"/>';
-  h+='<path d="'+line+'" fill="none" stroke="#17604A" stroke-width="1.9" '
+  /* v125 pathLength=1 供统计页进页面时描线生长动画（CSS .trend-line） */
+  h+='<path class="trend-line" pathLength="1" d="'+line+'" fill="none" stroke="#17604A" stroke-width="1.9" '
     +'stroke-linecap="round" stroke-linejoin="round"/>';
   /* 峰值（或指定点）：虚线垂线 + 小圆点 + 白胶囊标签（金色下划线） */
   var mi=o.mark!=null?o.mark:0;
@@ -8270,7 +8443,7 @@ function areaTrendSvg(o){
   var capW=Math.max(46,tw+22),capH=25;
   var capX=Math.min(Math.max(mx-capW/2,2),W-capW-2);
   var capY=Math.max(3,my-capH-13);
-  h+='<g filter="url(#'+o.id+'Sh)"><rect x="'+capX.toFixed(1)+'" y="'+capY
+  h+='<g class="trend-mark"><g filter="url(#'+o.id+'Sh)"><rect x="'+capX.toFixed(1)+'" y="'+capY
     +'" width="'+capW.toFixed(1)+'" height="'+capH+'" rx="9" fill="#ffffff"/></g>'
     +'<text x="'+(capX+capW/2).toFixed(1)+'" y="'+(capY+16.5)
     +'" text-anchor="middle" font-size="12.5" font-weight="800" fill="#14231C">'
@@ -8279,7 +8452,7 @@ function areaTrendSvg(o){
     +'" x2="'+(capX+capW/2+11).toFixed(1)+'" y2="'+(capY+capH-4.5)
     +'" stroke="#C9A227" stroke-width="2" stroke-linecap="round"/>';
   h+='<circle cx="'+mx.toFixed(1)+'" cy="'+my.toFixed(1)+'" r="3.6" fill="#17604A" '
-    +'stroke="#ffffff" stroke-width="2"/>';
+    +'stroke="#ffffff" stroke-width="2"/></g>';
   pts.forEach(function(p,i){
     h+='<circle cx="'+coords[i][0].toFixed(1)+'" cy="'+coords[i][1].toFixed(1)
       +'" r="11" fill="transparent"><title>'+esc(p.title||p.label)+"</title></circle>";
@@ -9707,19 +9880,19 @@ function statsHtml(){
   }
   h+='<div class="st-grid">'
     +kpi("k1",ICONS.dumbbell,"训练容量",
-      cur.volume?fmtVol(cur.volume)+' <small>kg</small>':"—",
+      cur.volume?'<span data-count="'+Math.round(cur.volume)+'" data-fmt="vol">'+fmtVol(cur.volume)+'</span> <small>kg</small>':"—",
       cur.volume||prev.volume?deltaText(cur.volume,prev.volume,"kg",range.compareLabel,fmtVol)
         :"待点亮",!cur.volume)
     +kpi("k2",ICONS.calendar,"训练次数 / 天数",
-      cur.sessions?cur.sessions+' <small>次 · '+cur.days+" 天</small>":"—",
+      cur.sessions?'<span data-count="'+cur.sessions+'" data-fmt="int">'+cur.sessions+'</span> <small>次 · '+cur.days+" 天</small>":"—",
       cur.sessions||prev.sessions?deltaText(cur.sessions,prev.sessions,"次",range.compareLabel)
         :"待点亮",!cur.sessions)
     +kpi("k3",clockIcon,"训练时长",
-      cur.duration?Math.round(cur.duration)+' <small>分钟</small>':"—",
+      cur.duration?'<span data-count="'+Math.round(cur.duration)+'" data-fmt="int">'+Math.round(cur.duration)+'</span> <small>分钟</small>':"—",
       cur.duration||prev.duration?deltaText(cur.duration,prev.duration,"分钟",range.compareLabel)
         :"待点亮",!cur.duration)
     +kpi("k4",ICONS.target,"完成组数",
-      cur.sets?cur.sets+' <small>组</small>':"—",
+      cur.sets?'<span data-count="'+cur.sets+'" data-fmt="int">'+cur.sets+'</span> <small>组</small>':"—",
       cur.sets||prev.sets?deltaText(cur.sets,prev.sets,"组",range.compareLabel)
         :"待点亮",!cur.sets)
     +"</div>";
