@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v117">
+<meta name="app-version" content="v118">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -1662,22 +1662,24 @@ body .wgt-chart{background:transparent;border-radius:0;padding:2px 0 0;margin-to
 .diet-trend-row b{color:var(--ink);font-weight:750}
 /* —— v117 肌群人体热力图：直接按预览图 1:1 ——
    人体素材从预览原图裁出（正面淡色原样、背面绿色原样质感），
-   人体在卡片中的占比/位置、两行式图例、排行条全部对齐预览：
-   人体对约占卡宽 71%、正面中心 31%、背面中心 68%，图例在右下。 */
+   两行式图例、排行条全部对齐预览，图例在右下。
+   v118：用户反馈人体偏大，整对等比缩小约 18%（SVG 宽 79%→65%）
+   并居中，左右留白对齐预览；正/背面标签随人体中心同步内移
+   （正面 27%→33.5%、背面 68%→67.2%），图例仍贴右下。 */
 .muscle-date{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
   border-radius:99px;padding:5px 11px;font-size:12px;font-weight:750;color:var(--sub);
   font-variant-numeric:tabular-nums;white-space:nowrap}
 .muscle-date i{width:13px;height:11px;border-radius:2px;flex:none;
   background:linear-gradient(90deg,#D8B45A 0 3px,transparent 3px 5px,#D8B45A 5px 8px,transparent 8px 10px,#D8B45A 10px 13px)}
 .muscle-heat{position:relative;max-width:360px;margin:6px auto 0;padding-bottom:36px}
-.muscle-heat svg{display:block;width:79%;height:auto;margin-left:7.5%}
+.muscle-heat svg{display:block;width:65%;height:auto;margin-inline:auto}
 .muscle-heat .mh-layer{pointer-events:none}
 .muscle-heat .mh-layer.sel{filter:drop-shadow(0 0 3px rgba(201,162,39,.95))}
 .muscle-heat .mh-region{cursor:pointer;-webkit-tap-highlight-color:transparent;pointer-events:all}
 html[data-theme="dark"] .muscle-heat svg image.mh-base{filter:invert(0.92) hue-rotate(180deg)}
 .mh-label{position:absolute;bottom:0;transform:translateX(-50%);font-size:13px;color:var(--sub)}
-.mh-label.front{left:27%}
-.mh-label.back{left:68%}
+.mh-label.front{left:33.5%}
+.mh-label.back{left:67.2%}
 .muscle-legend2{position:absolute;right:0;bottom:0;width:19.5%;min-width:64px;
   font-size:11px;line-height:1.35;color:var(--sub)}
 .muscle-legend2 .lg-t{text-align:right;margin-bottom:3px}
