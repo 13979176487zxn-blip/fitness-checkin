@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v111">
+<meta name="app-version" content="v112">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -4839,6 +4839,55 @@ html[data-theme="dark"] .opt-item.danger .opt-ic{background:linear-gradient(145d
   .kcal-goal b{font-size:15px}
   .kcal-goal span{font-size:11px}
 }
+
+/* ══════════ v112 延续询问小窗 / 补签卡手动使用 / 计划页星期对齐 ══ */
+/* 顺延标签下线：任何状态都不显示 */
+.defer-tag{display:none!important}
+/* 计划页周一至周日：圆圈顶边同一水平线，标题固定预留两行，
+   换行不再把圆圈顶得高低不齐；动作数行也固定高度对齐 */
+body[data-tab="plan"] .week-overview{align-items:start}
+body[data-tab="plan"] .wo-day{justify-content:flex-start;align-self:start}
+body[data-tab="plan"] .wo-day .wo-wd{flex:none}
+body[data-tab="plan"] .wo-day b{height:33px;line-height:1.38;text-align:center;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+body[data-tab="plan"] .wo-day .wo-n{height:16px;line-height:16px;margin-top:2px}
+/* 延续询问小窗：居中卡片，点背景不关闭，必须选延续/不用了 */
+.rollover-overlay{position:fixed;inset:0;z-index:95;display:flex;align-items:center;
+  justify-content:center;padding:22px;background:rgba(10,26,20,.56);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  animation:rolloverFade .22s ease both}
+.rollover-card{width:min(364px,100%);background:var(--card);color:var(--ink);
+  border:1px solid rgba(18,43,35,.06);border-radius:26px;padding:24px 22px 20px;
+  box-shadow:0 24px 60px rgba(10,26,20,.35);text-align:center;
+  animation:rolloverPop .3s cubic-bezier(.22,1.2,.36,1) both}
+@keyframes rolloverFade{from{opacity:0}to{opacity:1}}
+@keyframes rolloverPop{from{opacity:0;transform:translateY(14px) scale(.96)}
+  to{opacity:1;transform:none}}
+.rollover-ic{width:54px;height:54px;margin:0 auto 13px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;color:#EAD9A8;
+  background:linear-gradient(145deg,#2E7D63,#1E5C49 55%,#123B30);
+  box-shadow:0 0 0 3px rgba(216,183,106,.45),0 10px 22px rgba(18,59,48,.30)}
+.rollover-ic svg{width:27px;height:27px}
+.rollover-card h2{margin:0 0 9px;font-size:20px;font-weight:850;line-height:1.35}
+.rollover-copy{margin:0;font-size:15px;line-height:1.65;color:var(--sub)}
+.rollover-detail{display:inline-block;margin-top:14px;padding:6px 14px;border-radius:99px;
+  background:var(--accent-soft);color:var(--accent-deep);font-size:13px;font-weight:800}
+.rollover-btns{display:flex;gap:10px;margin-top:19px}
+.rollover-btns button{min-height:52px;border-radius:16px;font-size:16px;font-weight:850;
+  padding:10px 8px;cursor:pointer}
+.rollover-no{flex:.85;background:var(--card);color:var(--sub);
+  border:1.5px solid var(--line)}
+.rollover-yes{flex:1.25;border:none;color:#fff;
+  background:linear-gradient(120deg,#2E7D63,#1E5C49 55%,#123B30);
+  box-shadow:0 10px 22px rgba(18,59,48,.28)}
+.rollover-note{margin:12px 2px 0;font-size:12px;line-height:1.55;color:var(--sub)}
+@media(prefers-reduced-motion:reduce){
+  .rollover-overlay,.rollover-card{animation:none}}
+/* 我的页补签卡手动使用按钮（深色资料卡内） */
+.guard-line .guard-use{flex:none;min-height:38px;padding:7px 15px;border-radius:99px;
+  border:none;background:var(--lime,#C8F169);color:#1E3A12;
+  font-size:13px;font-weight:850;cursor:pointer;white-space:nowrap}
+.guard-line .guard-txt{flex:1;min-width:0}
 </style>
 </head>
 <body class="auth-locked">
@@ -5017,6 +5066,7 @@ html[data-theme="dark"] .opt-item.danger .opt-ic{background:linear-gradient(145d
 <main id="app"></main>
 <nav id="nav" aria-label="主导航"></nav>
 <div id="modal"></div>
+<div id="rolloverModal"></div>
 <div id="quizGate" role="dialog" aria-label="新人问答测评"></div>
 <div id="toast"></div>
 <script>
@@ -5210,10 +5260,15 @@ function normalizeState(){
         kind:c.kind==="nudge"?"nudge":"cheer"};
     }).slice(-100);
   /* 顺延状态 defer：{shift 累计顺延天数, through 已结算到的日期,
-     days {日期:当天实际练的计划序号}}，随整份账号数据同步云端。
-     老数据没有时从今天起算（through=昨天），不拿过去没练的日子追溯顺延。 */
+     days {日期:当天实际练的计划序号}, promptSince 询问机制启用日,
+     ask {forDate 已询问的漏练日, onDate 询问日, choice yes/no, copy 文案序号}}，
+     随整份账号数据同步云端，多设备选过不再重复弹。
+     v112 起不再自动顺延：老数据没有 promptSince 时从今天启用，
+     昨天已按旧机制自动顺延到今天，不再追问昨天，避免重复顺延；
+     新数据同样从今天起算，不拿过去没练的日子追溯询问。 */
   if(!state.defer||typeof state.defer!=="object"||Array.isArray(state.defer)){
-    state.defer={shift:0,through:addDays(todayKey(),-1),days:{}};deferDirty=true;
+    state.defer={shift:0,through:addDays(todayKey(),-1),days:{},
+      promptSince:todayKey(),ask:null};deferDirty=true;
   }else{
     var _df=state.defer,_shift=parseInt(_df.shift,10),_days={};
     if(_df.days&&typeof _df.days==="object"&&!Array.isArray(_df.days)){
@@ -5224,8 +5279,17 @@ function normalizeState(){
     }
     var _dkeys=Object.keys(_days);
     if(_dkeys.length>800)_dkeys.slice(0,_dkeys.length-800).forEach(function(d){delete _days[d];});
+    var _ask=null;
+    if(_df.ask&&typeof _df.ask==="object"&&!Array.isArray(_df.ask)
+      &&_dateOk(_df.ask.forDate)&&(_df.ask.choice==="yes"||_df.ask.choice==="no")){
+      var _copy=parseInt(_df.ask.copy,10);
+      _ask={forDate:_df.ask.forDate,
+        onDate:_dateOk(_df.ask.onDate)?_df.ask.onDate:_df.ask.forDate,
+        choice:_df.ask.choice,copy:isFinite(_copy)?_copy:-1};
+    }
     var _clean={shift:isFinite(_shift)?Math.min(100000,Math.max(0,_shift)):0,
-      through:_dateOk(_df.through)?_df.through:addDays(todayKey(),-1),days:_days};
+      through:_dateOk(_df.through)?_df.through:addDays(todayKey(),-1),days:_days,
+      promptSince:_dateOk(_df.promptSince)?_df.promptSince:todayKey(),ask:_ask};
     if(JSON.stringify(_clean)!==JSON.stringify(_df))deferDirty=true;
     state.defer=_clean;
   }
@@ -5268,7 +5332,7 @@ function normalizeState(){
   state.rookie={started:_dateOk(state.rookie.started)?state.rookie.started:"",
     doneAt:_dateOk(state.rookie.doneAt)?state.rookie.doneAt:"",
     badge:!!state.rookie.badge||!!state.rookie.doneAt,ack:!!state.rookie.ack};
-  /* v97 补签卡 streakGuard：{since 启用日, used {月份:补签日期}, ack 已提示的补签日期}。
+  /* v97 补签卡 streakGuard：{since 启用日, used {月份:补签日期}, ack 旧提示记录}。v112 起只手动使用，绝不自动扣卡。
      老数据没有时从今天启用，不追溯过去的漏练；used 只留最近 14 个月。 */
   if(!state.streakGuard||typeof state.streakGuard!=="object"||Array.isArray(state.streakGuard)){
     state.streakGuard={since:todayKey(),used:{},ack:""};
@@ -5427,15 +5491,15 @@ function validChecks(k,day){
   });
   return out;
 }
-/* —— 训练顺延（v95）——
-   训练日当天一个动作都没点（勾选 0 且无任何打卡记录），整套动作自动
-   顺延到下一天，后面的计划整体往后推一天；连续没点，同一套一直留到
-   被做为止，不跳过、不叠加。点过任意一个动作（或有打卡记录）当天就算
-   练了，次日正常进下一套。休息日（无动作或标题以「休息」开头，含
-   「休息 + 轻有氧」）不顺延，正常过。
-   只结算已过去的日期（through 幂等推进）：同一天重复打开/刷新不重复
-   顺延；多天没打开，回来时逐日结算，没做的那套仍停在今天。
-   补记/回填已结算日期的训练不重算（through 已越过它）。
+/* —— 训练延续（v95 自动顺延，v112 改为询问后生效）——
+   前一天是训练日且每日任务未完成（无打卡记录、动作没全部勾完；
+   休息日不算），第二天打开主页弹小窗询问是否把昨天的训练延续到
+   今天：选「延续」才 shift+1（今天练昨天那套，原计划整体往后推
+   一天）；选「不用了」今天按原计划，昨天记未完成。同一天只问
+   一次、选过不再弹（选择随账号云同步，多设备不重复弹）；多天没
+   打开也只问最新前一天，不叠弹多天， 更早的漏练直接过。
+   settleDefer 只把已过去日期实际练的那套记进 days 映射（统计/
+   负重按当时那套算），绝不自动 shift。主页不显示顺延标签。
    连续天数/热力图/历史记录照旧：没练就是没练，不补 streak。 */
 function isRestPlanDay(day){
   return !day||!day.exercises.length||/^休息/.test(day.title||"");
@@ -5465,12 +5529,8 @@ function settleDefer(){
   if(df.through<yesterday){
     var d=addDays(df.through,1),guard=0;
     while(d<=yesterday&&guard++<20000){
-      var idx=((weekdayIdx(d)-df.shift)%7+7)%7;
-      df.days[d]=idx;
-      var day=state.plan[idx];
-      var trained=validChecks(d,day).length>0
-        ||state.workouts.some(function(w){return w.date===d;});
-      if(!isRestPlanDay(day)&&!trained)df.shift++;
+      /* 只定型当天实际练的那套，不自动顺延（v112 改询问后生效） */
+      df.days[d]=((weekdayIdx(d)-df.shift)%7+7)%7;
       df.through=d;d=addDays(d,1);
     }
     var keys=Object.keys(df.days).sort();
@@ -5481,12 +5541,118 @@ function settleDefer(){
   persistDefer();
 }
 /* 换新计划（重新定制/重新测评采用）时偏移清零，从新计划重新起算；
-   历史日期的实际映射保留，统计仍按当时那套算。 */
+   历史日期的实际映射保留，统计仍按当时那套算；询问记录一并清掉，
+   今天新计划没完成的话，明天照常询问。 */
 function resetDefer(){
   var days={},old=(state.defer&&state.defer.days)||{},tk=todayKey();
   Object.keys(old).forEach(function(d){if(d<tk)days[d]=old[d];});
-  state.defer={shift:0,through:addDays(tk,-1),days:days};
+  state.defer={shift:0,through:addDays(tk,-1),days:days,
+    promptSince:tk,ask:null};
   deferDirty=true;
+}
+/* 某天每日任务是否完成：有打卡记录（计划/手动都算练了），
+   或当天那套动作全部勾完。只勾一部分 = 未完成。 */
+function dayTaskDone(k,day){
+  if(state.workouts.some(function(w){return w.date===k;}))return true;
+  return day.exercises.length>0
+    &&validChecks(k,day).length===day.exercises.length;
+}
+/* 待询问的延续：昨天训练日未完成、还没选过、今天还没开始练。
+   今天已勾动作/已打卡说明已按原计划开练，不再打扰；休息日不问；
+   询问机制启用日之前的漏练不追问（旧机制已自动顺延过）。 */
+function rolloverPending(){
+  var df=state.defer;
+  if(!df)return null;
+  var yesterday=addDays(todayKey(),-1);
+  if(!df.promptSince||yesterday<df.promptSince)return null;
+  if(df.ask&&df.ask.forDate===yesterday)return null;
+  var idx=planIdxForDate(yesterday),day=state.plan[idx];
+  if(isRestPlanDay(day))return null;
+  if(dayTaskDone(yesterday,day))return null;
+  var tk=todayKey(),todayDay=todayPlanDay();
+  if(state.workouts.some(function(w){return w.date===tk;}))return null;
+  if(validChecks(tk,todayDay).length>0)return null;
+  return {forDate:yesterday,idx:idx,day:day};
+}
+/* 延续文案池：每次随机一句且不与上次相同，带昨天部位，鼓励不说教 */
+var ROLLOVER_COPY=[
+  "昨天的{title}还没练完，它还在等你——今天接上，节奏就不算断。",
+  "别让昨天的{title}落空，今天补上这一课，身体会记得你的认真。",
+  "昨天没赶上{title}没关系，今天把这一页翻回来，练完就是新的开始。",
+  "{title}昨天先欠着，今天还上，计划还是完整的。",
+  "差一点就轮到{title}了，今天给它一个机会，也给自己一个交代。",
+  "昨天的{title}没完成，不用自责——今天练完，连续感就回来了。",
+  "把昨天的{title}挪到今天，顺序不乱，进度不丢。",
+  "{title}还在昨天的清单上，今天划掉它，心里会踏实很多。",
+  "昨天错过了{title}，今天正好接棒，一套练完神清气爽。",
+  "计划可以顺延，状态别顺延——今天把{title}补上吧。",
+  "昨天的{title}先放一放，今天状态回来，正好把它练透。",
+  "一课没上不算掉队，今天补上{title}，照样跟得上进度。"
+];
+var rolloverShownFor="",rolloverCopyIdx=-1;
+function rolloverCopyFor(pending){
+  if(rolloverShownFor!==pending.forDate){
+    rolloverShownFor=pending.forDate;
+    var last=state.defer&&state.defer.ask?state.defer.ask.copy:-1,idx=0,tries=0;
+    do{idx=Math.floor(Math.random()*ROLLOVER_COPY.length);}
+    while(idx===last&&ROLLOVER_COPY.length>1&&tries++<20);
+    rolloverCopyIdx=idx;
+  }
+  var title=String(pending.day.title||"训练").replace(/\s+/g,"");
+  return ROLLOVER_COPY[rolloverCopyIdx].split("{title}").join(title);
+}
+/* 主页小窗：只在今日页弹；其它页/测评/向导/弹窗打开时先不弹，
+   回到今日页再弹（同一天同一句文案，不反复变）。点背景不关闭，
+   必须选「延续」或「不用了」，选完记录云同步、不再重复弹。 */
+function updateRolloverPrompt(){
+  var root=document.getElementById("rolloverModal");
+  if(!root)return;
+  var pending=(typeof tab!=="undefined"&&tab==="today"
+    &&typeof authSession!=="undefined"&&authSession
+    &&!(typeof quizOpen!=="undefined"&&quizOpen)
+    &&!(typeof wizOpen!=="undefined"&&wizOpen)
+    &&!document.getElementById("modal").innerHTML)
+    ?rolloverPending():null;
+  if(!pending){
+    if(root.innerHTML){root.innerHTML="";document.body.style.overflow="";}
+    return;
+  }
+  if(root.getAttribute("data-for")===pending.forDate&&root.innerHTML)return;
+  var title=String(pending.day.title||"训练").replace(/\s+/g,"");
+  root.setAttribute("data-for",pending.forDate);
+  root.innerHTML='<div class="rollover-overlay">'
+    +'<div class="rollover-card" role="dialog" aria-modal="true"'
+    +' aria-labelledby="rolloverTitle">'
+    +'<div class="rollover-ic" aria-hidden="true">'+ICONS.flame+"</div>"
+    +'<h2 id="rolloverTitle">昨天的'+esc(title)+'，要延续到今天吗？</h2>'
+    +'<p class="rollover-copy">'+esc(rolloverCopyFor(pending))+"</p>"
+    +'<span class="rollover-detail">昨天 · '+esc(title)+" · "
+    +pending.day.exercises.length+' 个动作</span>'
+    +'<div class="rollover-btns">'
+    +'<button type="button" class="rollover-no" onclick="chooseRollover(false)">不用了</button>'
+    +'<button type="button" class="rollover-yes" onclick="chooseRollover(true)">延续到今天</button>'
+    +"</div>"
+    +'<p class="rollover-note">延续：今天练昨天的'+esc(title)
+    +'，原计划往后推一天<br>不用了：今天按原计划，昨天记未完成</p>'
+    +"</div></div>";
+  document.body.style.overflow="hidden";
+  var yes=root.querySelector(".rollover-yes");
+  if(yes)yes.focus({preventScroll:true});
+}
+function chooseRollover(yes){
+  var pending=rolloverPending();
+  var root=document.getElementById("rolloverModal");
+  if(root){root.innerHTML="";root.removeAttribute("data-for");}
+  document.body.style.overflow="";
+  if(!pending){render();return;}
+  state.defer.ask={forDate:pending.forDate,onDate:todayKey(),
+    choice:yes?"yes":"no",copy:rolloverCopyIdx};
+  if(yes)state.defer.shift=(state.defer.shift||0)+1;
+  deferDirty=false;
+  save();render();
+  var day=todayPlanDay();
+  toast(yes?("已延续，今天练"+String(day.title||"").replace(/\s+/g,""))
+    :("今天按原计划，练"+String(day.title||"").replace(/\s+/g,"")));
 }
 function dayEntries(k){return state.entries.filter(function(e){return e.date===k;});}
 function dayProtein(k){return Math.round(dayEntries(k).reduce(function(s,e){return s+(e.protein||0);},0)*10)/10;}
@@ -5641,14 +5807,12 @@ function restoreAutoTargets(){
     ?"已恢复自动计算：蛋白质 "+(t.protein||"—")+" g · 热量 "+(t.kcal||"—")+" 千卡"
     :"已恢复自动计算，先记体重算目标");
 }
-/* —— 断签保护（v97）——
+/* —— 断签保护（v97，v112 改手动使用）——
    休息日（计划休息/轻有氧日）不算断签：连续链可以跨过休息日，
    但休息日本身不计入连续天数（只数真练了的天）。
-   每月 1 张补签卡：训练日漏练且当时有连续链在，自动用掉当月补签卡
-   保住链（补签日同样只桥接、不计数）；每月 1 号自动重置（按月份记）。
-   与顺延共存：顺延管计划（漏练那套往后推），补签只管连续天数；
-   漏练日的计划仍是训练日，所以顺延不会把漏练日变成休息日蒙混过关。
-   不追溯：补签只结算启用日（streakGuard.since）之后的漏练。 */
+   补签卡每月 1 张、1 号重置，但绝不自动使用：只有用户在「我的」
+   点「使用补签卡」才扣卡桥接昨天漏练、保住连续链（补签日只桥接、
+   不计数）。历史已用的补签日照旧桥接，不回溯改写。 */
 function calcStreaks(workoutDates,isRest,protectedDays,today){
   var days={},sorted=[];
   (workoutDates||[]).forEach(function(d){
@@ -5680,7 +5844,7 @@ function calcStreaks(workoutDates,isRest,protectedDays,today){
   return {cur:cur,best:best,totalDays:sorted.length};
 }
 /* 漏练日前是否有活着的连续链（往回跨休息/补签日能找到训练日）；
-   没有链就不浪费补签卡（新人没练过、或链早已断了都不用卡） */
+   没有链就不给补签（新人没练过、或链早已断了都不浪费卡） */
 function hasChainBefore(d,trained,isRest,guard){
   var prot={};
   Object.keys((guard&&guard.used)||{}).forEach(function(m){prot[guard.used[m]]=1;});
@@ -5691,24 +5855,6 @@ function hasChainBefore(d,trained,isRest,guard){
     return false;
   }
   return false;
-}
-/* 结算启用日以来到昨天的漏练：每月第一张漏练且有链在 → 用补签卡。
-   幂等：used 按月份记录，重复打开不重复用卡。返回本次新补的日期。 */
-function settleGuardDays(guard,trained,isRest,today){
-  var newly=[];
-  if(!guard||!guard.since)return newly;
-  if(!guard.used)guard.used={};
-  var yesterday=addDays(today,-1),d=guard.since,n=0;
-  while(d<=yesterday&&n++<5000){
-    if(!trained[d]&&!isRest(d)){
-      var month=d.slice(0,7);
-      if(!guard.used[month]&&hasChainBefore(d,trained,isRest,guard)){
-        guard.used[month]=d;newly.push(d);
-      }
-    }
-    d=addDays(d,1);
-  }
-  return newly;
 }
 function trainedDaySet(){
   var set={},tk=todayKey();
@@ -5725,30 +5871,27 @@ function guardLeftToday(){
   var used=(state.streakGuard&&state.streakGuard.used)||{};
   return used[todayKey().slice(0,7)]?0:1;
 }
-/* 补签结算落盘：与顺延同规矩，本机数据不属于当前账号时不落盘防串号 */
-function settleStreakGuard(){
-  if(!state.streakGuard)normalizeState();
-  var newly=settleGuardDays(state.streakGuard,trainedDaySet(),isRestDate,todayKey());
-  if(newly.length&&typeof authSession!=="undefined"&&authSession
-    &&typeof OWNER_KEY!=="undefined"&&lsGet(OWNER_KEY)===authSession.user.id)save();
-  return newly;
-}
-/* 待提示的补签日期：最近一次补签还没提示过、且链还活着才提示（不说假话） */
-function guardNoticeDate(cur){
+/* 可手动补签的漏练日：只有昨天（更早的断链一张卡也接不回来）。
+   昨天训练日没练、漏练前有活着的连续链、昨天所在月份的卡还没用，
+   才允许使用；不满足任一条件就不显示使用按钮、不扣卡。 */
+function guardCandidate(){
+  var yesterday=addDays(todayKey(),-1);
   var used=(state.streakGuard&&state.streakGuard.used)||{};
-  var dates=Object.keys(used).map(function(m){return used[m];}).sort();
-  if(!dates.length)return "";
-  var last=dates[dates.length-1];
-  if(last<=(state.streakGuard.ack||""))return "";
-  if(last<addDays(todayKey(),-31))return "";
-  if(!(cur>0))return "";
-  return last;
+  if(used[yesterday.slice(0,7)])return "";
+  if(protectedDaySet()[yesterday])return "";
+  var trained=trainedDaySet();
+  if(trained[yesterday]||isRestDate(yesterday))return "";
+  if(!hasChainBefore(yesterday,trained,isRestDate,state.streakGuard))return "";
+  return yesterday;
 }
-function ackGuardNotice(){
-  var dates=Object.keys((state.streakGuard&&state.streakGuard.used)||{})
-    .map(function(m){return state.streakGuard.used[m];}).sort();
-  if(dates.length)state.streakGuard.ack=dates[dates.length-1];
+/* 手动使用补签卡：用户点按钮才扣卡，确认文案走 toast，云同步。 */
+function useGuardCard(){
+  var d=guardCandidate();
+  if(!d){toast("现在没有可补签的漏练");render();return;}
+  if(!state.streakGuard)normalizeState();
+  state.streakGuard.used[d.slice(0,7)]=d;
   save();render();
+  toast("已用补签卡补上"+fmtDay(d)+"，连续天数保住了");
 }
 function streaks(){
   return calcStreaks(Object.keys(trainedDaySet()),isRestDate,protectedDaySet(),todayKey());
@@ -5965,8 +6108,7 @@ function renderNav(){
 function go(t){if(t==="diet"&&tab!=="diet"&&!editingEntryId)manualFoodOpen=false;tab=t;render();window.scrollTo(0,0);}
 function render(){
   if(!authSession)return; /* 未登录只显示登录页，不渲染主页 */
-  settleDefer(); /* 先结算已过去日期的顺延，今日/计划展示才对得上 */
-  settleStreakGuard(); /* 再结算补签卡（顺延已定型，漏练日不会被误判休息） */
+  settleDefer(); /* 定型已过去日期实际练的那套；延续只询问、不自动生效，补签卡不自动用 */
   maybeStartRookie(); /* 新人完成测评/定制后开启新手任务，老用户不开启 */
   checkRookieDone();
   /* 今日打开记录（管理活跃统计）：只在本机数据属于当前账号时写，防串号 */
@@ -5991,6 +6133,7 @@ function render(){
   if(tab==="board")maybeLoadBoard();
   if(tab==="admin")maybeLoadAdmin();
   if(rookieJustDone){rookieJustDone=false;celebrate();toast("新手任务完成，新手徽章已获得");}
+  updateRolloverPrompt(); /* 昨天未完成：主页弹小窗询问是否延续（选过不再弹） */
   if(tab==="diet"&&document.getElementById("fPresetBox"))foodSelChange();
   if(document.getElementById("muscleCanvas"))initMuscleModel();
 }
@@ -6091,7 +6234,7 @@ function viewToday(){
   var checkIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>';
   var h='<div class="today-head"><div class="th-main">'
     +'<p class="today-date">'+(d.getMonth()+1)+"月"+d.getDate()+"日 · 星期"+WEEK[wi]
-    +(ti!==wi?'<span class="defer-tag">已顺延</span>':"")+"</p>"
+    +"</p>"
     +"<h1>"+esc(heroTitle(day,total))+"</h1>"
     +'<p class="today-motto">'+esc(heroMotto(day,total))+"</p></div>"
     +'<button type="button" class="today-ava-btn" onclick="go(\'me\')" aria-label="我的头像，去我的页更换">'
@@ -6122,13 +6265,7 @@ function viewToday(){
     +"<b>"+(total?("约 "+(day.durationMin||"—")+' <i>分钟</i>'):"休息恢复")+"</b></span></div>"
     +"</div></div>"
 +"</div></section>";
-  /* 1.5) 补签轻提示 + 新手任务卡（都没有时不占地方） */
-  var gNotice=guardNoticeDate(st.cur);
-  if(gNotice){
-    h+='<div class="guard-strip" role="status"><p><b>已用补签卡</b> · '
-      +esc(fmtDay(gNotice))+'漏练，连续天数保住了。本月还剩 '+guardLeftToday()+' 张。</p>'
-      +'<button type="button" onclick="ackGuardNotice()">知道了</button></div>';
-  }
+  /* 1.5) 新手任务卡（补签卡不自动用、不再弹已用提示） */
   h+=rookieCardHtml();
   /* 2) 今日动作 v27：极简横向列表（发丝线分隔），圆圈 | 名称/参数 | 步进器+箭头，
      点名称或参数文字手风琴展开教学（默认全折叠），无播放按钮，单行约 54px */
@@ -12470,8 +12607,11 @@ function viewMe(){
     +'<div><b>'+stMe.totalDays+'</b><span>累计训练天</span></div>'
     +'<div><b>'+stMe.best+'</b><span>最长连续天</span></div></div>'
     +badgesHtml(stMe.best)
-    +'<div class="guard-line"><span>本月补签卡（每月 1 张，1 号重置）</span><b>剩 '
-    +guardLeftToday()+' 张</b></div></section>';
+    +'<div class="guard-line"><span class="guard-txt">本月补签卡（每月 1 张，手动使用）</span>'
+    +(guardCandidate()
+      ?'<button type="button" class="guard-use" onclick="useGuardCard()">使用补签卡</button>'
+      :"<b>剩 "+guardLeftToday()+" 张</b>")
+    +"</div></section>";
   if(isAdmin()){
     h+='<button type="button" class="menu-btn" onclick="go(\'admin\')"><span class="acc-ic t-slate" aria-hidden="true">'+ICONS.list+'</span><span class="grow"><b>管理者入口</b>'
       +'</span><span class="chev" aria-hidden="true">›</span></button>';
