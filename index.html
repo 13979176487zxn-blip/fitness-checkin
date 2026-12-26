@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v130">
+<meta name="app-version" content="v131">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -13374,20 +13374,28 @@ function showAuthOk(msg){
   el.className="auth-ok"+(msg?" show":"");
 }
 function authErrorText(r){
-  var d=r&&r.data||{};
-  var msg=(d.msg||d.message||d.error_description||d.error||"")+"";
-  if(/invalid login credentials/i.test(msg))return "邮箱或密码不对";
-  if(/already registered|already exists/i.test(msg))return "邮箱已注册，请登录";
-  if(/password.*at least|weak password/i.test(msg))return "密码至少 8 位，含字母和数字";
-  if(/invalid email|unable to validate email/i.test(msg))return "邮箱格式不对";
-  if(/rate limit|too many/i.test(msg))return "太频繁，等一分钟";
-  if(/signups not allowed|signup.*disabled/i.test(msg))return "暂时不能注册";
-  if(/otp.*expired|token.*expired|expired.*token|invalid.*token|token.*invalid/i.test(msg))
+  var d=(r&&r.data&&typeof r.data==="object")?r.data:{};
+  var status=(r&&r.status)||0;
+  var code=(d.error_code||"")+"";
+  var raw=d.msg||d.message||d.error_description||d.error||"";
+  var msg=(typeof raw==="string"?raw:"");
+  var tag=msg+" "+code;
+  if(status===429||/rate limit|too many|over_.*rate/i.test(tag))
+    return "太频繁被限流（429），等一分钟再试";
+  if(/invalid login credentials|invalid_credentials/i.test(tag))return "邮箱或密码不对";
+  if(/already registered|already exists|user_already_exists/i.test(tag))return "邮箱已注册，请登录";
+  if(/password.*at least|weak password|weak_password/i.test(tag))return "密码至少 8 位，含字母和数字";
+  if(/invalid email|unable to validate email/i.test(tag))return "邮箱格式不对";
+  if(/signups not allowed|signup.*disabled/i.test(tag))return "暂时不能注册";
+  if(/otp.*expired|token.*expired|expired.*token|invalid.*token|token.*invalid/i.test(tag))
     return "重置链接已失效，请重新发送重置邮件";
-  if(/same.*password|password.*same|different from the old/i.test(msg))
+  if(/same.*password|password.*same|different from the old/i.test(tag))
     return "新密码不能和旧密码一样";
-  if(/email.*not.*confirm|not confirmed/i.test(msg))return "邮箱还没确认，请先查收确认邮件";
-  return msg?("失败："+msg):"失败，检查网络";
+  if(/email.*not.*confirm|not confirmed|email_not_confirmed/i.test(tag))return "邮箱还没确认，请先查收确认邮件";
+  /* 服务器返回了无 msg 的响应（如网关 5xx、空响应）时把状态码和错误码亮出来，
+     不再笼统一句「检查网络」，方便定位是限流、服务器还是网络问题 */
+  var head="失败（"+(status||"无响应")+(code?" "+code:"")+"）";
+  return msg?(head+"："+msg):(head+"，服务器没返回原因，换个网络或等一分钟再试");
 }
 /* 同一设备注册冷却：两次注册至少隔 60 秒，1 小时最多 3 个，24 小时最多 5 个。
    只记成功注册的时间，正常用户注册一次不受影响，帮朋友注册等一分钟即可。 */
