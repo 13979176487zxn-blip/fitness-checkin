@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v142">
+<meta name="app-version" content="v143">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -13861,8 +13861,9 @@ function forceLogout(msg,clearCache){
   setAuthMode("login");
   if(msg)showAuthError(msg);
 }
-var logoutArmed=false,logoutTimer=null;
+var logoutArmed=false,logoutTimer=null,logoutBusy=false;
 function logout(btn){
+  if(logoutBusy)return;
   if(!logoutArmed){
     logoutArmed=true;
     if(btn)btn.textContent="再点一次退出";
@@ -13871,18 +13872,47 @@ function logout(btn){
     return;
   }
   logoutArmed=false;clearTimeout(logoutTimer);
-  var token=authSession?authSession.access_token:"";
-  /* 退出前把还没同步的改动推上去，然后清除本机该账号缓存——
-     记录都在云端账号里，重新登录（任何手机）自动拉回。 */
-  var pushFirst=lsGet(PENDING_KEY)?cloudPush():Promise.resolve(true);
-  pushFirst.then(function(pushed){
-    var finish=function(){
-      forceLogout("",true);
-      toast(pushed?"已退出登录":"已退出登录，有改动未同步");
-    };
-    if(token)sbFetch("/auth/v1/logout",{method:"POST",token:token,body:{}}).then(finish,finish);
-    else finish();
+  if(!authSession)return;
+  /* 退出会清掉本机缓存，所以必须确认改动已经到云端；
+     没传上去就停下来问，不能悄悄丢记录。 */
+  logoutBusy=true;
+  if(btn){btn.disabled=true;btn.textContent="正在同步…";}
+  var uid=authSession.user.id;
+  syncBeforeLogout(uid).then(function(synced){
+    logoutBusy=false;
+    if(!authSession||authSession.user.id!==uid)return; /* 期间已登录过期或换号 */
+    if(synced){finishLogout("已退出登录");return;}
+    render();
+    openModal(sheetHead("有记录还没同步")
+      +'<p>现在退出，这台手机上<b>还没同步的记录会丢失，不能恢复</b>。建议换个网络，同步成功后再退出。</p>'
+      +'<button type="button" class="btn-big" style="margin-top:14px" onclick="closeModal()">先不退出</button>'
+      +'<button type="button" class="btn-delete" style="margin-top:8px" onclick="finishLogout(\'已退出登录，未同步的记录已丢弃\')">丢弃并退出</button>');
   });
+}
+/* 返回 true = 没有待同步的改动了；最多等 10 秒 */
+function syncBeforeLogout(uid){
+  var deadline=Date.now()+10000;
+  return new Promise(function(resolve){
+    var done=false,timer=setTimeout(function(){finish(false);},10000);
+    function finish(ok){if(done)return;done=true;clearTimeout(timer);resolve(ok);}
+    function step(){
+      if(done)return;
+      if(!authSession||authSession.user.id!==uid){finish(false);return;}
+      if(!lsGet(PENDING_KEY)||lsGet(OWNER_KEY)!==uid){finish(true);return;}
+      if(syncInFlight){if(Date.now()<deadline)setTimeout(step,200);return;}
+      cloudPush().then(function(ok){
+        if(ok)setTimeout(step,200); /* 上传期间可能又有新改动，再核对一次 */
+        else finish(false);
+      },function(){finish(false);});
+    }
+    step();
+  });
+}
+function finishLogout(msg){
+  var token=authSession?authSession.access_token:"";
+  var finish=function(){forceLogout("",true);toast(msg);};
+  if(token)sbFetch("/auth/v1/logout",{method:"POST",token:token,body:{}}).then(finish,finish);
+  else finish();
 }
 /* —— 我的：用户信息、身体与目标、计划、数据与同步、管理者入口、退出 —— */
 function viewMe(){
