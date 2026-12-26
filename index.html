@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v126">
+<meta name="app-version" content="v127">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -5022,26 +5022,24 @@ body[data-tab="today"] .today-cta:not(.is-done):active{animation:none}
   body[data-tab="record"] #app.fx-enter .trend2-chart .trend-line{
     stroke-dashoffset:0}}
 
-/* ══════════ v126 完成度环呼吸光圈 ══════════
-   环外一圈香槟金柔光，约 3.2 秒一个呼吸周期：明暗+轻微扩散收缩，
-   ease-in-out 无限循环，克制不闪烁。光晕是环形渐变（内侧透明，
-   不糊中心数字），峰值贴在进度弧外缘，向外羽化到完全透明；
-   羽化终点收在 hero 卡内边与右侧玻璃卡之前，不被裁成方块、
-   不压玻璃卡。光晕层在圆盘/进度弧/数字之下（::before 最先绘制），
-   0%/部分/100% 都在，不影响进度环生长与勾选弹跳动画。 */
+/* ══════════ v127 完成度环呼吸光圈：A「细金线呼吸」 ══════════
+   用户从四种模板里选定 A，替换 v126 的大片光晕：进度环外
+   紧贴一圈 1.5px 细金线 + 窄柔光，明暗呼吸。
+   间隙换算：预览里 ring inset 14px、金线 inset 9px，间隙
+   5px；实际环容器 136px，进度弧外缘距容器边 3.5px
+   （r60 + 描边 9/2，容器半径 68），故金线 inset:-1.5px，
+   与进度弧外缘留约 5px 间隙，紧挨着圈、不铺开。窄屏环
+   122px 时弧外缘距边约 3.1px，间隙约 4.6px，同样贴环。
+   金线在圆盘/进度弧/数字之下（::before 最先绘制），
+   0%/部分/100% 都在，不影响进度生长与勾选弹跳。 */
 @keyframes ringBreathe{
-  0%,100%{opacity:.5;transform:scale(.965)}
-  50%{opacity:1;transform:scale(1.02)}}
-.hero-ring::before{inset:-18px;z-index:0;
-  background:radial-gradient(circle closest-side,
-    transparent 0 66%,
-    rgba(234,217,168,.07) 72%,
-    rgba(227,197,124,.17) 78%,
-    rgba(216,183,106,.24) 82%,
-    rgba(216,183,106,.13) 88%,
-    rgba(216,183,106,.045) 93%,
-    transparent 97%);
-  animation:ringBreathe 3.2s ease-in-out infinite;
+  0%,100%{opacity:.45;transform:scale(.985)}
+  50%{opacity:1;transform:scale(1.015)}}
+.hero-ring::before{inset:-1.5px;z-index:0;background:none;
+  border:1.5px solid rgba(232,201,122,.9);
+  box-shadow:0 0 10px 2px rgba(232,201,122,.45),
+    inset 0 0 8px rgba(232,201,122,.25);
+  animation:ringBreathe 3s ease-in-out infinite;
   will-change:opacity,transform}
 @media (prefers-reduced-motion: reduce){
   .hero-ring::before{animation:none;opacity:.8;transform:none}}
