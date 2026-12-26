@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v132">
+<meta name="app-version" content="v133">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -534,6 +534,12 @@ body.auth-locked #authGate{display:block}
 .auth-err{display:none;background:#fdecec;color:#a11f1f;border:1px solid #f3c2c2;border-radius:14px;padding:11px 13px;font-size:14px;margin-bottom:12px;line-height:1.55}
 html[data-theme="dark"] .auth-err{background:#3a1717;color:#fca5a5;border-color:#5c2626}
 .auth-err.show{display:block}
+/* 登录诊断：请求失败时错误提示下方一行小字灰色，可长按复制，
+   把真实错误/耗时/域名/健康检查结果亮出来方便截图定位，不遮挡内容 */
+.auth-diag{display:none;color:var(--sub);font-size:12px;line-height:1.55;
+  margin:-6px 2px 12px;word-break:break-word;
+  -webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.auth-diag.show{display:block}
 .auth-note{color:#a9cbb2;font-size:13.5px;line-height:1.7;text-align:center;margin:16px 6px 0}
 .auth-submit{margin-top:4px}
 .auth-submit:disabled{opacity:.6;cursor:wait;transform:none}
@@ -5438,6 +5444,7 @@ body[data-tab="record"] .acc{scroll-margin-top:136px}
         </div>
         <div class="auth-ok" id="authOk" role="status" aria-live="polite"></div>
         <div class="auth-err" id="authErr" role="alert"></div>
+        <div class="auth-diag" id="authDiag" role="status"></div>
         <button class="btn btn-big auth-submit captcha-wait" id="authSubmitBtn" type="submit" disabled>先完成人机验证</button>
         <div class="auth-link-row left hidden" id="authBackRow">
           <button type="button" class="auth-link-btn" onclick="setAuthMode('login')">← 返回登录</button>
@@ -13363,10 +13370,79 @@ function setAuthMode(mode){
   if(forgot&&!email.value)email.focus();
   if(recovery)pw.focus();
 }
-function showAuthError(msg){
+var authDiagSeq=0; /* 诊断行序号：健康检查后补时只更新当前这条，旧结果不串行 */
+function showAuthError(msg,diag){
   var el=document.getElementById("authErr");
   el.textContent=msg||"";
   el.className="auth-err"+(msg?" show":"");
+  var d=document.getElementById("authDiag");
+  authDiagSeq++;
+  if(!d)return;
+  if(msg&&diag){
+    d.textContent=diag+" · 健康检查中…";
+    d.className="auth-diag show";
+    runAuthHealthCheck(authDiagSeq,diag);
+  }else{
+    d.textContent="";
+    d.className="auth-diag";
+  }
+}
+/* 诊断行基础信息：在线状态、末次请求耗时、尝试次数、当前页面域名 */
+function authDiagBase(diag){
+  diag=diag||{};
+  var parts=[navigator.onLine===false?"离线":"在线"];
+  if(typeof diag.ms==="number")
+    parts.push((diag.attempts>1?"末次 ":"")+diag.ms+"ms");
+  if(diag.attempts>1)parts.push("共 "+diag.attempts+" 次");
+  parts.push(location.hostname||"本地文件");
+  return parts.join(" · ");
+}
+/* fetch reject / 超时：错误类型、信息、是否超时中断 + 基础信息 */
+function authDiagFromError(err){
+  var name=(err&&err.name)||"Error";
+  var message=(err&&err.message)||String(err||"未知错误");
+  var diag=(err&&err.authDiag)||{};
+  return "诊断："+name+": "+String(message).slice(0,120)
+    +" · "+(diag.timedOut?"超时中断":"非超时")
+    +" · "+authDiagBase(diag);
+}
+/* HTTP 状态码类失败：状态码 + 服务器返回的 error_code / msg（如有）+ 基础信息 */
+function authDiagFromResponse(r){
+  var d=(r&&r.data&&typeof r.data==="object")?r.data:{};
+  var code=d.error_code?String(d.error_code):"";
+  var raw=d.msg||d.message||d.error_description||d.error||"";
+  var msg=typeof raw==="string"?raw:"";
+  var parts=["诊断：HTTP "+((r&&r.status)||"无响应")];
+  if(code)parts.push(code);
+  if(msg)parts.push(msg.slice(0,120));
+  parts.push(authDiagBase(r&&r.authDiag));
+  return parts.join(" · ");
+}
+/* 失败后再自动健康检查一次（GET /auth/v1/health，带 apikey，5 秒超时）：
+   不阻塞原提示先显示，结果后补进诊断行；期间已清掉/换了新提示则不更新 */
+function runAuthHealthCheck(seq,diag){
+  var ctrl=null,timer=null,timedOut=false;
+  var opts={method:"GET",headers:{"apikey":SB_KEY}};
+  if(typeof AbortController!=="undefined"){
+    ctrl=new AbortController();
+    opts.signal=ctrl.signal;
+    timer=setTimeout(function(){timedOut=true;ctrl.abort();},5000);
+  }
+  var started=Date.now();
+  fetch(SB_URL+"/auth/v1/health",opts).then(function(res){
+    if(timer)clearTimeout(timer);
+    return "健康检查"+(res.ok?"通":"不通")+"（"+res.status+" · "
+      +(Date.now()-started)+"ms）";
+  },function(err){
+    if(timer)clearTimeout(timer);
+    var name=(err&&err.name)||"Error";
+    return "健康检查不通（"+(timedOut?"超时":name)+" · "
+      +(Date.now()-started)+"ms）";
+  }).then(function(text){
+    if(seq!==authDiagSeq)return; /* 已成功登录/切模式/新失败，旧结果作废 */
+    var d=document.getElementById("authDiag");
+    if(d&&d.className.indexOf("show")>=0)d.textContent=diag+" · "+text;
+  });
 }
 function showAuthOk(msg){
   var el=document.getElementById("authOk");
@@ -13526,26 +13602,30 @@ function authFetchWithRetry(path,opts,btn){
       .then(function(){return attempt(n+1);});
   }
   function attempt(n){
-    var o={},k,ctrl=null,timer=null;
+    var o={},k,ctrl=null,timer=null,timedOut=false;
     for(k in opts)o[k]=opts[k];
     if(typeof AbortController!=="undefined"){
       ctrl=new AbortController();
       o.signal=ctrl.signal;
-      timer=setTimeout(function(){ctrl.abort();},15000);
+      timer=setTimeout(function(){timedOut=true;ctrl.abort();},15000);
     }
+    var started=Date.now(); /* 诊断用：记末次尝试耗时与是否超时中断 */
     return sbFetch(path,o).then(function(r){
       if(timer)clearTimeout(timer);
       if(r&&AUTH_RETRY_STATUSES[r.status]&&n<delays.length)return waitRetry(n);
       if(r){
         if(AUTH_RETRY_STATUSES[r.status])r.authFluctuation=true;
         if(n>0)r.authRetried=true;
+        r.authDiag={ms:Date.now()-started,attempts:n+1,timedOut:false};
       }
       return r;
     },function(err){
       if(timer)clearTimeout(timer);
       if(n<delays.length)return waitRetry(n);
       err=err||new Error("network");
+      if(typeof err!=="object")err=new Error(String(err));
       err.authFluctuation=true;
+      err.authDiag={ms:Date.now()-started,attempts:n+1,timedOut:timedOut};
       throw err;
     });
   }
@@ -13619,7 +13699,7 @@ function authSubmit(ev){
   req.then(function(r){
     /* 重试 2 次仍是服务器波动：带状态码提示，不算登录失败次数 */
     if(r&&r.authFluctuation){
-      showAuthError("服务器波动（"+r.status+"），已自动重试 2 次，稍后再试");
+      showAuthError("服务器波动（"+r.status+"），已自动重试 2 次，稍后再试",authDiagFromResponse(r));
       return;
     }
     if(mode==="forgot"){
@@ -13627,7 +13707,7 @@ function authSubmit(ev){
         recordResetSent();
         startResetCooldownNotice();
       }else{
-        showAuthError(authErrorText(r));
+        showAuthError(authErrorText(r),authDiagFromResponse(r));
       }
       return;
     }
@@ -13654,7 +13734,7 @@ function authSubmit(ev){
         showAuthOk("密码重置成功，请用新密码登录");
         return;
       }
-      showAuthError(authErrorText(r));
+      showAuthError(authErrorText(r),authDiagFromResponse(r));
       return;
     }
     if(r.ok&&r.data&&r.data.access_token){
@@ -13669,11 +13749,11 @@ function authSubmit(ev){
           if(r2.ok&&r2.data&&r2.data.access_token)return enterApp(sessionFromAuth(r2.data,nickname),nickname);
           setAuthMode("login");
           if(r2&&r2.authFluctuation)
-            showAuthError("注册成功，服务器波动（"+r2.status+"），稍后登录");
-          else showAuthError("注册成功，请登录");
-        },function(){
+            showAuthError("注册成功，服务器波动（"+r2.status+"），稍后登录",authDiagFromResponse(r2));
+          else showAuthError("注册成功，请登录",authDiagFromResponse(r2));
+        },function(err){
           setAuthMode("login");
-          showAuthError("注册成功，服务器波动（无响应），稍后登录");
+          showAuthError("注册成功，服务器波动（无响应），稍后登录",authDiagFromError(err));
         });
     }
     /* 注册重试后报「邮箱已注册」：多半是第一次请求账号已建好、只是
@@ -13688,18 +13768,18 @@ function authSubmit(ev){
             recordRegistration();
             return enterApp(sessionFromAuth(r2.data,nickname),nickname);
           }
-          showAuthError(authErrorText(r));
+          showAuthError(authErrorText(r),authDiagFromResponse(r));
         },function(){
-          showAuthError(authErrorText(r));
+          showAuthError(authErrorText(r),authDiagFromResponse(r));
         });
     }
     if(mode==="login")recordLoginFail();
-    showAuthError(authErrorText(r));
+    showAuthError(authErrorText(r),authDiagFromResponse(r));
   }).catch(function(err){
     /* 断网/超时重试 2 次仍连不上 */
     if(err&&err.authFluctuation)
-      showAuthError("服务器波动（无响应），已自动重试 2 次，检查网络后稍后再试");
-    else showAuthError("连不上服务器，检查网络");
+      showAuthError("服务器波动（无响应），已自动重试 2 次，检查网络后稍后再试",authDiagFromError(err));
+    else showAuthError("连不上服务器，检查网络",authDiagFromError(err));
   }).then(function(){
     authBusy=false;
     resetCaptcha(); /* 每次提交后换新题，下次登录/注册/重发重新验证 */
@@ -13708,6 +13788,7 @@ function authSubmit(ev){
 }
 resetCaptcha();
 function enterApp(session,nicknameHint){
+  showAuthError(""); /* 成功登录后诊断行不显示，待补的健康检查结果也作废 */
   authSession=session;
   storeSession();
   lastCloudAt=loadCloudAt(session.user.id);
