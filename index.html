@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v135">
+<meta name="app-version" content="v136">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -13396,6 +13396,7 @@ function authDiagBase(diag){
     parts.push((diag.attempts>1?"末次 ":"")+diag.ms+"ms");
   if(diag.attempts>1)parts.push("共 "+diag.attempts+" 次");
   parts.push(location.hostname||"本地文件");
+  try{parts.push(new URL(SB_URL).hostname);}catch(e){}
   return parts.join(" · ");
 }
 /* fetch reject / 超时：错误类型、信息、是否超时中断 + 基础信息 */
