@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v131">
+<meta name="app-version" content="v132">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -13509,6 +13509,48 @@ function parseRecoveryFromUrl(){
   }).catch(function(){});
   return true;
 }
+/* 登录/注册/找回密码自动重试：只对服务器波动类错误重试——网关返回
+   404/405/502/503/504，或断网/超时（单次请求 15 秒没响应就中止）。
+   最多重试 2 次，间隔约 2 秒、4 秒；重试期间按钮禁用并提示，
+   不用用户反复填人机验证。账号密码错误（400）、限流（429）等
+   明确答复不重试，直接按原提示显示。重试用完仍波动时，最终响应
+   带 authFluctuation 标记（网络错误则抛带标记的错误），由提交处
+   显示带状态码的「服务器波动，稍后再试」；authRetried 表示这次
+   结果是重试后拿到的（注册时用来判断账号可能已建好，见下）。 */
+var AUTH_RETRY_STATUSES={404:1,405:1,502:1,503:1,504:1};
+function authFetchWithRetry(path,opts,btn){
+  var delays=[2000,4000];
+  function waitRetry(n){
+    if(btn){btn.disabled=true;btn.textContent="服务器波动，自动重试中…";}
+    return new Promise(function(res){setTimeout(res,delays[n]);})
+      .then(function(){return attempt(n+1);});
+  }
+  function attempt(n){
+    var o={},k,ctrl=null,timer=null;
+    for(k in opts)o[k]=opts[k];
+    if(typeof AbortController!=="undefined"){
+      ctrl=new AbortController();
+      o.signal=ctrl.signal;
+      timer=setTimeout(function(){ctrl.abort();},15000);
+    }
+    return sbFetch(path,o).then(function(r){
+      if(timer)clearTimeout(timer);
+      if(r&&AUTH_RETRY_STATUSES[r.status]&&n<delays.length)return waitRetry(n);
+      if(r){
+        if(AUTH_RETRY_STATUSES[r.status])r.authFluctuation=true;
+        if(n>0)r.authRetried=true;
+      }
+      return r;
+    },function(err){
+      if(timer)clearTimeout(timer);
+      if(n<delays.length)return waitRetry(n);
+      err=err||new Error("network");
+      err.authFluctuation=true;
+      throw err;
+    });
+  }
+  return attempt(0);
+}
 function authSubmit(ev){
   ev.preventDefault();
   if(authBusy)return false;
@@ -13565,16 +13607,21 @@ function authSubmit(ev){
   var mode=authMode;
   var req;
   if(mode==="register"){
-    req=sbFetch("/auth/v1/signup",{method:"POST",body:{email:email,password:password,data:{nickname:nickname}}});
+    req=authFetchWithRetry("/auth/v1/signup",{method:"POST",body:{email:email,password:password,data:{nickname:nickname}}},btn);
   }else if(mode==="forgot"){
-    req=sbFetch("/auth/v1/recover?redirect_to="+encodeURIComponent(passwordResetRedirectUrl()),
-      {method:"POST",body:{email:email}});
+    req=authFetchWithRetry("/auth/v1/recover?redirect_to="+encodeURIComponent(passwordResetRedirectUrl()),
+      {method:"POST",body:{email:email}},btn);
   }else if(mode==="recovery"){
-    req=sbFetch("/auth/v1/user",{method:"PUT",token:recoveryAuth.access_token,body:{password:password}});
+    req=authFetchWithRetry("/auth/v1/user",{method:"PUT",token:recoveryAuth.access_token,body:{password:password}},btn);
   }else{
-    req=sbFetch("/auth/v1/token?grant_type=password",{method:"POST",body:{email:email,password:password}});
+    req=authFetchWithRetry("/auth/v1/token?grant_type=password",{method:"POST",body:{email:email,password:password}},btn);
   }
   req.then(function(r){
+    /* 重试 2 次仍是服务器波动：带状态码提示，不算登录失败次数 */
+    if(r&&r.authFluctuation){
+      showAuthError("服务器波动（"+r.status+"），已自动重试 2 次，稍后再试");
+      return;
+    }
     if(mode==="forgot"){
       if(r.ok){
         recordResetSent();
@@ -13617,17 +13664,42 @@ function authSubmit(ev){
     if(r.ok&&mode==="register"){
       recordRegistration();
       /* 注册成功但没直接给登录态时，立刻用刚填的账号登录 */
-      return sbFetch("/auth/v1/token?grant_type=password",{method:"POST",body:{email:email,password:password}})
+      return authFetchWithRetry("/auth/v1/token?grant_type=password",{method:"POST",body:{email:email,password:password}},btn)
         .then(function(r2){
           if(r2.ok&&r2.data&&r2.data.access_token)return enterApp(sessionFromAuth(r2.data,nickname),nickname);
-          showAuthError("注册成功，请登录");
           setAuthMode("login");
+          if(r2&&r2.authFluctuation)
+            showAuthError("注册成功，服务器波动（"+r2.status+"），稍后登录");
+          else showAuthError("注册成功，请登录");
+        },function(){
+          setAuthMode("login");
+          showAuthError("注册成功，服务器波动（无响应），稍后登录");
+        });
+    }
+    /* 注册重试后报「邮箱已注册」：多半是第一次请求账号已建好、只是
+       响应被网关吞了。用刚填的密码直接登录，能进就进；进不去
+       （真是别人已注册的邮箱）仍显示原来的已注册提示。 */
+    if(mode==="register"&&r.authRetried
+      &&/already registered|already exists|user_already_exists/i.test(
+        ((r.data&&typeof r.data==="object")?(r.data.msg||r.data.message||"")+" "+(r.data.error_code||""):""))){
+      return authFetchWithRetry("/auth/v1/token?grant_type=password",{method:"POST",body:{email:email,password:password}},btn)
+        .then(function(r2){
+          if(r2.ok&&r2.data&&r2.data.access_token){
+            recordRegistration();
+            return enterApp(sessionFromAuth(r2.data,nickname),nickname);
+          }
+          showAuthError(authErrorText(r));
+        },function(){
+          showAuthError(authErrorText(r));
         });
     }
     if(mode==="login")recordLoginFail();
     showAuthError(authErrorText(r));
-  }).catch(function(){
-    showAuthError("连不上服务器，检查网络");
+  }).catch(function(err){
+    /* 断网/超时重试 2 次仍连不上 */
+    if(err&&err.authFluctuation)
+      showAuthError("服务器波动（无响应），已自动重试 2 次，检查网络后稍后再试");
+    else showAuthError("连不上服务器，检查网络");
   }).then(function(){
     authBusy=false;
     resetCaptcha(); /* 每次提交后换新题，下次登录/注册/重发重新验证 */
