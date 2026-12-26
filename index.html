@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v140">
+<meta name="app-version" content="v141">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -5355,7 +5355,7 @@ body[data-tab="record"] .acc{scroll-margin-top:136px}
     void splash.offsetWidth;
     splash.classList.remove("sp-reset");
     var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    dismissTimer=setTimeout(dismiss,reduced?350:2000);
+    dismissTimer=setTimeout(dismiss,reduced?350:900);
   }
   function dismiss(){
     if(!playing)return;
