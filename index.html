@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v125">
+<meta name="app-version" content="v126">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -5021,6 +5021,30 @@ body[data-tab="today"] .today-cta:not(.is-done):active{animation:none}
     animation:none}
   body[data-tab="record"] #app.fx-enter .trend2-chart .trend-line{
     stroke-dashoffset:0}}
+
+/* ══════════ v126 完成度环呼吸光圈 ══════════
+   环外一圈香槟金柔光，约 3.2 秒一个呼吸周期：明暗+轻微扩散收缩，
+   ease-in-out 无限循环，克制不闪烁。光晕是环形渐变（内侧透明，
+   不糊中心数字），峰值贴在进度弧外缘，向外羽化到完全透明；
+   羽化终点收在 hero 卡内边与右侧玻璃卡之前，不被裁成方块、
+   不压玻璃卡。光晕层在圆盘/进度弧/数字之下（::before 最先绘制），
+   0%/部分/100% 都在，不影响进度环生长与勾选弹跳动画。 */
+@keyframes ringBreathe{
+  0%,100%{opacity:.5;transform:scale(.965)}
+  50%{opacity:1;transform:scale(1.02)}}
+.hero-ring::before{inset:-18px;z-index:0;
+  background:radial-gradient(circle closest-side,
+    transparent 0 66%,
+    rgba(234,217,168,.07) 72%,
+    rgba(227,197,124,.17) 78%,
+    rgba(216,183,106,.24) 82%,
+    rgba(216,183,106,.13) 88%,
+    rgba(216,183,106,.045) 93%,
+    transparent 97%);
+  animation:ringBreathe 3.2s ease-in-out infinite;
+  will-change:opacity,transform}
+@media (prefers-reduced-motion: reduce){
+  .hero-ring::before{animation:none;opacity:.8;transform:none}}
 </style>
 </head>
 <body class="auth-locked">
