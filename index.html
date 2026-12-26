@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v141">
+<meta name="app-version" content="v142">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -14596,6 +14596,7 @@ function boardMetrics(row){
 }
 function maybeLoadBoard(){
   if(!authSession||boardLoading)return;
+  if(!boardRows){try{var c=JSON.parse(lsGet("fitness-board-cache-v1")||"null");if(c&&Array.isArray(c.rows)&&c.rows.length){boardRows=c.rows;boardFetchedAt=c.at||0;var b=document.getElementById("boardBox");if(b)b.innerHTML=boardInnerHtml();}}catch(e){}}
   if(boardRows&&Date.now()-boardFetchedAt<60000)return;
   loadBoard(false);
 }
@@ -14613,6 +14614,7 @@ function loadBoard(manual){
     }else{
       boardRows=boardSortRows((Array.isArray(r.data)?r.data:[]).map(boardMetrics),"total");
       boardFetchedAt=Date.now();
+      try{lsSet("fitness-board-cache-v1",JSON.stringify({rows:boardRows,at:boardFetchedAt}));}catch(e){}
       if(manual)toast("排行榜已刷新");
     }
     if(tab==="board"&&boardRows){var y=window.scrollY;render();window.scrollTo(0,y);}
