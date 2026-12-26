@@ -7,7 +7,7 @@
 <meta name="theme-color" id="metaThemeColor" content="#F5F7F6">
 <!-- 版本号：每次发布只改这一处。页面打开时会绕过缓存核对线上这一行，
      手机里是旧版就自动刷新到新版；更新只换页面，不清打卡记录。 -->
-<meta name="app-version" content="v133">
+<meta name="app-version" content="v134">
 <script>
 /* 主题：默认浅色，不跟随手机系统深色模式（系统深色会把白卡浅灰底全变黑）；
    想用深色去「我的 → 外观」切换，选择记在这台手机上。样式加载前先定好，避免闪黑。 */
@@ -13376,6 +13376,7 @@ function showAuthError(msg,diag){
   el.textContent=msg||"";
   el.className="auth-err"+(msg?" show":"");
   var d=document.getElementById("authDiag");
+  if(typeof authDiagSeq!=="number"||!isFinite(authDiagSeq))authDiagSeq=0;
   authDiagSeq++;
   if(!d)return;
   if(msg&&diag){
@@ -13419,29 +13420,43 @@ function authDiagFromResponse(r){
   return parts.join(" · ");
 }
 /* 失败后再自动健康检查一次（GET /auth/v1/health，带 apikey，5 秒超时）：
-   不阻塞原提示先显示，结果后补进诊断行；期间已清掉/换了新提示则不更新 */
+   不阻塞原提示先显示，结果后补进诊断行；期间已清掉/换了新提示则不更新。
+   超时不只靠 AbortController（老 WebView 可能没有、或 abort 后 fetch
+   仍不 settle）：另设 5 秒竞速定时器，通/不通/超时/同步抛错都一定
+   补上结果，诊断行绝不永远卡在「健康检查中…」。 */
 function runAuthHealthCheck(seq,diag){
-  var ctrl=null,timer=null,timedOut=false;
-  var opts={method:"GET",headers:{"apikey":SB_KEY}};
-  if(typeof AbortController!=="undefined"){
-    ctrl=new AbortController();
-    opts.signal=ctrl.signal;
-    timer=setTimeout(function(){timedOut=true;ctrl.abort();},5000);
-  }
-  var started=Date.now();
-  fetch(SB_URL+"/auth/v1/health",opts).then(function(res){
+  var started=Date.now(),done=false,ctrl=null,timer=null;
+  function finish(text){
+    if(done)return;
+    done=true;
     if(timer)clearTimeout(timer);
-    return "健康检查"+(res.ok?"通":"不通")+"（"+res.status+" · "
-      +(Date.now()-started)+"ms）";
-  },function(err){
-    if(timer)clearTimeout(timer);
-    var name=(err&&err.name)||"Error";
-    return "健康检查不通（"+(timedOut?"超时":name)+" · "
-      +(Date.now()-started)+"ms）";
-  }).then(function(text){
     if(seq!==authDiagSeq)return; /* 已成功登录/切模式/新失败，旧结果作废 */
     var d=document.getElementById("authDiag");
     if(d&&d.className.indexOf("show")>=0)d.textContent=diag+" · "+text;
+  }
+  var opts={method:"GET",headers:{"apikey":(typeof SB_KEY!=="undefined"?SB_KEY:"")}};
+  try{
+    if(typeof AbortController!=="undefined"){
+      ctrl=new AbortController();
+      opts.signal=ctrl.signal;
+    }
+  }catch(e){ctrl=null;}
+  timer=setTimeout(function(){
+    try{if(ctrl)ctrl.abort();}catch(e){}
+    finish("健康检查不通（超时 · "+(Date.now()-started)+"ms）");
+  },5000);
+  var p;
+  try{
+    p=fetch((typeof SB_URL!=="undefined"?SB_URL:"")+"/auth/v1/health",opts);
+  }catch(e){p=Promise.reject(e);}
+  Promise.resolve(p).then(function(res){
+    finish("健康检查"+(res&&res.ok?"通":"不通")+"（"
+      +((res&&res.status)||"无响应")+" · "+(Date.now()-started)+"ms）");
+  },function(err){
+    var name=(err&&err.name)||"Error";
+    finish("健康检查不通（"+name+" · "+(Date.now()-started)+"ms）");
+  }).catch(function(){
+    finish("健康检查不通（未知错误 · "+(Date.now()-started)+"ms）");
   });
 }
 function showAuthOk(msg){
@@ -13593,8 +13608,16 @@ function parseRecoveryFromUrl(){
    带 authFluctuation 标记（网络错误则抛带标记的错误），由提交处
    显示带状态码的「服务器波动，稍后再试」；authRetried 表示这次
    结果是重试后拿到的（注册时用来判断账号可能已建好，见下）。 */
-var AUTH_RETRY_STATUSES={404:1,405:1,502:1,503:1,504:1};
 function authFetchWithRetry(path,opts,btn){
+  /* 重试状态码集合定义在函数内部，不依赖顶层 var 的赋值时机：
+     函数声明会被提升、顶层 var 赋值不会，脚本只要没执行到那一行
+     （前面任一顶层语句抛错、缓存到半新半旧的页面等），旧写法就会
+     在判断重试时读 undefined 崩掉，还把 405 误报成「连不上服务器」。
+     这里每次调用现建集合、读取全走守卫函数，判断本身绝不抛错。 */
+  var retryStatuses={404:1,405:1,502:1,503:1,504:1};
+  function isRetryStatus(status){
+    return !!(retryStatuses&&status!=null&&retryStatuses[status]);
+  }
   var delays=[2000,4000];
   function waitRetry(n){
     if(btn){btn.disabled=true;btn.textContent="服务器波动，自动重试中…";}
@@ -13603,18 +13626,23 @@ function authFetchWithRetry(path,opts,btn){
   }
   function attempt(n){
     var o={},k,ctrl=null,timer=null,timedOut=false;
-    for(k in opts)o[k]=opts[k];
-    if(typeof AbortController!=="undefined"){
-      ctrl=new AbortController();
-      o.signal=ctrl.signal;
-      timer=setTimeout(function(){timedOut=true;ctrl.abort();},15000);
-    }
+    for(k in (opts||{}))o[k]=opts[k];
+    try{
+      if(typeof AbortController!=="undefined"){
+        ctrl=new AbortController();
+        o.signal=ctrl.signal;
+        timer=setTimeout(function(){timedOut=true;ctrl.abort();},15000);
+      }
+    }catch(e){ctrl=null;if(timer)clearTimeout(timer);timer=null;}
     var started=Date.now(); /* 诊断用：记末次尝试耗时与是否超时中断 */
-    return sbFetch(path,o).then(function(r){
+    var p;
+    try{p=sbFetch(path,o);}catch(e){p=Promise.reject(e);}
+    if(!p||typeof p.then!=="function")p=Promise.reject(new Error("network"));
+    return p.then(function(r){
       if(timer)clearTimeout(timer);
-      if(r&&AUTH_RETRY_STATUSES[r.status]&&n<delays.length)return waitRetry(n);
-      if(r){
-        if(AUTH_RETRY_STATUSES[r.status])r.authFluctuation=true;
+      if(r&&isRetryStatus(r.status)&&n<delays.length)return waitRetry(n);
+      if(r&&typeof r==="object"){
+        if(isRetryStatus(r.status))r.authFluctuation=true;
         if(n>0)r.authRetried=true;
         r.authDiag={ms:Date.now()-started,attempts:n+1,timedOut:false};
       }
@@ -13624,8 +13652,10 @@ function authFetchWithRetry(path,opts,btn){
       if(n<delays.length)return waitRetry(n);
       err=err||new Error("network");
       if(typeof err!=="object")err=new Error(String(err));
-      err.authFluctuation=true;
-      err.authDiag={ms:Date.now()-started,attempts:n+1,timedOut:timedOut};
+      try{
+        err.authFluctuation=true;
+        err.authDiag={ms:Date.now()-started,attempts:n+1,timedOut:timedOut};
+      }catch(e){/* 冻结的错误对象也照常抛，提示走无诊断分支 */}
       throw err;
     });
   }
@@ -13686,6 +13716,9 @@ function authSubmit(ev){
   if(authMode!=="forgot")showAuthOk("");
   var mode=authMode;
   var req;
+  /* 登录请求 token:SB_KEY → sbHeaders 同时带 apikey 和
+     Authorization: Bearer SB_KEY，提高网关兼容性；注册/找回/重置
+     与其它 sbFetch 请求保持原样。注册后自动登录的两处同样带。 */
   if(mode==="register"){
     req=authFetchWithRetry("/auth/v1/signup",{method:"POST",body:{email:email,password:password,data:{nickname:nickname}}},btn);
   }else if(mode==="forgot"){
@@ -13694,12 +13727,12 @@ function authSubmit(ev){
   }else if(mode==="recovery"){
     req=authFetchWithRetry("/auth/v1/user",{method:"PUT",token:recoveryAuth.access_token,body:{password:password}},btn);
   }else{
-    req=authFetchWithRetry("/auth/v1/token?grant_type=password",{method:"POST",body:{email:email,password:password}},btn);
+    req=authFetchWithRetry("/auth/v1/token?grant_type=password",{method:"POST",token:SB_KEY,body:{email:email,password:password}},btn);
   }
   req.then(function(r){
     /* 重试 2 次仍是服务器波动：带状态码提示，不算登录失败次数 */
     if(r&&r.authFluctuation){
-      showAuthError("服务器波动（"+r.status+"），已自动重试 2 次，稍后再试",authDiagFromResponse(r));
+      showAuthError("服务器波动（"+r.status+"），已自动重试2次，稍后再试",authDiagFromResponse(r));
       return;
     }
     if(mode==="forgot"){
@@ -13744,7 +13777,7 @@ function authSubmit(ev){
     if(r.ok&&mode==="register"){
       recordRegistration();
       /* 注册成功但没直接给登录态时，立刻用刚填的账号登录 */
-      return authFetchWithRetry("/auth/v1/token?grant_type=password",{method:"POST",body:{email:email,password:password}},btn)
+      return authFetchWithRetry("/auth/v1/token?grant_type=password",{method:"POST",token:SB_KEY,body:{email:email,password:password}},btn)
         .then(function(r2){
           if(r2.ok&&r2.data&&r2.data.access_token)return enterApp(sessionFromAuth(r2.data,nickname),nickname);
           setAuthMode("login");
@@ -13762,7 +13795,7 @@ function authSubmit(ev){
     if(mode==="register"&&r.authRetried
       &&/already registered|already exists|user_already_exists/i.test(
         ((r.data&&typeof r.data==="object")?(r.data.msg||r.data.message||"")+" "+(r.data.error_code||""):""))){
-      return authFetchWithRetry("/auth/v1/token?grant_type=password",{method:"POST",body:{email:email,password:password}},btn)
+      return authFetchWithRetry("/auth/v1/token?grant_type=password",{method:"POST",token:SB_KEY,body:{email:email,password:password}},btn)
         .then(function(r2){
           if(r2.ok&&r2.data&&r2.data.access_token){
             recordRegistration();
@@ -13778,7 +13811,7 @@ function authSubmit(ev){
   }).catch(function(err){
     /* 断网/超时重试 2 次仍连不上 */
     if(err&&err.authFluctuation)
-      showAuthError("服务器波动（无响应），已自动重试 2 次，检查网络后稍后再试",authDiagFromError(err));
+      showAuthError("服务器波动（无响应），已自动重试2次，检查网络后稍后再试",authDiagFromError(err));
     else showAuthError("连不上服务器，检查网络",authDiagFromError(err));
   }).then(function(){
     authBusy=false;
